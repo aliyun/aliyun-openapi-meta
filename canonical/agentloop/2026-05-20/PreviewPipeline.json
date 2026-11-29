@@ -30,7 +30,7 @@
   "parameters": [
     {
       "example": "my-agent-space",
-      "help_en": "The name of the AgentSpace where the pipeline resides",
+      "help_en": "The name of the AgentSpace where the pipeline is located",
       "help_zh": "AgentSpace 名称，定位流水线所在的 AgentSpace",
       "location": "path",
       "name": "agent_space",
@@ -43,7 +43,7 @@
     },
     {
       "example": "1735660800",
-      "help_en": "The start time of the preview data window. The value is a UNIX timestamp in seconds",
+      "help_en": "The start time of the preview data window, in UNIX seconds",
       "help_zh": "预览数据窗口起始时间，Unix 秒",
       "location": "body",
       "name": "from_time",
@@ -75,7 +75,7 @@
               },
               {
                 "example": "{\"ID\":\"ID\"}",
-                "help_en": "The parameters of the node. The parameters are in key-value format and vary based on the node type",
+                "help_en": "The parameters of the node. This is a key-value structure and varies based on the node type",
                 "help_zh": "节点参数，键值结构，随节点类型而定",
                 "name": "parameters",
                 "options": [
@@ -104,7 +104,7 @@
             "type": "object"
           },
           "example": "[{\"id\":\"select-fields\",\"type\":\"project\",\"parameters\":{}}]",
-          "help_en": "The list of nodes",
+          "help_en": "The list of nodes. For non-OSS sources, a non-empty array must be passed. For LeRobot sources, an empty array can be passed for direct preview. For MCAP sources, an empty array must be passed",
           "help_zh": "节点列表",
           "name": "nodes",
           "options": [
@@ -147,7 +147,7 @@
             },
             {
               "example": "status = 'pending'",
-              "help_en": "The data filter condition for the dataset",
+              "help_en": "The data filtering conditions for the dataset",
               "help_zh": "Dataset 数据过滤条件",
               "name": "filter",
               "options": [
@@ -158,7 +158,7 @@
               "type": "string"
             }
           ],
-          "help_en": "The dataset datasource config in the current AgentSpace",
+          "help_en": "The datasource config for the dataset in the current AgentSpace",
           "help_zh": "当前 AgentSpace 下的 Dataset 数据源配置",
           "name": "dataset",
           "options": [
@@ -185,7 +185,7 @@
               },
               {
                 "example": "text",
-                "help_en": "The data type of the field. Valid values: text, long, double, and json",
+                "help_en": "The type of the field. Valid values: text, long, double, and json",
                 "help_zh": "字段类型，支持 text、long、double、json",
                 "name": "type",
                 "options": [
@@ -199,8 +199,8 @@
             "type": "object"
           },
           "example": "[{\"name\":\"question\",\"type\":\"text\"}]",
-          "help_en": "The input fields and their data types. This applies to all data source types",
-          "help_zh": "输入字段及字段类型，适用于所有数据源类型",
+          "help_en": "The input fields and field types. For OSS sources, the server derives input fields from metadata. Omit source.inputFields",
+          "help_zh": "输入字段及字段类型。OSS 来源由服务端从元数据推导输入字段，请省略 `source.inputFields`",
           "name": "input_fields",
           "options": [
             "--input-fields"
@@ -238,7 +238,7 @@
             },
             {
               "example": "* | SELECT *",
-              "help_en": "The filtered query statement (SLS query and analysis syntax)",
+              "help_en": "The filtered query statement, which uses the SLS query and analysis syntax",
               "help_zh": "数据筛选查询语句（SLS 查询/分析语法）",
               "name": "query",
               "options": [
@@ -249,13 +249,94 @@
               "type": "string"
             }
           ],
-          "help_en": "The Simple Log Service (SLS) Logstore datasource config",
+          "help_en": "The datasource config for Simple Log Service (SLS) Logstore",
           "help_zh": "SLS Logstore 数据源配置",
           "name": "logstore",
           "options": [
             "--logstore"
           ],
           "raw_name": "logstore",
+          "required": false,
+          "type": "object"
+        },
+        {
+          "fields": [
+            {
+              "enum": [
+                "lerobot",
+                "mcap"
+              ],
+              "example": "lerobot",
+              "help_en": "The OSS data format. LeRobot identifies the data version from meta/info.json and supports v2.1 in the initial release. MCAP imports exact objects or directories",
+              "help_zh": "OSS 数据格式。lerobot 从 meta/info.json 识别数据版本，首版支持 v2.1；mcap 导入精确对象或目录",
+              "name": "format",
+              "options": [
+                "--format"
+              ],
+              "raw_name": "format",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "example": "{}",
+              "help_en": "Optional. If omitted or set to {}, the default configurations are used.\n\nThe following example shows the structure of mcap_mapping, where the key is the camera view and the value is the MCAP topic path.\n\n```json\n{\n  \"formatOptions\": {\n    \"mcap_mapping\": {\n      \"video_camera_right\": \"/example/camera/right\",\n      \"video_camera_left\": \"/example/camera/left\",\n      \"video_camera_head\": \"/example/camera/head\"\n    }\n  }\n}\n```",
+              "help_zh": "可选。省略或传 `{}` 时使用默认配置。\n\n下例展示 `mcap_mapping` 的结构，键为相机视角，值为 MCAP topic 路径。\n\n```json\n{\n  \"formatOptions\": {\n    \"mcap_mapping\": {\n      \"video_camera_right\": \"/example/camera/right\",\n      \"video_camera_left\": \"/example/camera/left\",\n      \"video_camera_head\": \"/example/camera/head\"\n    }\n  }\n}\n```",
+              "name": "format_options",
+              "options": [
+                "--format-options"
+              ],
+              "raw_name": "formatOptions",
+              "required": false,
+              "type": "map",
+              "value": {
+                "type": "any"
+              }
+            },
+            {
+              "example": "cn-beijing",
+              "help_en": "The region where the OSS bucket is located",
+              "help_zh": "OSS Bucket 所在地域",
+              "name": "region",
+              "options": [
+                "--region"
+              ],
+              "raw_name": "region",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "example": "acs:ram::1234567890123456:role/oss-reader",
+              "help_en": "The ARN of the RAM role used to access OSS. The role must belong to the current authenticated account and have the required OSS access permissions for the target data",
+              "help_zh": "用于访问 OSS 的 RAM 角色 ARN。该角色必须属于当前认证账号，并具备目标数据所需的 OSS 访问权限",
+              "name": "role_arn",
+              "options": [
+                "--role-arn"
+              ],
+              "raw_name": "roleArn",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "example": "oss://example-bucket/robot-datasets/example/",
+              "help_en": "The OSS URI in the format of oss://<bucket>/<path>. LeRobot accepts package directories or parent directories, and the batch scope includes direct candidate packages in the first batch of OSS list results. MCAP accepts exact object keys ending with .mcap or directories ending with /, where directories match only direct .mcap objects",
+              "help_zh": "OSS URI，格式为 oss://<bucket>/<path>。LeRobot 接受包目录或父目录，批量范围为 OSS 列举首批结果中的直属候选包。MCAP 接受以 .mcap 结尾的精确对象键，或以 / 结尾的目录，目录只匹配直属 .mcap 对象",
+              "name": "uri",
+              "options": [
+                "--uri"
+              ],
+              "pattern": "^oss://[a-z0-9][a-z0-9-]{1,61}[a-z0-9]/[^\\x00-\\x1F\\x7F]*$",
+              "raw_name": "uri",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "help_en": "The OSS data source configuration. Used only when source.type is set to oss. You must specify format, region, roleArn, and uri",
+          "help_zh": "OSS 数据来源配置。仅在 `source.type` 为 `oss` 时使用，必须填写 `format`、`region`、`roleArn` 和 `uri`",
+          "name": "oss",
+          "options": [
+            "--oss"
+          ],
+          "raw_name": "oss",
           "required": false,
           "type": "object"
         },
@@ -270,7 +351,7 @@
                     "type": "string"
                   },
                   "example": "[\"input\",\"output\",\"session_id\"]",
-                  "help_en": "The list of enrichment columns. This parameter is retained for compatibility. The current implementation outputs only the fixed column agent_trajectory, and this parameter no longer affects the output",
+                  "help_en": "The list of enrichment columns. This parameter is retained for compatibility. The current implementation outputs a fixed single column agent_trajectory, and this parameter no longer affects the output",
                   "help_zh": "富化列清单（兼容保留）：当前实现固定输出单列 agent_trajectory，本参数不再影响输出",
                   "name": "columns",
                   "options": [
@@ -293,7 +374,7 @@
                   "type": "bool"
                 }
               ],
-              "help_en": "The trajectory enrichment configuration. Trajectory data is mounted into the cleaning results based on trace_id. When data is written to the dataset, it is stored in the fixed column agent_trajectory, where the column value is the trajectory JSON content",
+              "help_en": "Trajectory enrichment: mounts trajectory data into the cleaning result by trace_id. When writing to a dataset, the data is carried in the fixed column agent_trajectory, where the column value is the trajectory JSON content",
               "help_zh": "轨迹富化：按 trace_id 将轨迹数据挂载进清洗结果；写入数据集时以固定列 agent_trajectory 承载（列值为轨迹 JSON 内容）",
               "name": "enrich",
               "options": [
@@ -304,7 +385,7 @@
               "type": "object"
             }
           ],
-          "help_en": "The trajectory data configuration. This parameter is optional and takes effect only when the type is trace. It obtains ATIF standard trajectory data from the trajectory cleaning service and extends it based on features",
+          "help_en": "The trajectory data configuration. This parameter is optional and takes effect only when type is trace. It obtains ATIF standard trajectory data from the trajectory cleaning service and extends it by feature",
           "help_zh": "轨迹数据配置（可选，type 为 trace 时生效）：从轨迹清洗服务获取 ATIF 标准轨迹数据，按功能扩展",
           "name": "trajectory",
           "options": [
@@ -315,9 +396,9 @@
           "type": "object"
         },
         {
-          "example": "SLS",
-          "help_en": "The type of the data source. Currently, SLS is supported",
-          "help_zh": "数据源类型，当前支持 SLS",
+          "example": "oss",
+          "help_en": "The type of the data source. Valid values: logstore, dataset, trace, and oss. trace indicates the trajectory signal-driven processing mode. If oss is selected, specify source.oss",
+          "help_zh": "数据源类型，支持 `logstore`、`dataset`、`trace` 和 `oss`。`trace` 为轨迹信号驱动处理模式。选择 `oss` 时填写 `source.oss`",
           "name": "type",
           "options": [
             "--type"
@@ -341,7 +422,7 @@
     },
     {
       "example": "1735747200",
-      "help_en": "The end time of the preview data window. The value is a UNIX timestamp in seconds",
+      "help_en": "The end time of the preview data window, in UNIX seconds",
       "help_zh": "预览数据窗口结束时间，Unix 秒",
       "location": "body",
       "name": "to_time",
@@ -364,7 +445,7 @@
         "description_zh": "响应数据",
         "properties": {
           "data": {
-            "description_en": "The collection of sample rows. This array of maps includes only the first N rows (up to 5 rows by default) and does not reflect the complete write plan",
+            "description_en": "data is a collection of sample rows (maps in an array) and contains only the first N rows (up to 5 rows by default). It does not reflect the complete write plan",
             "description_zh": "`data` 为样本行集合（数组内 map），仅包含前 N 行（默认最多 5 行），不反映完整写入计划",
             "example": "[{\"status\":\"200\",\"method\":\"POST\"}]",
             "itemName": "data",
@@ -375,7 +456,7 @@
                 "example": "saturation",
                 "type": "string"
               },
-              "description_en": "The field value",
+              "description_en": "The field values",
               "description_zh": "字段值",
               "example": "200",
               "title_en": "字段值",
@@ -391,7 +472,7 @@
             "description_zh": "查询元信息",
             "properties": {
               "aggQuery": {
-                "description_en": "The SPL statement for aggregation analysis",
+                "description_en": "The Search Processing Language (SPL) statement for aggregation analysis",
                 "description_zh": "聚合分析 SPL 语句",
                 "example": "* | SELECT status, count(*) AS cnt GROUP BY status",
                 "title_en": "聚合分析 SPL 语句",
@@ -399,12 +480,12 @@
                 "type": "string"
               },
               "columnTypes": {
-                "description_en": "The mapping from column names to data types, such as string, long, double, or json",
+                "description_en": "meta.columnTypes provides a mapping from column names to data types, such as string, long, double, and json",
                 "description_zh": "`meta.columnTypes` 提供列名到数据类型的映射（string / long / double / json）",
                 "example": "[\"long\",\"string\"]",
                 "itemName": "columnTypes",
                 "items": {
-                  "description_en": "The mapping from column names to data types, such as string, long, double, or json",
+                  "description_en": "meta.columnTypes provides a mapping from column names to data types, such as string, long, double, and json",
                   "description_zh": "`meta.columnTypes` 提供列名到数据类型的映射（string / long / double / json）",
                   "example": "string",
                   "type": "string"
@@ -418,8 +499,8 @@
                 "description_zh": "匹配的日志条数",
                 "example": "100",
                 "format": "int32",
-                "title_en": "匹配的日志条数",
-                "title_zh": "匹配的日志条数",
+                "title_en": "匹配的日志条数。OSS 来源返回实际样本行数",
+                "title_zh": "匹配的日志条数。OSS 来源返回实际样本行数",
                 "type": "integer"
               },
               "cpuCores": {
@@ -449,8 +530,17 @@
                 "title_zh": "查询耗时，毫秒",
                 "type": "integer"
               },
+              "failedRows": {
+                "description_en": "The number of rows that failed to be processed in the preview sample. This field is omitted if it is not counted or the count is 0",
+                "description_zh": "预览样本中处理失败的行数。未统计或计数为 0 时省略",
+                "example": "1",
+                "format": "int64",
+                "title_en": "预览样本中处理失败的行数。未统计或计数为 0 时省略",
+                "title_zh": "预览样本中处理失败的行数。未统计或计数为 0 时省略",
+                "type": "integer"
+              },
               "hasSQL": {
-                "description_en": "Indicates whether an SQL query is used",
+                "description_en": "Specifies whether an SQL query is used",
                 "description_zh": "是否sql查询",
                 "example": "true",
                 "title_en": "是否有过滤条件（hasSQL=true 表示存在查询/过滤语句）",
@@ -458,7 +548,7 @@
                 "type": "boolean"
               },
               "isAccurate": {
-                "description_en": "Indicates whether nanosecond-level ordering is enabled",
+                "description_en": "Specifies whether nanosecond-level ordering is enabled",
                 "description_zh": "是否开启纳秒级有序",
                 "example": "true",
                 "title_en": "本次查询是否为精确计数（false 时 count 为近似值）",
@@ -481,7 +571,7 @@
                 "type": "array"
               },
               "limited": {
-                "description_en": "The maximum number of returned rows",
+                "description_en": "The maximum number of returned result rows",
                 "description_zh": "返回结果行数上限",
                 "example": "5",
                 "format": "int32",
@@ -499,7 +589,7 @@
                 "type": "integer"
               },
               "processedBytes": {
-                "description_en": "The number of processed data bytes",
+                "description_en": "The number of bytes of processed data",
                 "description_zh": "处理的数据字节数",
                 "example": "524288",
                 "format": "int64",
@@ -517,7 +607,7 @@
                 "type": "integer"
               },
               "progress": {
-                "description_en": "The Simple Log Service (SLS) query progress. A value of Complete indicates that the query is finished",
+                "description_en": "The SLS query progress. A value of Complete indicates that the query is completed",
                 "description_zh": "SLS 查询进度，Complete 表示已完成",
                 "example": "Complete",
                 "title_en": "SLS 查询进度，Complete 表示已完成",
@@ -525,7 +615,7 @@
                 "type": "string"
               },
               "scanBytes": {
-                "description_en": "The number of scanned raw data bytes",
+                "description_en": "The number of bytes of scanned raw data",
                 "description_zh": "扫描的原始数据字节数",
                 "example": "1048576",
                 "format": "int64",
@@ -551,12 +641,21 @@
                   "title_zh": "schema说明对象",
                   "type": "object"
                 },
-                "description_en": "The dataset schema for the final output of the pipeline. The keys are field names, and the type in the values supports text, long, double, and json. The field order is determined by the keys field",
+                "description_en": "The dataset schema of the final pipeline output. The key is the field name, and the type in the value supports text, long, double, and json. The field order is determined by keys",
                 "description_zh": "Pipeline 最终输出的 Dataset Schema。键为字段名称，值中的 type 支持 text、long、double、json；字段顺序以 keys 为准",
                 "example": "{\"status\":{\"type\":\"long\"}}",
-                "title_en": "Pipeline 最终输出的 Dataset Schema。键为字段名称，值中的 type 支持 text、long、double、json；字段顺序以 keys 为准",
-                "title_zh": "Pipeline 最终输出的 Dataset Schema。键为字段名称，值中的 type 支持 text、long、double、json；字段顺序以 keys 为准",
+                "title_en": "Pipeline 最终输出的 Dataset Schema。键为字段名称，值中的 type 支持 text、long、double、json；字段顺序以 keys 为准。OSS 样本为空时仍可返回已推导的字段结构",
+                "title_zh": "Pipeline 最终输出的 Dataset Schema。键为字段名称，值中的 type 支持 text、long、double、json；字段顺序以 keys 为准。OSS 样本为空时仍可返回已推导的字段结构",
                 "type": "object"
+              },
+              "skippedRows": {
+                "description_en": "The number of rows skipped in the preview sample, such as rows filtered by the processing chain. This field is omitted if it is not counted or the count is 0",
+                "description_zh": "预览样本中跳过的行数，例如被处理链过滤的行。未统计或计数为 0 时省略",
+                "example": "2",
+                "format": "int64",
+                "title_en": "预览样本中跳过的行数，例如被处理链过滤的行。未统计或计数为 0 时省略",
+                "title_zh": "预览样本中跳过的行数，例如被处理链过滤的行。未统计或计数为 0 时省略",
+                "type": "integer"
               },
               "terms": {
                 "description_en": "The column types and aggregation information",
@@ -574,7 +673,7 @@
                 "type": "array"
               },
               "whereQuery": {
-                "description_en": "The SPL statement for the filter condition",
+                "description_en": "The SPL statement for filter conditions",
                 "description_zh": "过滤条件 SPL 语句",
                 "example": "status: 200",
                 "title_en": "过滤条件 SPL 语句",
@@ -614,7 +713,7 @@
   ],
   "v1_parameters": [
     {
-      "help_en": "The name of the AgentSpace where the pipeline resides",
+      "help_en": "The name of the AgentSpace where the pipeline is located",
       "help_zh": "AgentSpace 名称，定位流水线所在的 AgentSpace",
       "name": "agentSpace",
       "position": "path",
