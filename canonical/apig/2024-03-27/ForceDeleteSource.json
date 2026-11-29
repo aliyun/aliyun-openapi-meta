@@ -1,0 +1,199 @@
+{
+  "camel_example": "",
+  "cmd_full_name": "apig force-delete-source",
+  "cmd_name": "force-delete-source",
+  "deprecated": false,
+  "description_en": "Previews the impact of removing a mounted ACK source on gateway services and routes, and removes the source upon user confirmation",
+  "description_zh": "预览移除已挂载 ACK 来源对网关服务和路由的影响，并在用户确认后移除该来源",
+  "kebab_example": "",
+  "method": "POST",
+  "multi_version": false,
+  "name": "ForceDeleteSource",
+  "operation": {
+    "action": "ForceDeleteSource",
+    "api_style": "ROA",
+    "api_version": "2024-03-27",
+    "body_mapping": {
+      "confirmation_token": "confirmationToken",
+      "dry_run": "dryRun"
+    },
+    "content_type": "application/json",
+    "method": "POST",
+    "operation_type": "write",
+    "protocol": "HTTPS",
+    "req_body_type": "json",
+    "system_operation_type": "none",
+    "url": "/v1/sources/{sourceId}/force-delete"
+  },
+  "parameters": [
+    {
+      "example": "src-dc000000000000000001",
+      "help_en": "The ID of the ACK service source to preview or force delete",
+      "help_zh": "要预览或强制删除的 ACK 服务来源 ID",
+      "location": "path",
+      "name": "source_id",
+      "options": [
+        "--source-id"
+      ],
+      "raw_name": "sourceId",
+      "required": true,
+      "type": "string"
+    },
+    {
+      "example": "Zm9yY2UgZGVsZXRlIGRvY3VtZW50YXRpb24gdG9rZW4",
+      "help_en": "The short-lived confirmation token returned by the preview. This parameter is required when dryRun is set to false",
+      "help_zh": "预览返回的短期确认令牌。dryRun 为 false 时必填",
+      "location": "body",
+      "name": "confirmation_token",
+      "options": [
+        "--confirmation-token"
+      ],
+      "param_style": "json",
+      "raw_name": "confirmationToken",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "help_en": "Specifies whether to run in preview mode. Set to true to only preview the operation. Set to false to indicate that you have verified and confirmed the deletion",
+      "help_zh": "true 只预览。false 表示用户已核对并确认删除",
+      "location": "body",
+      "name": "dry_run",
+      "options": [
+        "--dry-run"
+      ],
+      "param_style": "json",
+      "raw_name": "dryRun",
+      "required": true,
+      "type": "bool"
+    }
+  ],
+  "pathPattern": "/v1/sources/[sourceId]/force-delete",
+  "product_code": "APIG",
+  "protocol": "HTTPS",
+  "responses": {
+    "200": {
+      "schema": {
+        "description_en": "Schema of Response",
+        "description_zh": "Schema of Response",
+        "properties": {
+          "code": {
+            "backendName": "code",
+            "description_en": "The business status code. Ok is returned if the request succeeds. For a successful preview, you must also check data.blocker",
+            "description_zh": "业务状态码。请求成功时返回 Ok。预览成功时，还需检查 data.blocker",
+            "example": "Ok",
+            "type": "string"
+          },
+          "data": {
+            "backendName": "data",
+            "description_en": "The impact preview for the force delete operation. This field is empty if the confirmation succeeds",
+            "description_zh": "强制删除影响预览。确认成功时为空",
+            "properties": {
+              "blocker": {
+                "description_en": "The business reasons that block the force delete operation. The confirmation token is not returned if a blocker exists",
+                "description_zh": "阻止强制删除的业务原因。存在阻塞时不返回确认令牌",
+                "example": "LastMountedACKSource",
+                "title_en": "阻止强制删除的业务原因。存在阻塞时不返回确认令牌。",
+                "title_zh": "阻止强制删除的业务原因。存在阻塞时不返回确认令牌。",
+                "type": "string"
+              },
+              "confirmationToken": {
+                "backendName": "confirmationToken",
+                "description_en": "The short-lived confirmation token for the user, source, and impact list",
+                "description_zh": "该用户、来源和影响清单的短期确认令牌",
+                "example": "Zm9yY2UgZGVsZXRlIGRvY3VtZW50YXRpb24gdG9rZW4",
+                "sensitive": true,
+                "title_en": "该用户、来源和影响清单的短期确认令牌。",
+                "title_zh": "该用户、来源和影响清单的短期确认令牌。",
+                "type": "string"
+              },
+              "remainingSources": {
+                "description_en": "The other mounted ACK sources on the same gateway. A maximum of one item is returned per cluster. You must verify whether these clusters can provide services with the same name, namespace, and port, and whether the backend instances are available",
+                "description_zh": "同一网关上其他已挂载的 ACK 来源，每个集群最多返回一项。用户须核对这些集群能否提供名称、命名空间和端口一致的 Service，以及后端实例是否可用",
+                "example": "[{\"sourceId\":\"src-dc000000000000000002\",\"name\":\"ack-source-b\",\"clusterId\":\"c00000000000000000000000000000002\"}]"
+              },
+              "routes": {
+                "description_en": "The routes or HTTP API publishing environments that reference the affected services, including saved or published backend references. The serviceIds field lists the IDs of the associated affected services",
+                "description_zh": "引用受影响服务的路由或 HTTP API 发布环境，包含已保存或已发布的后端引用。serviceIds 列出关联的受影响服务 ID",
+                "example": "[{\"routeId\":\"gr-dc000000000000000001\",\"name\":\"httpbin\",\"kind\":\"GatewayRoute\",\"serviceIds\":[\"svc-dc000000000000000001\"]}]"
+              },
+              "services": {
+                "description_en": "The gateway services to verify, including services that have recorded references to the target source and Kubernetes services in the same gateway that may be affected. The referencesSource field indicates whether a reference to the target source is recorded",
+                "description_zh": "需要核对的网关服务，包含已记录引用目标来源的服务和同一网关中可能受影响的 Kubernetes 服务。referencesSource 表示是否已记录对目标来源的引用",
+                "example": "[{\"serviceId\":\"svc-dc000000000000000001\",\"name\":\"httpbin\",\"namespace\":\"default\",\"ports\":[{\"name\":\"http\",\"port\":80,\"protocol\":\"HTTP\"}],\"referencesSource\":true}]"
+              },
+              "source": {
+                "description_en": "The target ACK source",
+                "description_zh": "目标 ACK 来源",
+                "properties": {
+                  "clusterId": {
+                    "description_en": "The ID of the ACK cluster to which the target service source belongs",
+                    "description_zh": "目标服务来源所属的 ACK 集群 ID",
+                    "example": "c00000000000000000000000000000001",
+                    "type": "string"
+                  },
+                  "name": {
+                    "description_en": "The name of the target ACK service source in the gateway",
+                    "description_zh": "目标 ACK 服务来源在网关中的名称",
+                    "example": "ack-source-a",
+                    "type": "string"
+                  },
+                  "sourceId": {
+                    "description_en": "The ID of the target ACK service source",
+                    "description_zh": "目标 ACK 服务来源 ID",
+                    "example": "src-dc000000000000000001",
+                    "type": "string"
+                  }
+                },
+                "title_en": "目标 ACK 来源。",
+                "title_zh": "目标 ACK 来源。",
+                "type": "object"
+              },
+              "warning": {
+                "description_en": "The traffic interruption risks and the items that you must verify",
+                "description_zh": "断流风险及用户需核对的内容",
+                "example": "The gateway services and routes will be retained. Verify the remaining ACK clusters provide Services with the same names, namespaces, and ports and have available backends. Affected routes may lose traffic or return 503.",
+                "title_en": "断流风险及用户需核对的内容。",
+                "title_zh": "断流风险及用户需核对的内容。",
+                "type": "string"
+              }
+            },
+            "title_en": "强制删除影响预览。确认成功时为空。",
+            "title_zh": "强制删除影响预览。确认成功时为空。",
+            "type": "object"
+          },
+          "message": {
+            "backendName": "message",
+            "description_en": "The error message returned if the request fails. This field may be omitted if the request succeeds",
+            "description_zh": "请求失败时返回的错误说明。请求成功时可省略该字段",
+            "example": "preview the current impact and confirm it before force deleting the ACK source.",
+            "type": "string"
+          },
+          "requestId": {
+            "backendName": "requestId",
+            "description_en": "Id of the request",
+            "description_zh": "Id of the request",
+            "example": "A28C95D0-073A-4E5E-A601-82283F4DB922",
+            "title_en": "Id of the request",
+            "title_zh": "Id of the request",
+            "type": "string"
+          }
+        },
+        "title_en": "Schema of Response",
+        "title_zh": "Schema of Response",
+        "type": "object"
+      }
+    }
+  },
+  "timeout_ms": 32000,
+  "v1_body_parameters": [
+    {
+      "help_en": "The request body. The dryRun parameter must be explicitly specified. To confirm the deletion, you must also specify the confirmationToken returned by this preview",
+      "help_zh": "请求体。必须显式传入 dryRun。确认删除时还需传入本次预览返回的 confirmationToken",
+      "name": "body",
+      "param_style": "json",
+      "position": "body",
+      "required": false,
+      "type": "string"
+    }
+  ]
+}
