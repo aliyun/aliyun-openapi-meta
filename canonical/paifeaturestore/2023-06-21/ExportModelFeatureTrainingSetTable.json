@@ -3,7 +3,7 @@
   "cmd_full_name": "paifeaturestore export-model-feature-training-set-table",
   "cmd_name": "export-model-feature-training-set-table",
   "deprecated": false,
-  "description_en": "Export a training set table for model features. Create an export task by configuring the Label table input, the data source partition for each feature view, and the training set output partition",
+  "description_en": "Exports the training set table of model features. Configures the label table input, data source partitions for each feature view, and training set output partition to create an export task",
   "description_zh": "导出模型特征的训练集表。配置 Label 表输入、各特征视图的数据源分区和训练集输出分区，创建导出任务",
   "kebab_example": "aliyun paifeaturestore export-model-feature-training-set-table --instance-id fs-cn-00000000 --model-feature-id 3 --region cn-hangzhou",
   "method": "POST",
@@ -31,8 +31,8 @@
   "parameters": [
     {
       "example": "fs-cn-********",
-      "help_en": "The ID of the instance. Call https://help.aliyun.com/document_detail/2787137.html to get it",
-      "help_zh": "实例ID，可从接口https://help.aliyun.com/document_detail/2787137.html获取",
+      "help_en": "The ID of the FeatureStore instance. You can obtain the ID by calling the ListInstances operation",
+      "help_zh": "FeatureStore 实例 ID。可通过 ListInstances 接口获取",
       "location": "path",
       "name": "instance_id",
       "options": [
@@ -44,8 +44,8 @@
     },
     {
       "example": "3",
-      "help_en": "The ID of the model feature. Call https://help.aliyun.com/document_detail/2787184.html to get it",
-      "help_zh": "模型特征ID，可从接口https://help.aliyun.com/document_detail/2787184.html获取",
+      "help_en": "The ID of the model feature. You can obtain the ID by calling the ListModelFeatures operation",
+      "help_zh": "模型特征 ID。可通过 ListModelFeatures 接口获取",
       "location": "path",
       "name": "model_feature_id",
       "options": [
@@ -56,8 +56,9 @@
       "type": "string"
     },
     {
-      "help_en": "A map of feature view configurations",
-      "help_zh": "特征视图配置映射表",
+      "example": "{ \"user_view\": { \"Partitions\": {\"partition_field\": {\"Value\": \"20240101\"}}, \"EventTime\": \"event_time_field\", \"SecondJoinKey\": \"join_key_field\", \"Equal\": false, \"UseMock\": false, \"Snapshot\": { \"Table\": \"mc_project.table_name\", \"Partitions\": {\"partition_field\": {\"Value\": \"20240101\"}}, \"UnionType\": \"union\" } }, \"item_view\": { \"Partitions\": {\"dt\": {\"Value\": \"20240101\"}} } }",
+      "help_en": "The feature view configuration. This parameter is required. The key is the feature view name, which you can obtain from Features[].FeatureViewName returned by GetModelFeature. The value is the export configuration of the view. You can obtain the partition field name from the fields whose Attributes contain Partition in the Fields returned by GetFeatureView. Example:\n{\n  \"user_view\": {\n    \"Partitions\": {\"partition_field\": {\"Value\": \"20240101\"}},\n    \"EventTime\": \"event_time_field\",\n    \"SecondJoinKey\": \"join_key_field\",\n    \"Equal\": false,\n    \"UseMock\": false,\n    \"Snapshot\": {\n      \"Table\": \"mc_project.table_name\",\n      \"Partitions\": {\"partition_field\": {\"Value\": \"20240101\"}},\n      \"UnionType\": \"union\"\n    }\n  },\n  \"item_view\": {\n    \"Partitions\": {\"dt\": {\"Value\": \"20240101\"}}\n  }\n}",
+      "help_zh": "特征视图配置（必填）。key 为特征视图名称（可通过 GetModelFeature 返回的 Features[].FeatureViewName 获取），value 为该视图的导出配置。分区字段名可通过 GetFeatureView 返回的 Fields 中 Attributes 含 Partition 的字段获取。示例：\n{\n  \"user_view\": {\n    \"Partitions\": {\"partition_field\": {\"Value\": \"20240101\"}},\n    \"EventTime\": \"event_time_field\",\n    \"SecondJoinKey\": \"join_key_field\",\n    \"Equal\": false,\n    \"UseMock\": false,\n    \"Snapshot\": {\n      \"Table\": \"mc_project.table_name\",\n      \"Partitions\": {\"partition_field\": {\"Value\": \"20240101\"}},\n      \"UnionType\": \"union\"\n    }\n  },\n  \"item_view\": {\n    \"Partitions\": {\"dt\": {\"Value\": \"20240101\"}}\n  }\n}",
       "location": "body",
       "name": "feature_view_config",
       "options": [
@@ -71,8 +72,8 @@
         "fields": [
           {
             "example": "False",
-            "help_en": "Specifies whether the feature's timestamp must match the event time",
-            "help_zh": "是否与事件时间相等",
+            "help_en": "Specifies whether to use equivalent time association. If this parameter is set to true, the feature view and the label table are associated based on the equivalent time field. If this parameter is set to false, they are associated based on the time window range. For Sequence feature views, this parameter is automatically set to true by the server and does not need to be passed",
+            "help_zh": "是否使用等值时间关联。为 true 时，特征视图与 Label 表按时间字段等值关联；为 false 时按时间窗口范围关联。Sequence 类型特征视图由服务端自动设为 true，无需传入",
             "name": "equal",
             "options": [
               "--equal"
@@ -83,8 +84,8 @@
           },
           {
             "example": "1721186536",
-            "help_en": "The event time",
-            "help_zh": "事件时间",
+            "help_en": "The event time field name of the feature view. For Sequence feature views, this parameter is automatically set by the server and does not need to be passed. For Stream feature views, this parameter is mutually exclusive with SecondJoinKey and cannot be set at the same time",
+            "help_zh": "特征视图的事件时间字段名。Sequence 类型特征视图由服务端自动设置，无需传入。Stream 类型特征视图与 SecondJoinKey 互斥，不能同时设置",
             "name": "event_time",
             "options": [
               "--event-time"
@@ -94,7 +95,7 @@
             "type": "string"
           },
           {
-            "help_en": "是否和 label 表 Join",
+            "help_en": "Specifies whether to join the label table",
             "help_zh": "是否和 label 表 Join",
             "name": "join_with_label",
             "options": [
@@ -105,8 +106,9 @@
             "type": "bool"
           },
           {
-            "help_en": "The list of partitions",
-            "help_zh": "分区列表",
+            "example": "{\"partition_field\": {\"Value\": \"20240101\"}}",
+            "help_en": "The partition configuration of the feature view. The key is the partition field name, and the value is the partition value configuration",
+            "help_zh": "特征视图的分区配置。key 为分区字段名，value 为分区值配置",
             "name": "partitions",
             "options": [
               "--partitions"
@@ -118,8 +120,8 @@
               "fields": [
                 {
                   "example": "20230202",
-                  "help_en": "End time partition",
-                  "help_zh": "结束时间分区",
+                  "help_en": "The end value of the partition range. This parameter is used together with StartValue",
+                  "help_zh": "分区范围结束值，与 StartValue 配合使用",
                   "name": "end_value",
                   "options": [
                     "--end-value"
@@ -130,8 +132,8 @@
                 },
                 {
                   "example": "20230101",
-                  "help_en": "Start time partition.  ",
-                  "help_zh": "开始时间分区",
+                  "help_en": "The start value of the partition range. This parameter is used together with EndValue",
+                  "help_zh": "分区范围起始值，与 EndValue 配合使用",
                   "name": "start_value",
                   "options": [
                     "--start-value"
@@ -142,8 +144,8 @@
                 },
                 {
                   "example": "20230101",
-                  "help_en": "Partition value.  ",
-                  "help_zh": "分区值",
+                  "help_en": "The fixed value of the partition",
+                  "help_zh": "分区固定值",
                   "name": "value",
                   "options": [
                     "--value"
@@ -156,8 +158,8 @@
                   "element": {
                     "type": "string"
                   },
-                  "help_en": "List of partitions.  ",
-                  "help_zh": "分区列表",
+                  "help_en": "The list of multiple partition values. This parameter is mutually exclusive with Value",
+                  "help_zh": "分区多值列表，与 Value 互斥",
                   "name": "values",
                   "options": [
                     "--values"
@@ -172,8 +174,8 @@
           },
           {
             "example": "request_id",
-            "help_en": "The second join key",
-            "help_zh": "第二联接键",
+            "help_en": "The second join key field name of the feature view. This parameter is used to associate the feature view and the label table based on the same field. This parameter is mutually exclusive with EventTime and cannot be set at the same time",
+            "help_zh": "特征视图的第二关联键字段名，用于将特征视图与 Label 表按相同字段等值关联。与 EventTime 互斥，不能同时设置",
             "name": "second_join_key",
             "options": [
               "--second-join-key"
@@ -185,8 +187,9 @@
           {
             "fields": [
               {
-                "help_en": "The partition configuration for the snapshot",
-                "help_zh": "The Partitions",
+                "example": "{\"partition_field\": {\"Value\": \"20240101\"}}",
+                "help_en": "The partition configuration of the snapshot table. The key is the partition field name, and the value is the partition value configuration. The format is the same as that of FeatureViewConfig[].Partitions",
+                "help_zh": "快照表的分区配置。key 为分区字段名，value 为分区值配置，格式与 FeatureViewConfig[].Partitions 相同",
                 "name": "partitions",
                 "options": [
                   "--partitions"
@@ -197,8 +200,9 @@
                 "value": {
                   "fields": [
                     {
-                      "help_en": "The end value of the partition range",
-                      "help_zh": "The EndValue",
+                      "example": "20260131",
+                      "help_en": "The end value of the partition range. This parameter is used together with StartValue",
+                      "help_zh": "分区范围结束值，与 StartValue 配合使用",
                       "name": "end_value",
                       "options": [
                         "--end-value"
@@ -208,8 +212,9 @@
                       "type": "string"
                     },
                     {
-                      "help_en": "The start value of the partition range",
-                      "help_zh": "The StartValue",
+                      "example": "20260101",
+                      "help_en": "The start value of the partition range. This parameter is used together with EndValue",
+                      "help_zh": "分区范围起始值，与 EndValue 配合使用",
                       "name": "start_value",
                       "options": [
                         "--start-value"
@@ -220,8 +225,8 @@
                     },
                     {
                       "example": "20260101",
-                      "help_en": "The partition value",
-                      "help_zh": "The Value",
+                      "help_en": "The fixed value of the partition",
+                      "help_zh": "分区固定值",
                       "name": "value",
                       "options": [
                         "--value"
@@ -234,8 +239,8 @@
                       "element": {
                         "type": "string"
                       },
-                      "help_en": "An array of partition values",
-                      "help_zh": "The Values",
+                      "help_en": "The list of multiple partition values. This parameter is mutually exclusive with Value",
+                      "help_zh": "分区多值列表，与 Value 互斥",
                       "name": "values",
                       "options": [
                         "--values"
@@ -250,8 +255,8 @@
               },
               {
                 "example": "table_name",
-                "help_en": "The name of the snapshot table",
-                "help_zh": "The Table",
+                "help_en": "The name of the snapshot table. The value must be the full name of the MaxCompute table",
+                "help_zh": "快照表名，为 MaxCompute 表全名",
                 "name": "table",
                 "options": [
                   "--table"
@@ -261,8 +266,8 @@
                 "type": "string"
               }
             ],
-            "help_en": "The snapshot configuration",
-            "help_zh": "The Snapshot",
+            "help_en": "The snapshot table configuration. This parameter applies only to Stream feature views. After this parameter is set, the MaxCompute offline table corresponding to the real-time feature view and the snapshot table are joined and exported",
+            "help_zh": "快照表配置，仅 Stream 类型特征视图适用。设置后，实时特征视图对应的 MaxCompute 离线表与快照表会进行 JOIN 合并导出",
             "name": "snapshot",
             "options": [
               "--snapshot"
@@ -273,8 +278,8 @@
           },
           {
             "example": "True",
-            "help_en": "Specifies whether to use a mock data table",
-            "help_zh": "是否使用模拟数据表",
+            "help_en": "Specifies whether to use a mock table instead of the actual feature view table to export the training set. This parameter applies only to Stream feature views. The mock table is specified when the feature view is registered. You can set this parameter when WriteMethod is set to ByReadyMadeTable",
+            "help_zh": "是否使用 Mock 表替代真实特征视图表导出训练集，仅 Stream 类型特征视图适用。Mock 表在注册特征视图时指定（WriteMethod=ByReadyMadeTable 时可设置）",
             "name": "use_mock",
             "options": [
               "--use-mock"
@@ -291,8 +296,8 @@
       "fields": [
         {
           "example": "2022-07-02 00:00:00",
-          "help_en": "The event time",
-          "help_zh": "事件时间",
+          "help_en": "The event time field name of the label table. After this parameter is set, the feature view and the label table are associated based on the time window",
+          "help_zh": "Label 表的事件时间字段名。设置后，特征视图与 Label 表按时间窗口关联",
           "name": "event_time",
           "options": [
             "--event-time"
@@ -302,8 +307,9 @@
           "type": "string"
         },
         {
-          "help_en": "The list of partitions",
-          "help_zh": "分区列表",
+          "example": "{\"partition_field\": {\"Value\": \"20240101\"}}",
+          "help_en": "The partition configuration of the label table. The key is the partition field name of the label table, and the value is the partition value configuration. The format is the same as that of FeatureViewConfig[].Partitions",
+          "help_zh": "Label 表的分区配置。key 为 Label 表的分区字段名，value 为分区值配置，格式与 FeatureViewConfig[].Partitions 相同",
           "name": "partitions",
           "options": [
             "--partitions"
@@ -319,8 +325,8 @@
           }
         }
       ],
-      "help_en": "The input configuration for the label table",
-      "help_zh": "Label输入配置",
+      "help_en": "The label table input configuration. This parameter is required. You can obtain the partition field name from the fields whose Attributes contain Partition in the Fields returned by GetLabelTable. Example:\n{\"Partitions\": {\"partition_field\": {\"Value\": \"20240101\"}}, \"EventTime\": \"event_time_field\"}",
+      "help_zh": "Label 表输入配置（必填）。分区字段名可通过 GetLabelTable 返回的 Fields 中 Attributes 含 Partition 的字段获取。示例：\n{\"Partitions\": {\"partition_field\": {\"Value\": \"20240101\"}}, \"EventTime\": \"event_time_field\"}",
       "location": "body",
       "name": "label_input_config",
       "options": [
@@ -333,8 +339,8 @@
     },
     {
       "example": "1",
-      "help_en": "The polling interval for retrieving real-time features",
-      "help_zh": "实时特征轮询拉取间隔",
+      "help_en": "The polling interval for real-time features, in seconds. This parameter takes effect only when the model feature contains a Stream feature view",
+      "help_zh": "实时特征的轮询间隔，单位秒。仅当模型特征包含 Stream 类型特征视图时生效",
       "location": "body",
       "name": "real_time_iterate_interval",
       "options": [
@@ -347,8 +353,8 @@
     },
     {
       "example": "5",
-      "help_en": "The number of days for partition statistics of the real-time feature view",
-      "help_zh": "实时特征视图分区统计天数",
+      "help_en": "The number of days for real-time feature view partition statistics. This parameter takes effect only when the model feature contains a Stream feature view",
+      "help_zh": "实时特征视图分区统计天数。仅当模型特征包含 Stream 类型特征视图时生效",
       "location": "body",
       "name": "real_time_partition_count_value",
       "options": [
@@ -362,8 +368,9 @@
     {
       "fields": [
         {
-          "help_en": "The list of partitions",
-          "help_zh": "分区列表",
+          "example": "{\"partition_field\": {\"Value\": \"20240101\"}}",
+          "help_en": "The partition configuration of the training set output table. The key is the partition field name, and the value is the partition value configuration. The format is the same as that of FeatureViewConfig[].Partitions",
+          "help_zh": "训练集输出表的分区配置。key 为分区字段名，value 为分区值配置，格式与 FeatureViewConfig[].Partitions 相同",
           "name": "partitions",
           "options": [
             "--partitions"
@@ -379,8 +386,8 @@
           }
         }
       ],
-      "help_en": "The configuration for the training set",
-      "help_zh": "训练集配置",
+      "help_en": "The training set output configuration. This parameter is required. The partition field is the same as the partition of the label table. Example:\n{\"Partitions\": {\"partition_field\": {\"Value\": \"20240101\"}}}",
+      "help_zh": "训练集输出配置（必填）。分区字段与 Label 表分区一致。示例：\n{\"Partitions\": {\"partition_field\": {\"Value\": \"20240101\"}}}",
       "location": "body",
       "name": "training_set_config",
       "options": [
@@ -398,7 +405,7 @@
   "responses": {
     "200": {
       "schema": {
-        "description_en": "The response data",
+        "description_en": "The request ID",
         "description_zh": "请求ID",
         "properties": {
           "RequestId": {
@@ -411,8 +418,8 @@
             "type": "string"
           },
           "TaskId": {
-            "description_en": "The task ID",
-            "description_zh": "任务ID",
+            "description_en": "The ID of the asynchronous task",
+            "description_zh": "异步任务 ID",
             "example": "51",
             "title_en": "任务ID。",
             "title_zh": "任务ID。",
