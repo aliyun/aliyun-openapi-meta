@@ -1,11 +1,11 @@
 {
-  "camel_example": "aliyun agentloop POST /agentspace/my-agent-space/pipeline/preview --region cn-hangzhou --header \"Content-Type=application/json\" --body '{\"pipeline\":{\"nodes\":[{\"id\":\"select-fields\",\"type\":\"project\",\"parameters\":{\"question\":\"user_query\"}}]},\"fromTime\":1735660800,\"source\":{\"inputFields\":[{\"name\":\"question\",\"type\":\"text\"}],\"type\":\"logstore\",\"logstore\":{\"query\":\"* | SELECT *\",\"project\":\"my-sls-project\",\"logstore\":\"agent-logs\"},\"dataset\":{\"filter\":\"status = '\"'\"'pending'\"'\"'\",\"dataset\":\"my-dataset\"},\"trajectory\":{\"enrich\":{\"columns\":[\"input\",\"output\"],\"enabled\":true}}},\"toTime\":1735747200}' --version 2026-05-20 --force",
+  "camel_example": "aliyun agentloop POST /agentspace/my-agent-space/pipeline/preview --region cn-hangzhou --header \"Content-Type=application/json\" --body '{\"pipeline\":{\"nodes\":[{\"id\":\"select-fields\",\"type\":\"project\",\"parameters\":{\"question\":\"user_query\"}}]},\"fromTime\":1735660800,\"source\":{\"inputFields\":[{\"name\":\"question\",\"type\":\"text\"}],\"type\":\"logstore\",\"logstore\":{\"query\":\"* | SELECT *\",\"project\":\"my-sls-project\",\"logstore\":\"agent-logs\"},\"dataset\":{\"filter\":\"status = '\"'\"'pending'\"'\"'\",\"dataset\":\"my-dataset\"},\"trajectory\":{\"enrich\":{\"columns\":[\"input\",\"output\"],\"enabled\":true}},\"oss\":{\"roleArn\":\"acs:ram::1234567890123456:role/oss-reader\",\"format\":\"lerobot\",\"formatOptions\":{},\"region\":\"cn-beijing\",\"uri\":\"oss://example-bucket/robot-datasets/example/\"}},\"toTime\":1735747200}' --version 2026-05-20 --force",
   "cmd_full_name": "agentloop preview-pipeline",
   "cmd_name": "preview-pipeline",
   "deprecated": false,
   "description_en": "Previews a pipeline. Runs a trial query based on the specified data source, node orchestration, and time range without creating pipeline resources, and returns a small amount of sample data to authenticate parameter settings and preview processing results",
   "description_zh": "预览流水线。在不创建流水线资源的前提下，基于给定的数据源、节点编排和时间范围试运行查询，返回少量样本数据，用于验证参数配置和预览处理效果",
-  "kebab_example": "aliyun agentloop preview-pipeline --agent-space my-agent-space --source '{\"inputFields\":[{\"name\":\"question\",\"type\":\"text\"}],\"type\":\"logstore\",\"logstore\":{\"query\":\"* | SELECT *\",\"project\":\"my-sls-project\",\"logstore\":\"agent-logs\"},\"dataset\":{\"filter\":\"status = '\"'\"'pending'\"'\"'\",\"dataset\":\"my-dataset\"},\"trajectory\":{\"enrich\":{\"columns\":[\"input\",\"output\"],\"enabled\":true}}}' --pipeline '{\"nodes\":[{\"id\":\"select-fields\",\"type\":\"project\",\"parameters\":{\"question\":\"user_query\"}}]}' --from-time 1735660800 --to-time 1735747200 --region cn-hangzhou",
+  "kebab_example": "aliyun agentloop preview-pipeline --agent-space my-agent-space --source '{\"inputFields\":[{\"name\":\"question\",\"type\":\"text\"}],\"type\":\"logstore\",\"logstore\":{\"query\":\"* | SELECT *\",\"project\":\"my-sls-project\",\"logstore\":\"agent-logs\"},\"dataset\":{\"filter\":\"status = '\"'\"'pending'\"'\"'\",\"dataset\":\"my-dataset\"},\"trajectory\":{\"enrich\":{\"columns\":[\"input\",\"output\"],\"enabled\":true}},\"oss\":{\"roleArn\":\"acs:ram::1234567890123456:role/oss-reader\",\"format\":\"lerobot\",\"formatOptions\":{},\"region\":\"cn-beijing\",\"uri\":\"oss://example-bucket/robot-datasets/example/\"}}' --pipeline '{\"nodes\":[{\"id\":\"select-fields\",\"type\":\"project\",\"parameters\":{\"question\":\"user_query\"}}]}' --from-time 1735660800 --to-time 1735747200 --region cn-hangzhou",
   "method": "POST",
   "multi_version": false,
   "name": "PreviewPipeline",
@@ -43,8 +43,8 @@
     },
     {
       "example": "1735660800",
-      "help_en": "The start time of the preview data window, in UNIX seconds",
-      "help_zh": "预览数据窗口起始时间，Unix 秒",
+      "help_en": "The start time of the preview data window, in Unix seconds. For OSS sources, data is previewed by object or episode, and the time window is ignored",
+      "help_zh": "预览数据窗口起始时间，Unix 秒。OSS 来源按对象或 episode 预览并忽略时间窗口",
       "location": "body",
       "name": "from_time",
       "options": [
@@ -75,7 +75,7 @@
               },
               {
                 "example": "{\"ID\":\"ID\"}",
-                "help_en": "The parameters of the node. This is a key-value structure and varies based on the node type",
+                "help_en": "The parameters of the node. This is a key-value structure that varies based on the node type",
                 "help_zh": "节点参数，键值结构，随节点类型而定",
                 "name": "parameters",
                 "options": [
@@ -104,8 +104,8 @@
             "type": "object"
           },
           "example": "[{\"id\":\"select-fields\",\"type\":\"project\",\"parameters\":{}}]",
-          "help_en": "The list of nodes. For non-OSS sources, a non-empty array must be passed. For LeRobot sources, an empty array can be passed for direct preview. For MCAP sources, an empty array must be passed",
-          "help_zh": "节点列表",
+          "help_en": "The list of nodes. For non-OSS sources, you must pass a non-empty array. For LeRobot sources, you can pass an empty array to preview directly. For MCAP sources, you must pass an empty array",
+          "help_zh": "节点列表。非 OSS 来源须传非空数组。LeRobot 来源可传空数组以直接预览，MCAP 来源须传空数组",
           "name": "nodes",
           "options": [
             "--nodes"
@@ -115,7 +115,7 @@
           "type": "array"
         }
       ],
-      "help_en": "The pipeline configuration, including node orchestration",
+      "help_en": "The pipeline configuration, which defines node orchestration",
       "help_zh": "Pipeline 配置（节点编排）",
       "location": "body",
       "name": "pipeline",
@@ -238,7 +238,7 @@
             },
             {
               "example": "* | SELECT *",
-              "help_en": "The filtered query statement, which uses the SLS query and analysis syntax",
+              "help_en": "The filtered query statement (SLS query and analysis syntax)",
               "help_zh": "数据筛选查询语句（SLS 查询/分析语法）",
               "name": "query",
               "options": [
@@ -249,7 +249,7 @@
               "type": "string"
             }
           ],
-          "help_en": "The datasource config for Simple Log Service (SLS) Logstore",
+          "help_en": "The datasource config for SLS Logstore",
           "help_zh": "SLS Logstore 数据源配置",
           "name": "logstore",
           "options": [
@@ -374,7 +374,7 @@
                   "type": "bool"
                 }
               ],
-              "help_en": "Trajectory enrichment: mounts trajectory data into the cleaning result by trace_id. When writing to a dataset, the data is carried in the fixed column agent_trajectory, where the column value is the trajectory JSON content",
+              "help_en": "Trajectory enrichment: mounts trajectory data into the scrubbing results by trace_id. When writing to a dataset, the data is stored in the fixed column agent_trajectory, where the column value is the trajectory JSON content",
               "help_zh": "轨迹富化：按 trace_id 将轨迹数据挂载进清洗结果；写入数据集时以固定列 agent_trajectory 承载（列值为轨迹 JSON 内容）",
               "name": "enrich",
               "options": [
@@ -385,7 +385,7 @@
               "type": "object"
             }
           ],
-          "help_en": "The trajectory data configuration. This parameter is optional and takes effect only when type is trace. It obtains ATIF standard trajectory data from the trajectory cleaning service and extends it by feature",
+          "help_en": "The trajectory data configuration. This parameter is optional and takes effect only when type is set to trace. It obtains ATIF standard trajectory data from the trajectory scrubbing service and extends it by feature",
           "help_zh": "轨迹数据配置（可选，type 为 trace 时生效）：从轨迹清洗服务获取 ATIF 标准轨迹数据，按功能扩展",
           "name": "trajectory",
           "options": [
@@ -422,8 +422,8 @@
     },
     {
       "example": "1735747200",
-      "help_en": "The end time of the preview data window, in UNIX seconds",
-      "help_zh": "预览数据窗口结束时间，Unix 秒",
+      "help_en": "The end time of the preview data window, in Unix seconds. For OSS sources, data is previewed by object or episode, and the time window is ignored",
+      "help_zh": "预览数据窗口结束时间，Unix 秒。OSS 来源按对象或 episode 预览并忽略时间窗口",
       "location": "body",
       "name": "to_time",
       "options": [
@@ -495,8 +495,8 @@
                 "type": "array"
               },
               "count": {
-                "description_en": "The number of matched log entries",
-                "description_zh": "匹配的日志条数",
+                "description_en": "The number of matched log entries. For Object Storage Service (OSS) sources, the actual number of sample rows is returned",
+                "description_zh": "匹配的日志条数。OSS 来源返回实际样本行数",
                 "example": "100",
                 "format": "int32",
                 "title_en": "匹配的日志条数。OSS 来源返回实际样本行数",
@@ -607,7 +607,7 @@
                 "type": "integer"
               },
               "progress": {
-                "description_en": "The SLS query progress. A value of Complete indicates that the query is completed",
+                "description_en": "The Simple Log Service (SLS) query progress. A value of Complete indicates that the query is completed",
                 "description_zh": "SLS 查询进度，Complete 表示已完成",
                 "example": "Complete",
                 "title_en": "SLS 查询进度，Complete 表示已完成",
@@ -641,7 +641,7 @@
                   "title_zh": "schema说明对象",
                   "type": "object"
                 },
-                "description_en": "The dataset schema of the final pipeline output. The key is the field name, and the type in the value supports text, long, double, and json. The field order is determined by keys",
+                "description_en": "The dataset schema of the final pipeline output. The keys are field names, and the type in the values supports text, long, double, and json. The field order is subject to keys",
                 "description_zh": "Pipeline 最终输出的 Dataset Schema。键为字段名称，值中的 type 支持 text、long、double、json；字段顺序以 keys 为准",
                 "example": "{\"status\":{\"type\":\"long\"}}",
                 "title_en": "Pipeline 最终输出的 Dataset Schema。键为字段名称，值中的 type 支持 text、long、double、json；字段顺序以 keys 为准。OSS 样本为空时仍可返回已推导的字段结构",
@@ -686,7 +686,7 @@
             "type": "object"
           },
           "requestId": {
-            "description_en": "The request ID used to locate the request during troubleshooting",
+            "description_en": "The request ID, which is used to locate the request during troubleshooting",
             "description_zh": "请求 Id，用于排查问题时定位本次请求",
             "example": "9ACFB10A-1B2C-3D4E-5F6G-7H8I9J0K1L2M",
             "title_en": "请求 Id，用于排查问题时定位本次请求",
