@@ -60,6 +60,20 @@
       "type": "string"
     },
     {
+      "example": "{\"scope\":\"ACCESSIBLE\",\"historyStartTime\":\"2026-01-01T00:00:00+08:00\",\"contentMode\":\"TRANSCRIPT\"}",
+      "help_en": "Supported only for DINGTALK_MINUTES. If this field is omitted, the original configuration is retained. If specified, it completely replaces the original scope JSON. Unspecified optional sub-fields are processed with default values. This field cannot be specified together with SyncEnabled. The scope parameter is required. Valid values: SPECIFIC (selects DingTalk Minutes by taskUuids; taskUuids must be a non-empty array of strings), TAG (selects DingTalk Minutes by tagIds; tagIds must be a non-empty array of strings; results from multiple tags are unioned and deduplicated), and ACCESSIBLE (synchronizes DingTalk Minutes created by the MCP-authorized identity and shared DingTalk Minutes; historyStartTime is required and serves as the lower limit for filtering by creation time; use ISO 8601 format with a time zone, such as 2026-01-01T00:00:00+08:00 or 2026-01-01T00:00:00Z). The selection fields for the three scope values cannot be mixed. The contentMode parameter is optional. Valid values: SUMMARY (default, summary only), TRANSCRIPT (transcript only), and SUMMARY_AND_TRANSCRIPT (summary and transcript merged into a single Markdown file). Each DingTalk Minute corresponds to one file within each link. Subsequent synchronization tasks re-read the content to detect changes. Narrowing the scope or removing tags does not automatically delete synchronized copies",
+      "help_zh": "仅 DINGTALK_MINUTES 支持。整个字段不传时保留原配置；传入时完整替换原范围 JSON，未传的可选子字段按默认值处理，不能与 SyncEnabled 同传。scope 必填：SPECIFIC 按 taskUuids 选择听记，taskUuids 必须为非空字符串数组；TAG 按 tagIds 选择听记，tagIds 必须为非空字符串数组，多标签结果取并集并去重；ACCESSIBLE 同步 MCP 授权身份创建及被分享的听记，historyStartTime 必填，作为听记创建时间筛选下限，使用带时区的 ISO 8601 时间，例如 2026-01-01T00:00:00+08:00 或 2026-01-01T00:00:00Z。三个 scope 的选取字段不能混用。contentMode 可选：SUMMARY（默认，仅摘要）、TRANSCRIPT（仅转写）、SUMMARY_AND_TRANSCRIPT（摘要和转写合并为一个 Markdown 文件）。每条听记在每条链路内对应一个文件；后续同步重读内容检测变化，缩小范围或移除标签不会自动删除已同步副本",
+      "location": "query",
+      "max_length": "65536",
+      "name": "source_config",
+      "options": [
+        "--source-config"
+      ],
+      "raw_name": "SourceConfig",
+      "required": false,
+      "type": "string"
+    },
+    {
       "example": "20",
       "help_en": "The automatic synchronization interval, in minutes",
       "help_zh": "自动同步间隔，单位为分钟",
@@ -74,8 +88,8 @@
     },
     {
       "example": "false",
-      "help_en": "Specifies whether to synchronize deletions from the source",
-      "help_zh": "源端删除同步开关",
+      "help_en": "Specifies whether to clean up copies in the current link following confirmed deletions at the source. If this parameter is omitted, the original configuration is retained. DINGTALK_MINUTES does not currently support this capability. Do not specify this parameter or set it to false. Removing DingTalk Minutes from tags or scopes does not automatically delete synchronized copies. For other sources, this parameter takes effect based on their supported capabilities. Subsequent synchronization tasks use the new value after the configuration is propagated",
+      "help_zh": "控制是否跟随源端已确认的删除清理当前链路副本，不传时保留原配置。DINGTALK_MINUTES 暂不支持该能力，请不传或传 false；从听记标签或范围中移除也不会自动删除已同步副本。其他来源按各自支持能力生效，配置传播后的后续同步使用新值",
       "location": "query",
       "name": "source_delete_sync_enabled",
       "options": [
@@ -87,7 +101,7 @@
     },
     {
       "example": "false",
-      "help_en": "Specifies whether to enable automatic synchronization. This parameter can only be modified individually and cannot be changed along with other configurations",
+      "help_en": "Specifies whether to enable automatic synchronization. This parameter can only be modified individually and cannot be changed together with other configurations",
       "help_zh": "是否启用自动同步，仅支持单独修改，不可与其他配置同时变更",
       "location": "query",
       "name": "sync_enabled",
@@ -126,7 +140,7 @@
     },
     {
       "example": "example-user-access-token",
-      "help_en": "The new Lark user access token",
+      "help_en": "The new Feishu user access token",
       "help_zh": "新的飞书用户访问令牌",
       "location": "query",
       "name": "user_access_token",
@@ -139,7 +153,7 @@
     },
     {
       "example": "example-user-refresh-token",
-      "help_en": "The new Lark user refresh token. It must be provided together with UserAccessToken. Passing two empty strings indicates deletion",
+      "help_en": "The new Feishu user refresh token. It must be passed together with UserAccessToken. Two empty strings indicate deletion",
       "help_zh": "新的飞书用户刷新令牌；与 UserAccessToken 同时传入，两个空字符串表示删除",
       "location": "query",
       "name": "user_refresh_token",
@@ -152,7 +166,7 @@
     },
     {
       "example": "123***56",
-      "help_en": "The ID of the DingTalk operator",
+      "help_en": "The ID of the DingTalk operation user",
       "help_zh": "钉钉操作用户 ID",
       "location": "query",
       "max_length": "255",
@@ -166,7 +180,7 @@
     },
     {
       "example": "-1",
-      "help_en": "The validity period of the successful Lark group member snapshot used for fallback reuse, in seconds. This parameter can only be explicitly set for Lark synchronization links. A value of -1 indicates that the snapshot never expires. A value of 0 disables snapshot fallback reuse. A positive integer indicates the maximum age of the snapshot allowed for reuse. If omitted, the original value is retained. Explicitly passing -1 restores the default behavior",
+      "help_en": "The validity period of the successful Feishu group member snapshot for fallback reuse, in seconds. This parameter can only be explicitly set for FEISHU synchronization links. A value of -1 indicates that the snapshot never expires. A value of 0 indicates that snapshot fallback reuse is disabled. A positive integer indicates the maximum age of the snapshot allowed for reuse. If this parameter is omitted, the original value is retained. Explicitly specifying -1 restores the default behavior",
       "help_zh": "飞书群成员成功快照用于降级复用的有效期，单位为秒。仅 FEISHU 同步链路可显式设置；-1 表示永不过期，0 表示禁用快照降级复用，正整数表示允许复用的快照最大年龄；省略时保持原值，显式传入 -1 可恢复默认行为",
       "location": "query",
       "maximum": "2147483647",
@@ -181,7 +195,7 @@
     },
     {
       "example": "-1",
-      "help_en": "The validity period of the successful group member snapshot used for fallback reuse, in seconds. This parameter applies to DingTalk and Lark synchronization links. If this field is explicitly configured, it takes precedence. If not configured, Lark uses FeishuChatMemberStaleTtlSeconds. A value of -1 indicates that the snapshot never expires. A value of 0 disables snapshot fallback reuse. A positive integer indicates the maximum age of successful snapshots in the same workspace, enterprise, and group allowed for reuse. If omitted, the original value is retained. Explicitly passing -1 restores the default behavior",
+      "help_en": "The validity period of the successful group member snapshot for fallback reuse, in seconds. This parameter is applicable to DINGTALK and FEISHU synchronization links. If this field is explicitly configured, it takes precedence. If it is not configured, Feishu uses FeishuChatMemberStaleTtlSeconds. A value of -1 indicates that the snapshot never expires. A value of 0 indicates that snapshot fallback reuse is disabled. A positive integer indicates the maximum age of successful snapshots in the same workspace, enterprise, and group allowed for reuse. If this parameter is omitted, the original value is retained. Explicitly specifying -1 restores the default behavior",
       "help_zh": "群成员成功快照用于降级复用的有效期，单位为秒。适用于 DINGTALK、FEISHU 同步链路；显式配置本字段时优先使用本字段，未配置时飞书沿用 FeishuChatMemberStaleTtlSeconds；-1 表示永不过期，0 表示禁用快照降级复用，正整数表示允许复用的同空间、同企业、同群成功快照的最大年龄；省略时保持原值，显式传入 -1 可恢复默认行为",
       "location": "query",
       "maximum": "2147483647",
@@ -196,7 +210,7 @@
     },
     {
       "example": "https://mcp-gw.dingtalk.com/server/1a2b3cxxxxxx789?key=d5e6fxxxxxx876",
-      "help_en": "The endpoint of the DingTalk Docs MCP server",
+      "help_en": "The MCP server endpoint for DingTalk Docs",
       "help_zh": "钉钉文档 MCP Server 地址",
       "location": "query",
       "max_length": "2048",
@@ -210,7 +224,7 @@
     },
     {
       "example": "https://mcp-gw.dingtalk.com/server/1a2b3cxxxxxx567?key=d5e6fxxxxxx543",
-      "help_en": "The endpoint of the DingTalk Sheets MCP server",
+      "help_en": "The MCP server endpoint for DingTalk Sheets",
       "help_zh": "钉钉表格 MCP Server 地址",
       "location": "query",
       "max_length": "2048",
@@ -224,7 +238,7 @@
     },
     {
       "example": "SELECTED",
-      "help_en": "This parameter applies only to DingTalk sources and must be set together with SelectionRules. Valid values: ALL: Synchronizes files in the source directory that are not excluded by excludes. The includes parameter must be an empty array. SELECTED: Synchronizes only files that match includes and are not excluded by excludes. If includes is empty, no files are selected. If this parameter is not provided, the original configuration is retained. If both parameters are provided, the original rules are replaced. This parameter cannot be modified at the same time as SyncEnabled. The new configuration takes effect starting from the next synchronization",
+      "help_en": "Applicable only to DingTalk sources (DINGTALK). Must be set together with SelectionRules. Valid values: ALL (synchronizes files in the source directory that are not excluded by excludes; includes must be an empty array), and SELECTED (synchronizes only files that match includes and are not excluded by excludes; if includes is empty, no files are selected). If this parameter is omitted, the original configuration is retained. If both parameters are provided, the original rules are replaced. This parameter cannot be modified together with SyncEnabled. The new configuration takes effect from the next synchronization task",
       "help_zh": "仅适用于钉钉来源（DINGTALK），须与 SelectionRules 同时设置。ALL：同步来源目录内未被 excludes 排除的文件，includes 必须为空数组。SELECTED：仅同步 includes 匹配且未被 excludes 排除的文件；includes 为空时不选择任何文件。不传时保留原配置；同时提供两个参数时替换原规则。不能与 SyncEnabled 同时修改。新配置从下次同步开始生效",
       "location": "query",
       "name": "selection_mode",
@@ -237,7 +251,7 @@
     },
     {
       "example": "{\"includes\":[\"**/*.pdf\"],\"excludes\":[\"**/草稿/**\"]}",
-      "help_en": "The file path filtering rules in JSON format. It only contains two required string arrays: includes and excludes. Paths are relative to SourceDir, and exclusion rules take precedence. GLOB is supported: * and ? do not cross directories, and ** matches zero or more directory levels when it occupies a path segment alone. The two arrays can contain a maximum of 256 entries in total. Each entry must be 1 to 512 characters in length. The maximum size of the JSON text is 65,536 UTF-8 bytes. After a file is removed from the synchronization scope, the corresponding documents imported by this synchronization link are cleared, without affecting the source files and documents of other synchronization links",
+      "help_en": "The file path filtering rules in JSON format. It only contains two required string arrays: includes and excludes. Paths are relative to SourceDir, and exclusion rules take precedence. GLOB is supported: * and ? do not cross directories, and ** matches zero or more directory levels when it occupies a path segment alone. The two arrays can contain a maximum of 256 entries in total. Each entry must be 1 to 512 characters in length. The maximum size of the JSON text is 65,536 UTF-8 bytes. After a file is removed from the synchronization scope, the corresponding document imported by this synchronization link is cleaned up, which does not affect the source file or documents in other synchronization links",
       "help_zh": "JSON 格式的文件路径筛选规则，仅包含 includes、excludes 两个必填的字符串数组。路径相对 SourceDir，排除规则优先。支持 GLOB：* 和 ? 不跨目录，** 独占路径段时匹配零到多级目录。两数组合计最多 256 条，每条长度为 1～512 个字符，JSON 文本最大为 65536 个 UTF-8 字节。移出同步范围后，将清理本同步链路已导入的对应文档，不影响源文件和其他同步链路的文档",
       "location": "query",
       "name": "selection_rules",
@@ -250,7 +264,7 @@
     },
     {
       "example": "https://mcp-gw.dingtalk.com/server/example",
-      "help_en": "The endpoint of the DingTalk AI Tables MCP server. An empty string indicates deletion",
+      "help_en": "The MCP server endpoint for DingTalk AI Tables. An empty string indicates deletion",
       "help_zh": "钉钉 AI 表格 MCP Server 地址，空字符串表示删除",
       "location": "query",
       "max_length": "2048",
@@ -290,7 +304,7 @@
           },
           "SelectionMode": {
             "backendName": "data.selectionMode",
-            "description_en": "Returns the current configuration, which does not indicate that the synchronization is complete. This parameter may not be returned if it is not set",
+            "description_en": "Returns the current configuration, which does not mean that the synchronization is completed. This parameter may not be returned if it is not set",
             "description_zh": "返回当前配置，不代表同步已完成；未设置时可能不返回",
             "example": "SELECTED",
             "title_en": "已配置的同步范围模式",
@@ -299,7 +313,7 @@
           },
           "SelectionRules": {
             "backendName": "data.selectionRules",
-            "description_en": "Returns the current configuration, which does not indicate that the synchronization is complete. This parameter may not be returned if it is not set",
+            "description_en": "Returns the current configuration, which does not mean that the synchronization is completed. This parameter may not be returned if it is not set",
             "description_zh": "返回当前配置，不代表同步已完成；未设置时可能不返回",
             "example": "{\"includes\":[\"**/*.pdf\"],\"excludes\":[\"**/草稿/**\"]}",
             "title_en": "已配置的同步范围规则",
@@ -308,7 +322,7 @@
           },
           "SyncSchedule": {
             "backendName": "data.syncSchedule",
-            "description_en": "The scheduled time of the synchronization task",
+            "description_en": "The schedule time of the synchronization task",
             "description_zh": "同步任务调度时间",
             "example": "*/20 * * * *",
             "type": "string"
