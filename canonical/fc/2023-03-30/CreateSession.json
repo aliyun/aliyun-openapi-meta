@@ -1,47 +1,240 @@
 {
-  "camel_example": "aliyun fc POST /2023-03-30/functions/my-func/sessions --region cn-hangzhou --qualifier aliasName1 --header \"Content-Type=application/json\" --body '{\"snapshotId\":\"example-string\",\"juiceFsConfig\":{\"mountPoints\":[{\"args\":[\"example-string\"],\"remoteDir\":\"example-string\",\"volumeName\":\"example-string\",\"mountDir\":\"example-string\",\"token\":\"example-string\"}],\"envs\":{\"key\":\"example-string\"}},\"nasConfig\":{\"groupId\":100,\"mountPoints\":[{\"enableTLS\":true,\"serverAddr\":\"000-uni85.cn-hangzhou.nas.com:/\",\"mountDir\":\"/home/test\"}],\"userId\":100},\"polarFsConfig\":{\"groupId\":0,\"mountPoints\":[{\"instanceId\":\"pfs-xxx\",\"extraOptions\":\"example-string\",\"remoteDir\":\"/share\",\"mountDir\":\"/mnt/polarfs\",\"readOnly\":false}],\"userId\":0},\"disableSessionIdReuse\":false,\"sessionId\":\"custom-test-session-id\",\"network\":{\"allowOut\":[\"example-string\"],\"maskRequestHost\":\"example-string\",\"allowPublicTraffic\":true,\"rules\":{\"key\":\"example-string\"},\"denyOut\":[\"example-string\"]},\"enableAutoPause\":true,\"enableAutoResume\":true,\"sessionTTLInSeconds\":21600,\"allowInternetAccess\":true,\"ossMountConfig\":{\"mountPoints\":[{\"bucketName\":\"my-bucket\",\"endpoint\":\"http://oss-cn-shanghai.aliyuncs.com\",\"bucketPath\":\"/my-dir\",\"mountDir\":\"/mnt/dir\",\"readOnly\":true}]},\"sessionIdleTimeoutInSeconds\":1800}'",
+  "camel_example": "aliyun fc POST /2023-03-30/functions/my-func/sessions --region cn-hangzhou --qualifier aliasName1 --header \"Content-Type=application/json\" --body '{\"snapshotId\":\"example-string\",\"juiceFsConfig\":{\"mountPoints\":[{\"args\":[\"example-string\"],\"remoteDir\":\"example-string\",\"volumeName\":\"example-string\",\"mountDir\":\"example-string\",\"token\":\"example-string\"}],\"envs\":{\"key\":\"example-string\"}},\"nasConfig\":{\"groupId\":100,\"mountPoints\":[{\"enableTLS\":true,\"serverAddr\":\"***-uni85.cn-hangzhou.nas.com:/\",\"mountDir\":\"/home/test\"}],\"userId\":100},\"polarFsConfig\":{\"groupId\":0,\"mountPoints\":[{\"instanceId\":\"pfs-xxx\",\"extraOptions\":\"--skip-delete-rows-check=false  --skip-dir-nlink=0 \",\"remoteDir\":\"/share\",\"mountDir\":\"/mnt/polarfs\",\"readOnly\":false}],\"userId\":0},\"pausedExpirationSeconds\":86400,\"disableSessionIdReuse\":false,\"autoPauseFileSystemOnly\":true,\"sessionId\":\"custom-test-session-id\",\"network\":{\"managedIdentity\":{\"role\":{\"failStrategy\":\"Block\",\"sessionPolicy\":\"{\\\"Version\\\":\\\"1\\\",\\\"Statement\\\":[{\\\"Effect\\\":\\\"Allow\\\",\\\"Action\\\":[\\\"oss:GetObject\\\"],\\\"Resource\\\":[\\\"acs:oss:*:*:example-bucket/*\\\"]}]}\",\"domains\":[\"*.aliyuncs.com\"]},\"workloadIdentityName\":\"example-workload\",\"oauth\":{\"userToken\":\"eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLTEyMzQ1In0.ZXhhbXBsZS1zaWduYXR1cmU\",\"m2mOptions\":{\"example-m2m-provider\":{\"customParameters\":{\"audience\":\"https://api.example.com\"},\"scopes\":[\"read\"]}},\"userFederationOptions\":{\"example-user-provider\":{\"customParameters\":{\"audience\":\"https://api.example.com\"},\"scopes\":[\"openid\",\"profile\"]}},\"userId\":\"user-12345\",\"authorizationContext\":{\"callbackUrl\":\"https://customer.example.com/oauth/callback\",\"state\":\"example-state-7c318db61db44ea1\"}}},\"allowOut\":[\"api.example.com\",\"10.0.0.0/8\"],\"resourceCredentialOptions\":{\"m2mOptions\":{\"example-m2m-provider\":{\"customParameters\":{\"audience\":\"https://api.example.com\"},\"scopes\":[\"read\"]}},\"userFederationOptions\":{}},\"maskRequestHost\":\"app.example.com\",\"allowPublicTraffic\":false,\"rules\":{\"api.example.com\":[{\"transform\":{\"headers\":{\"X-Example\":\"example-value\"},\"headerValueReplacements\":[{\"placeholder\":\"sbx-notion-key-0001\",\"value\":\"ntn_real_secret_xxx\"}]}}]},\"denyOut\":[\"blocked.example.com\",\"192.168.0.0/16\"]},\"enableAutoPause\":true,\"enableAutoResume\":true,\"sessionTTLInSeconds\":21600,\"allowInternetAccess\":true,\"ossMountConfig\":{\"mountPoints\":[{\"bucketName\":\"my-bucket\",\"endpoint\":\"http://oss-cn-shanghai.aliyuncs.com\",\"bucketPath\":\"/my-dir\",\"mountDir\":\"/mnt/dir\",\"readOnly\":true,\"nonempty\":true}]},\"sessionIdleTimeoutInSeconds\":1800,\"snapshotExpirationSeconds\":604800}'",
   "cmd_full_name": "fc create-session",
   "cmd_name": "create-session",
   "components": {
     "schemas": {
+      "CreateSessionManagedIdentityConfig": {
+        "description_en": "Managed identity settings for session creation, including workload identity, temporary credential signing, and optional OAuth resource credentials",
+        "description_zh": "Managed identity settings for session creation, including workload identity, temporary credential signing, and optional OAuth resource credentials",
+        "properties": {
+          "oauth": {
+            "$ref": "#/components/schemas/CreateSessionManagedIdentityOAuthConfig",
+            "backendName": "oauth",
+            "description_en": "OAuth resource credential settings for the managed identity, including M2M and user-delegated OAuth options and the user identity used for user-delegated flows",
+            "description_zh": "OAuth resource credential settings for the managed identity, including M2M and user-delegated OAuth options and the user identity used for user-delegated flows",
+            "example": "{\"m2mOptions\":{\"example-m2m-provider\":{\"scopes\":[\"read\"],\"customParameters\":{\"audience\":\"https://api.example.com\"}}}}",
+            "title": "OAuth resource credential settings for the managed identity, including M2M and user-delegated OAuth options and the user identity used for user-delegated flows."
+          },
+          "role": {
+            "$ref": "#/components/schemas/CreateSessionManagedIdentityRoleConfig",
+            "backendName": "role",
+            "description_en": "Role settings for temporary credentials. Omitted or null uses the default settings",
+            "description_zh": "Role settings for temporary credentials. Omitted or null uses the default settings",
+            "example": "{\"failStrategy\":\"Block\",\"domains\":[\"*.aliyuncs.com\"]}",
+            "title": "Role settings for temporary credentials. Omitted or null uses the default settings."
+          },
+          "workloadIdentityName": {
+            "backendName": "workloadIdentityName",
+            "description_en": "The workload identity name used to obtain temporary credentials",
+            "description_zh": "The workload identity name used to obtain temporary credentials",
+            "example": "example-workload",
+            "minLength": 1,
+            "title": "The workload identity name used to obtain temporary credentials.",
+            "type": "string"
+          }
+        },
+        "title": "Managed identity settings for session creation, including workload identity, temporary credential signing, and optional OAuth resource credentials.",
+        "type": "object"
+      },
+      "CreateSessionManagedIdentityOAuthConfig": {
+        "description_en": "OAuth resource credential options and optional user identity supplied when creating a session. userToken and userId are mutually exclusive and are never returned by Session read APIs",
+        "description_zh": "OAuth resource credential options and optional user identity supplied when creating a session. userToken and userId are mutually exclusive and are never returned by Session read APIs",
+        "properties": {
+          "authorizationContext": {
+            "$ref": "#/components/schemas/ManagedIdentityOAuthAuthorizationContext",
+            "backendName": "authorizationContext",
+            "description_en": "The optional request-only authorization context for user-delegated OAuth with session binding enabled. Omit this parameter or pass null when it is not supplied. An empty object is invalid. This context is not persisted or returned by read APIs. If user authorization is required, creation fails without creating a session and returns all required authorization URLs. Complete the authorization before retrying",
+            "description_zh": "Optional request-only authorization context for user-delegated OAuth with session binding enabled. Omit or pass null when not supplied; an empty object is invalid. Not persisted or returned by read APIs. If user authorization is required, creation fails without creating a session and returns all required authorization URLs; complete authorization before retrying",
+            "example": "{\"callbackUrl\":\"https://customer.example.com/oauth/callback\",\"state\":\"example-state-7c318db61db44ea1\"}",
+            "title": "Optional request-only authorization context for user-delegated OAuth with session binding enabled. Omit or pass null when not supplied; an empty object is invalid. Not persisted or returned by read APIs. If user authorization is required, creation fails without creating a session and returns all required authorization URLs; complete authorization before retrying."
+          },
+          "m2mOptions": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ManagedIdentityOAuthOptions",
+              "description_en": "M2M OAuth options for the resource credential provider identified by this map key",
+              "description_zh": "M2M OAuth options for the resource credential provider identified by this map key",
+              "example": "{\"scopes\":[\"read\"],\"customParameters\":{\"audience\":\"https://api.example.com\"}}",
+              "title": "M2M OAuth options for the resource credential provider identified by this map key."
+            },
+            "backendName": "m2mOptions",
+            "description_en": "Per-provider M2M (2LO) OAuth options keyed by resource credential provider name. Each entry configures the scopes and customParameters passed to the provider",
+            "description_zh": "Per-provider M2M (2LO) OAuth options keyed by resource credential provider name. Each entry configures the scopes and customParameters passed to the provider",
+            "example": "{\"example-m2m-provider\":{\"scopes\":[\"read\"],\"customParameters\":{\"audience\":\"https://api.example.com\"}}}",
+            "title": "Per-provider M2M (2LO) OAuth options keyed by resource credential provider name. Each entry configures the scopes and customParameters passed to the provider.",
+            "type": "object"
+          },
+          "userFederationOptions": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ManagedIdentityUserOAuthOptions",
+              "description_en": "User-delegated OAuth options for the resource credential provider identified by this map key",
+              "description_zh": "User-delegated OAuth options for the resource credential provider identified by this map key",
+              "example": "{\"scopes\":[\"openid\",\"profile\"],\"customParameters\":{\"audience\":\"https://api.example.com\"}}",
+              "title": "User-delegated OAuth options for the resource credential provider identified by this map key."
+            },
+            "backendName": "userFederationOptions",
+            "description_en": "Per-provider user-delegated (USER_FEDERATION / 3LO) OAuth options keyed by resource credential provider name. Each entry configures the scopes and customParameters passed to the provider",
+            "description_zh": "Per-provider user-delegated (USER_FEDERATION / 3LO) OAuth options keyed by resource credential provider name. Each entry configures the scopes and customParameters passed to the provider",
+            "example": "{\"example-user-provider\":{\"scopes\":[\"openid\",\"profile\"],\"customParameters\":{\"audience\":\"https://api.example.com\"}}}",
+            "title": "Per-provider user-delegated (USER_FEDERATION / 3LO) OAuth options keyed by resource credential provider name. Each entry configures the scopes and customParameters passed to the provider.",
+            "type": "object"
+          },
+          "userId": {
+            "backendName": "userId",
+            "description_en": "The authenticated customer backend's stable, case-sensitive user ID. Mutually exclusive with userToken. Never returned by Session read APIs",
+            "description_zh": "The authenticated customer backend's stable, case-sensitive user ID. Mutually exclusive with userToken. Never returned by Session read APIs",
+            "example": "user-12345",
+            "sensitive": true,
+            "title": "The authenticated customer backend's stable, case-sensitive user ID. Mutually exclusive with userToken. Never returned by Session read APIs.",
+            "type": "string"
+          },
+          "userToken": {
+            "backendName": "userToken",
+            "description_en": "The user JSON Web Token (JWT) without a Bearer prefix. This parameter is mutually exclusive with userId and is never returned by session read APIs. The example shows the JWT format only. Use a valid JWT from the configured identity provider",
+            "description_zh": "The user JWT without a Bearer prefix. Mutually exclusive with userId. Never returned by Session read APIs. The example shows JWT format only; use a valid JWT from the configured identity provider",
+            "example": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLTEyMzQ1In0.ZXhhbXBsZS1zaWduYXR1cmU",
+            "sensitive": true,
+            "title": "The user JWT without a Bearer prefix. Mutually exclusive with userId. Never returned by Session read APIs. The example shows JWT format only; use a valid JWT from the configured identity provider.",
+            "type": "string"
+          }
+        },
+        "title": "OAuth resource credential options and optional user identity supplied when creating a session. userToken and userId are mutually exclusive and are never returned by Session read APIs.",
+        "type": "object"
+      },
+      "CreateSessionManagedIdentityRoleConfig": {
+        "description_en": "Temporary credential signing settings for a session managed identity, including an optional session policy, failure strategy, and eligible domains",
+        "description_zh": "Temporary credential signing settings for a session managed identity, including an optional session policy, failure strategy, and eligible domains",
+        "properties": {
+          "domains": {
+            "backendName": "domains",
+            "description_en": "The domains eligible for request signing. If omitted or null, the platform defaults are used. An empty array disables managed identity signing. Exact domains and wildcard suffixes such as *.aliyuncs.com are supported",
+            "description_zh": "Domains eligible for request signing. Omitted or null uses the platform defaults; an empty array disables managed identity signing. Exact domains and wildcard suffixes such as *.aliyuncs.com are supported",
+            "example": "[\"*.aliyuncs.com\"]",
+            "items": {
+              "description_en": "One eligible signing domain",
+              "description_zh": "One eligible signing domain",
+              "example": "*.aliyuncs.com",
+              "title": "One eligible signing domain.",
+              "type": "string"
+            },
+            "title": "Domains eligible for request signing. Omitted or null uses the platform defaults; an empty array disables managed identity signing. Exact domains and wildcard suffixes such as *.aliyuncs.com are supported.",
+            "type": "array"
+          },
+          "failStrategy": {
+            "backendName": "failStrategy",
+            "description_en": "The behavior when managed identity credentials cannot be obtained. Valid values: Block and Allow",
+            "description_zh": "The behavior when managed identity credentials cannot be obtained. Valid values: Block and Allow",
+            "enum": [
+              "Block",
+              "Allow"
+            ],
+            "example": "Block",
+            "title": "The behavior when managed identity credentials cannot be obtained. Valid values: Block and Allow.",
+            "type": "string"
+          },
+          "sessionPolicy": {
+            "backendName": "sessionPolicy",
+            "description_en": "A JSON object string that further restricts the temporary credentials",
+            "description_zh": "A JSON object string that further restricts the temporary credentials",
+            "example": "{\"Version\":\"1\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"oss:GetObject\"],\"Resource\":[\"acs:oss:*:*:example-bucket/*\"]}]}",
+            "title": "A JSON object string that further restricts the temporary credentials.",
+            "type": "string"
+          }
+        },
+        "title": "Temporary credential signing settings for a session managed identity, including an optional session policy, failure strategy, and eligible domains.",
+        "type": "object"
+      },
       "CreateSessionNetworkConfig": {
+        "description_en": "Session network settings, including ingress controls, outbound access policies, request transformations, and managed identity. Session responses also use this model to return read-only OAuth provider options",
+        "description_zh": "Session network settings, including ingress controls, outbound access policies, request transformations, and managed identity. Session responses also use this model to return read-only OAuth provider options",
         "properties": {
           "allowOut": {
             "backendName": "allowOut",
+            "description_en": "Allowed outbound destinations. Entries may be IP addresses, CIDR blocks, exact domains, or domains with a left-most wildcard label such as *.example.com. Allow rules take precedence over deny rules",
+            "description_zh": "Allowed outbound destinations. Entries may be IP addresses, CIDR blocks, exact domains, or domains with a left-most wildcard label such as *.example.com. Allow rules take precedence over deny rules",
+            "example": "[\"api.example.com\",\"10.0.0.0/8\"]",
             "items": {
+              "description_en": "One allowed outbound IP address, CIDR block, or domain",
+              "description_zh": "One allowed outbound IP address, CIDR block, or domain",
+              "example": "api.example.com",
+              "title": "One allowed outbound IP address, CIDR block, or domain.",
               "type": "string"
             },
+            "title": "Allowed outbound destinations. Entries may be IP addresses, CIDR blocks, exact domains, or domains with a left-most wildcard label such as *.example.com. Allow rules take precedence over deny rules.",
             "type": "array"
           },
           "allowPublicTraffic": {
             "backendName": "allowPublicTraffic",
+            "description_en": "Whether unauthenticated public traffic is allowed on the session ingress path. Set at creation only; omission uses the server default",
+            "description_zh": "Whether unauthenticated public traffic is allowed on the session ingress path. Set at creation only; omission uses the server default",
+            "example": "false",
+            "title": "Whether unauthenticated public traffic is allowed on the session ingress path. Set at creation only; omission uses the server default.",
             "type": "boolean"
           },
           "denyOut": {
             "backendName": "denyOut",
+            "description_en": "Denied outbound destinations. Entries accept the same IP, CIDR, and domain formats as allowOut. A matching allow rule takes precedence over a deny rule",
+            "description_zh": "Denied outbound destinations. Entries accept the same IP, CIDR, and domain formats as allowOut. A matching allow rule takes precedence over a deny rule",
+            "example": "[\"blocked.example.com\",\"192.168.0.0/16\"]",
             "items": {
+              "description_en": "One denied outbound IP address, CIDR block, or domain",
+              "description_zh": "One denied outbound IP address, CIDR block, or domain",
+              "example": "blocked.example.com",
+              "title": "One denied outbound IP address, CIDR block, or domain.",
               "type": "string"
             },
+            "title": "Denied outbound destinations. Entries accept the same IP, CIDR, and domain formats as allowOut. A matching allow rule takes precedence over a deny rule.",
             "type": "array"
+          },
+          "managedIdentity": {
+            "$ref": "#/components/schemas/CreateSessionManagedIdentityConfig",
+            "backendName": "managedIdentity",
+            "description_en": "Managed identity configuration supplied at session creation, including the workload identity, signing settings, and optional OAuth configuration. This declaration is not echoed in Session responses",
+            "description_zh": "Managed identity configuration supplied at session creation, including the workload identity, signing settings, and optional OAuth configuration. This declaration is not echoed in Session responses",
+            "example": "{\"workloadIdentityName\":\"example-workload\",\"role\":{\"failStrategy\":\"Block\",\"domains\":[\"*.aliyuncs.com\"]}}",
+            "title": "Managed identity configuration supplied at session creation, including the workload identity, signing settings, and optional OAuth configuration. This declaration is not echoed in Session responses."
           },
           "maskRequestHost": {
             "backendName": "maskRequestHost",
+            "description_en": "Literal Host header value used when forwarding incoming requests to the sandbox. Set at creation only. Omission or an empty string leaves the Host unchanged; variable placeholders are not supported",
+            "description_zh": "Literal Host header value used when forwarding incoming requests to the sandbox. Set at creation only. Omission or an empty string leaves the Host unchanged; variable placeholders are not supported",
+            "example": "app.example.com",
+            "title": "Literal Host header value used when forwarding incoming requests to the sandbox. Set at creation only. Omission or an empty string leaves the Host unchanged; variable placeholders are not supported.",
             "type": "string"
+          },
+          "resourceCredentialOptions": {
+            "$ref": "#/components/schemas/SessionResourceCredentialOptions",
+            "backendName": "resourceCredentialOptions",
+            "description_en": "Current effective, non-sensitive OAuth options returned by Session read APIs. This field is read-only",
+            "description_zh": "Current effective, non-sensitive OAuth options returned by Session read APIs. This field is read-only",
+            "example": "{\"m2mOptions\":{\"example-m2m-provider\":{\"scopes\":[\"read\"]}},\"userFederationOptions\":{}}",
+            "readOnly": true,
+            "title": "Current effective, non-sensitive OAuth options returned by Session read APIs. This field is read-only."
           },
           "rules": {
             "additionalProperties": {
+              "description_en": "Request transformation rules for the exact destination Host used as this map key",
+              "description_zh": "Request transformation rules for the exact destination Host used as this map key",
+              "example": "[{\"transform\":{\"headers\":{\"X-Example\":\"example-value\"}}}]",
               "items": {
-                "$ref": "#/components/schemas/SessionNetworkRule"
+                "$ref": "#/components/schemas/SessionNetworkRule",
+                "description_en": "One request transformation rule applied to the matching destination Host",
+                "description_zh": "One request transformation rule applied to the matching destination Host",
+                "example": "{\"transform\":{\"headers\":{\"X-Example\":\"example-value\"}}}",
+                "title": "One request transformation rule applied to the matching destination Host."
               },
+              "title": "Request transformation rules for the exact destination Host used as this map key.",
               "type": "array"
             },
             "backendName": "rules",
             "description_en": "The request transform rules configured by exact target host. Supports transform.headers and transform.headerValueReplacements",
             "description_zh": "按精确目标 Host 配置的请求转换规则。支持 transform.headers 与 transform.headerValueReplacements",
+            "example": "{\"api.example.com\":[{\"transform\":{\"headers\":{\"X-Example\":\"example-value\"}}}]}",
             "title": "按精确目标 Host 配置的请求转换规则。支持 transform.headers 与 transform.headerValueReplacements。",
             "type": "object"
           }
         },
+        "title": "Session network settings, including ingress controls, outbound access policies, request transformations, and managed identity. Session responses also use this model to return read-only OAuth provider options.",
         "type": "object"
       },
       "JuiceFsConfig": {
@@ -50,6 +243,8 @@
         "properties": {
           "envs": {
             "additionalProperties": {
+              "description_en": "The value of the environment variable",
+              "description_zh": "环境变量的值",
               "type": "string"
             },
             "backendName": "envs",
@@ -60,8 +255,12 @@
           },
           "mountPoints": {
             "backendName": "mountPoints",
+            "description_en": "An array of JuiceFsMountConfig objects, each specifying the configuration for a mount point",
+            "description_zh": "JuiceFS 挂载点配置列表，每项表示一个挂载点的配置",
             "items": {
-              "$ref": "#/components/schemas/JuiceFsMountConfig"
+              "$ref": "#/components/schemas/JuiceFsMountConfig",
+              "description_en": "The configuration for a single mount point",
+              "description_zh": "单个 JuiceFS 挂载点的配置"
             },
             "type": "array"
           }
@@ -107,6 +306,93 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "ManagedIdentityOAuthAuthorizationContext": {
+        "description_en": "Request-only context for user-delegated OAuth authorization with session binding enabled on the Workload Identity. Omit this object when session binding is disabled. The application receives the callback, validates the user and state, and calls CompleteResourceTokenAuth. This context is not persisted, inherited by later requests, or returned by read APIs",
+        "description_zh": "Request-only context for user-delegated OAuth authorization with session binding enabled on the Workload Identity. Omit this object when session binding is disabled. The application receives the callback, validates the user and state, and calls CompleteResourceTokenAuth. This context is not persisted, inherited by later requests, or returned by read APIs",
+        "properties": {
+          "callbackUrl": {
+            "backendName": "callbackUrl",
+            "description_en": "The customer application's callback URL registered with Agent Identity. Supply together with state when session binding is enabled. This is not the third-party provider's OAuth redirect URI",
+            "description_zh": "The customer application's callback URL registered with Agent Identity. Supply together with state when session binding is enabled. This is not the third-party provider's OAuth redirect URI",
+            "example": "https://customer.example.com/oauth/callback",
+            "title": "The customer application's callback URL registered with Agent Identity. Supply together with state when session binding is enabled. This is not the third-party provider's OAuth redirect URI.",
+            "type": "string"
+          },
+          "state": {
+            "backendName": "state",
+            "description_en": "An unpredictable value generated by the customer application and associated with the authenticated user and authorization operation. Forwarded unchanged to Agent Identity and validated by the application on callback. Supply together with callbackUrl when session binding is enabled. The example is fictional and must not be reused as a production state value",
+            "description_zh": "An unpredictable value generated by the customer application and associated with the authenticated user and authorization operation. Forwarded unchanged to Agent Identity and validated by the application on callback. Supply together with callbackUrl when session binding is enabled. The example is fictional and must not be reused as a production state value",
+            "example": "example-state-7c318db61db44ea1",
+            "sensitive": true,
+            "title": "An unpredictable value generated by the customer application and associated with the authenticated user and authorization operation. Forwarded unchanged to Agent Identity and validated by the application on callback. Supply together with callbackUrl when session binding is enabled. The example is fictional and must not be reused as a production state value.",
+            "type": "string"
+          }
+        },
+        "title": "Request-only context for user-delegated OAuth authorization with session binding enabled on the Workload Identity. Omit this object when session binding is disabled. The application receives the callback, validates the user and state, and calls CompleteResourceTokenAuth. This context is not persisted, inherited by later requests, or returned by read APIs.",
+        "type": "object"
+      },
+      "ManagedIdentityOAuthOptions": {
+        "description_en": "OAuth options passed to one resource credential provider for the machine-to-machine (M2M / 2LO) flow",
+        "description_zh": "OAuth options passed to one resource credential provider for the machine-to-machine (M2M / 2LO) flow",
+        "properties": {
+          "customParameters": {
+            "backendName": "customParameters",
+            "description_en": "Additional non-sensitive parameters passed to the OAuth provider, keyed by parameter name. Supported names and value types are defined by the provider",
+            "description_zh": "Additional non-sensitive parameters passed to the OAuth provider, keyed by parameter name. Supported names and value types are defined by the provider",
+            "example": "{\"audience\":\"https://api.example.com\"}",
+            "title": "Additional non-sensitive parameters passed to the OAuth provider, keyed by parameter name. Supported names and value types are defined by the provider.",
+            "type": "object"
+          },
+          "scopes": {
+            "backendName": "scopes",
+            "description_en": "OAuth scopes requested from this provider. Scope names and supported combinations are defined by the provider",
+            "description_zh": "OAuth scopes requested from this provider. Scope names and supported combinations are defined by the provider",
+            "example": "[\"read\"]",
+            "items": {
+              "description_en": "One OAuth scope supported by this provider",
+              "description_zh": "One OAuth scope supported by this provider",
+              "example": "read",
+              "title": "One OAuth scope supported by this provider.",
+              "type": "string"
+            },
+            "title": "OAuth scopes requested from this provider. Scope names and supported combinations are defined by the provider.",
+            "type": "array"
+          }
+        },
+        "title": "OAuth options passed to one resource credential provider for the machine-to-machine (M2M / 2LO) flow.",
+        "type": "object"
+      },
+      "ManagedIdentityUserOAuthOptions": {
+        "description_en": "OAuth options passed to one resource credential provider for the user-delegated (USER_FEDERATION / 3LO) flow",
+        "description_zh": "OAuth options passed to one resource credential provider for the user-delegated (USER_FEDERATION / 3LO) flow",
+        "properties": {
+          "customParameters": {
+            "backendName": "customParameters",
+            "description_en": "Additional non-sensitive parameters passed to the OAuth provider, keyed by parameter name. Supported names and value types are defined by the provider",
+            "description_zh": "Additional non-sensitive parameters passed to the OAuth provider, keyed by parameter name. Supported names and value types are defined by the provider",
+            "example": "{\"audience\":\"https://api.example.com\"}",
+            "title": "Additional non-sensitive parameters passed to the OAuth provider, keyed by parameter name. Supported names and value types are defined by the provider.",
+            "type": "object"
+          },
+          "scopes": {
+            "backendName": "scopes",
+            "description_en": "OAuth scopes requested from this provider. Scope names and supported combinations are defined by the provider",
+            "description_zh": "OAuth scopes requested from this provider. Scope names and supported combinations are defined by the provider",
+            "example": "[\"openid\",\"profile\"]",
+            "items": {
+              "description_en": "One OAuth scope supported by this provider",
+              "description_zh": "One OAuth scope supported by this provider",
+              "example": "read",
+              "title": "One OAuth scope supported by this provider.",
+              "type": "string"
+            },
+            "title": "OAuth scopes requested from this provider. Scope names and supported combinations are defined by the provider.",
+            "type": "array"
+          }
+        },
+        "title": "OAuth options passed to one resource credential provider for the user-delegated (USER_FEDERATION / 3LO) flow.",
         "type": "object"
       },
       "NASConfig": {
@@ -211,12 +497,12 @@
         "type": "object"
       },
       "OSSMountPoint": {
-        "description_en": "OSS mount target configurations",
+        "description_en": "The OSS mount point configuration",
         "description_zh": "OSS挂载点配置",
         "properties": {
           "bucketName": {
             "backendName": "bucketName",
-            "description_en": "The OSS bucket that you want to mount",
+            "description_en": "The mounted OSS bucket",
             "description_zh": "挂载的OSS Bucket",
             "example": "my-bucket",
             "maxLength": 64,
@@ -227,7 +513,7 @@
           },
           "bucketPath": {
             "backendName": "bucketPath",
-            "description_en": "The path of the mounted OSS bucket",
+            "description_en": "The mounted OSS bucket path",
             "description_zh": "挂载的OSS Bucket路径",
             "example": "/my-dir",
             "maxLength": 128,
@@ -256,9 +542,16 @@
             "title": "挂载目录。",
             "type": "string"
           },
+          "nonempty": {
+            "backendName": "nonempty",
+            "description_en": "Specifies whether to allow mounting OSS to a local directory that contains existing files or subdirectories",
+            "description_zh": "是否允许将 OSS 挂载到已有文件或子目录的本地目录",
+            "title": "是否允许将 OSS 挂载到已有文件或子目录的本地目录。",
+            "type": "boolean"
+          },
           "readOnly": {
             "backendName": "readOnly",
-            "description_en": "Specifies whether it is read-only",
+            "description_en": "Specifies whether the mount is read-only",
             "description_zh": "是否只读",
             "example": "true",
             "required": false,
@@ -270,6 +563,8 @@
         "type": "object"
       },
       "PolarFsConfig": {
+        "description_en": "The PolarFS configuration. After you configure this parameter, the function can access the specified PolarFS resources",
+        "description_zh": "PolarFs 配置。配置此参数后，函数可以访问指定的 PolarFs 资源",
         "properties": {
           "groupId": {
             "backendName": "groupId",
@@ -281,11 +576,11 @@
           },
           "mountPoints": {
             "backendName": "mountPoints",
-            "description_en": "The mount points",
+            "description_en": "The list of mount points",
             "description_zh": "挂载点列表",
             "items": {
               "$ref": "#/components/schemas/PolarFsMountConfig",
-              "description_en": "挂载点信息",
+              "description_en": "The mount point information",
               "description_zh": "挂载点信息"
             },
             "type": "array"
@@ -302,10 +597,12 @@
         "type": "object"
       },
       "PolarFsMountConfig": {
+        "description_en": "The mount point information",
+        "description_zh": "挂载点信息",
         "properties": {
           "extraOptions": {
             "backendName": "extraOptions",
-            "description_en": "The additional mount parameter settings",
+            "description_en": "The other mount parameter settings",
             "description_zh": "挂载的其他参数配置",
             "example": "--skip-delete-rows-check=false  --skip-dir-nlink=0 ",
             "title": "挂载的其他参数配置",
@@ -313,7 +610,7 @@
           },
           "instanceId": {
             "backendName": "instanceId",
-            "description_en": "The PolarFS instance ID",
+            "description_en": "The PolarFs instance ID",
             "description_zh": "PolarFs实例ID",
             "example": "pfs-xxx",
             "type": "string"
@@ -335,7 +632,7 @@
           },
           "remoteDir": {
             "backendName": "remoteDir",
-            "description_en": "The PolarFS directory",
+            "description_en": "The PolarFs directory",
             "description_zh": "PolarFs侧目录",
             "example": "/share",
             "type": "string"
@@ -351,9 +648,16 @@
             "backendName": "allowInternetAccess",
             "type": "boolean"
           },
+          "autoPauseFileSystemOnly": {
+            "backendName": "autoPauseFileSystemOnly",
+            "description_en": "Specifies whether to save only the file system during auto-pause",
+            "description_zh": "autoPause 仅保存文件系统",
+            "title": "autoPause 仅保存文件系统",
+            "type": "boolean"
+          },
           "containerId": {
             "backendName": "containerId",
-            "description_en": "The instance ID of the function associated with the session",
+            "description_en": "The function instance ID associated with the session",
             "description_zh": "Session关联的函数实例ID",
             "example": "c-68999e02-16a1955c-d2a03d1ccs",
             "title": "Session关联的函数实例ID",
@@ -361,7 +665,7 @@
           },
           "createdTime": {
             "backendName": "createdTime",
-            "description_en": "The time when the session was created",
+            "description_en": "The creation time of the session",
             "description_zh": "Session 的创建时间",
             "example": "2025-04-01T08:15:27Z",
             "title": "Session 的创建时间",
@@ -369,7 +673,7 @@
           },
           "disableSessionIdReuse": {
             "backendName": "disableSessionIdReuse",
-            "description_en": "Specifies whether to disable session ID reuse after the session expires. Valid values:\nFalse: After the session expires, you can use the same session ID to initiate requests. The system treats it as a new session and binds it to a new instance.\nTrue: After the session expires, the session ID cannot be reused.\n\nDefault value: False",
+            "description_en": "Specifies whether to disable session ID reuse. Default value: False. A value of False indicates that after a session expires, you can continue to send requests with the same session ID, and the system treats it as a new session and binds it to a new instance. A value of True indicates that after a session expires, the session ID cannot be reused",
             "description_zh": "默认值 False，表示在 SessionID 会话过期后，可携带相同SessionID继续发起请求，系统将视为新会话绑定新实例。当配置为 True，表示在 SessionID 会话过期后，不可复用 SessionID",
             "example": "false",
             "title": "默认值 False，表示在 SessionID 会话过期后，可携带相同SessionID继续发起请求，系统将视为新会话绑定新实例。当配置为 True，表示在 SessionID 会话过期后，不可复用 SessionID。",
@@ -394,6 +698,7 @@
           "juiceFsConfig": {
             "$ref": "#/components/schemas/JuiceFsConfig",
             "backendName": "juiceFsConfig",
+            "description_en": "The JuiceFS mount configuration",
             "description_zh": "JuiceFs 挂载配置",
             "title": "JuiceFs 挂载配置"
           },
@@ -408,7 +713,7 @@
           "nasConfig": {
             "$ref": "#/components/schemas/NASConfig",
             "backendName": "nasConfig",
-            "description_en": "The NAS configuration. After configuration, the instance associated with the session can access the specified NAS resource",
+            "description_en": "The NAS configuration. After this configuration is applied, the instance associated with the session can access the specified NAS resources",
             "description_zh": "NAS配置，配置后Session关联的实例可以访问指定NAS资源"
           },
           "network": {
@@ -417,15 +722,28 @@
           },
           "ossMountConfig": {
             "$ref": "#/components/schemas/OSSMountConfig",
-            "backendName": "ossMountConfig"
+            "backendName": "ossMountConfig",
+            "description_en": "The OSS mount configuration, which allows the associated function instance to access the specified OSS resources",
+            "description_zh": "OSS 挂载配置，使关联的函数实例能够访问指定的 OSS 资源"
+          },
+          "pausedExpirationSeconds": {
+            "backendName": "pausedExpirationSeconds",
+            "description_en": "The deep hibernation retention duration for the saved session, in seconds. The minimum value is 600. The timing starts each time the session successfully enters deep hibernation. If this parameter is not configured, this field may not be returned",
+            "description_zh": "Session 保存的深休眠保留时长，单位为秒，最小值为 600。每次成功进入深休眠后开始计时，未配置时该字段可能不返回",
+            "example": "600",
+            "format": "int64",
+            "title": "Session 保存的深休眠保留时长，单位为秒，最小值为 600。每次成功进入深休眠后开始计时，未配置时该字段可能不返回。",
+            "type": "integer"
           },
           "polarFsConfig": {
             "$ref": "#/components/schemas/PolarFsConfig",
-            "backendName": "polarFsConfig"
+            "backendName": "polarFsConfig",
+            "description_en": "The PolarFS mount configuration, which allows the associated function instance to access the specified PolarFS resources",
+            "description_zh": "PolarFS 挂载配置，使关联的函数实例能够访问指定的 PolarFS 资源"
           },
           "qualifier": {
             "backendName": "qualifier",
-            "description_en": "The qualifier passed when the customer created the session. If not specified, the default value is LATEST",
+            "description_en": "The qualifier passed by the user when creating the session. If no qualifier is passed, the default value LATEST is used",
             "description_zh": "客户创建 Session 时传入的 Qualifier，如未传则为默认值 LATEST",
             "example": "AliasName1",
             "title": "客户创建 Session 时传入的 Qualifier，如未传则为默认值 LATEST",
@@ -458,7 +776,7 @@
           },
           "sessionStatus": {
             "backendName": "sessionStatus",
-            "description_en": "The session status. Valid values:\nActive: The session is valid.\nExpired: The session has expired",
+            "description_en": "The session status. Active indicates that the session is valid, and Expired indicates that the session has expired",
             "description_zh": "Session 状态：Active 代表 Session 有效，Expired代表 Session已过期",
             "example": "Active",
             "title": "Session 状态：Active 代表 Session 有效，Expired代表 Session已过期",
@@ -471,6 +789,15 @@
             "example": "21600",
             "format": "int64",
             "title": "Session 生命周期最大值",
+            "type": "integer"
+          },
+          "snapshotExpirationSeconds": {
+            "backendName": "snapshotExpirationSeconds",
+            "description_en": "The retention duration for subsequent user snapshots saved in the session, in seconds. The minimum value is 600. Updating this policy affects only newly created user snapshots and does not modify the expiration time of existing snapshots",
+            "description_zh": "Session 保存的后续用户快照保留时长，单位为秒，最小值为 600。更新该策略仅影响之后新建的用户快照，不修改已有快照的过期时间",
+            "example": "600",
+            "format": "int64",
+            "title": "Session 保存的后续用户快照保留时长，单位为秒，最小值为 600。更新该策略仅影响之后新建的用户快照，不修改已有快照的过期时间。",
             "type": "integer"
           },
           "trafficAccessToken": {
@@ -533,6 +860,8 @@
           },
           "headers": {
             "additionalProperties": {
+              "description_zh": "要注入或覆盖的 HTTP 请求头的值",
+              "example": "Bearer zpgl-scs****alsux-lg-7490314",
               "type": "string"
             },
             "backendName": "headers",
@@ -544,13 +873,51 @@
         },
         "title": "Session 出站请求转换配置",
         "type": "object"
+      },
+      "SessionResourceCredentialOptions": {
+        "description_en": "The read-only current OAuth provider options for a session. It contains configuration only. User identities and credential tokens are not returned",
+        "description_zh": "Read-only current OAuth provider options for a session. Contains configuration only; user identities and credential tokens are not returned",
+        "properties": {
+          "m2mOptions": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ManagedIdentityOAuthOptions",
+              "description_en": "M2M OAuth options for the resource credential provider identified by this map key",
+              "description_zh": "M2M OAuth options for the resource credential provider identified by this map key",
+              "example": "{\"scopes\":[\"read\"],\"customParameters\":{\"audience\":\"https://api.example.com\"}}",
+              "title": "M2M OAuth options for the resource credential provider identified by this map key."
+            },
+            "backendName": "m2mOptions",
+            "description_en": "Current effective, non-sensitive M2M OAuth options. An empty object means no additional options",
+            "description_zh": "Current effective, non-sensitive M2M OAuth options. An empty object means no additional options",
+            "example": "{\"example-m2m-provider\":{\"scopes\":[\"read\"],\"customParameters\":{\"audience\":\"https://api.example.com\"}}}",
+            "title": "Current effective, non-sensitive M2M OAuth options. An empty object means no additional options.",
+            "type": "object"
+          },
+          "userFederationOptions": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ManagedIdentityUserOAuthOptions",
+              "description_en": "User-delegated OAuth options for the resource credential provider identified by this map key",
+              "description_zh": "User-delegated OAuth options for the resource credential provider identified by this map key",
+              "example": "{\"scopes\":[\"openid\",\"profile\"],\"customParameters\":{\"audience\":\"https://api.example.com\"}}",
+              "title": "User-delegated OAuth options for the resource credential provider identified by this map key."
+            },
+            "backendName": "userFederationOptions",
+            "description_en": "Current effective, non-sensitive user-delegated OAuth options. An empty object means no additional options. User identity and tokens are never returned",
+            "description_zh": "Current effective, non-sensitive user-delegated OAuth options. An empty object means no additional options. User identity and tokens are never returned",
+            "example": "{\"example-user-provider\":{\"scopes\":[\"openid\",\"profile\"],\"customParameters\":{\"audience\":\"https://api.example.com\"}}}",
+            "title": "Current effective, non-sensitive user-delegated OAuth options. An empty object means no additional options. User identity and tokens are never returned.",
+            "type": "object"
+          }
+        },
+        "title": "Read-only current OAuth provider options for a session. Contains configuration only; user identities and credential tokens are not returned.",
+        "type": "object"
       }
     }
   },
   "deprecated": false,
   "description_en": "Creates an explicit session resource. The system automatically generates a unique session ID, pre-allocates a function instance, and binds the instance to the session. You can specify the TTL and idle timeout. This operation applies to the HEADER_FIELD or GENERATED_COOKIE affinity types to implement session warm-up and configuration initialization. After the session is created, you can include the session ID in InvokeFunction requests to route requests",
   "description_zh": "创建一个显式会话资源。系统自动生成唯一 SessionID，预分配函数实例并绑定会话，支持指定 TTL 和 IdleTimeout。适用于 HEADER_FIELD 或 GENERATED_COOKIE 亲和类型，实现会话预热与配置初始化，调用后即可在 InvokeFunction 请求携带，用于路由请求",
-  "kebab_example": "aliyun fc create-session --function-name my-func --qualifier aliasName1 --session-ttl-in-seconds 21600 --session-idle-timeout-in-seconds 1800 --nas-config '{\"groupId\":100,\"mountPoints\":[{\"enableTLS\":true,\"serverAddr\":\"000-uni85.cn-hangzhou.nas.com:/\",\"mountDir\":\"/home/test\"}],\"userId\":100}' --session-id custom-test-session-id --disable-session-id-reuse false --oss-mount-config '{\"mountPoints\":[{\"bucketName\":\"my-bucket\",\"endpoint\":\"http://oss-cn-shanghai.aliyuncs.com\",\"bucketPath\":\"/my-dir\",\"mountDir\":\"/mnt/dir\",\"readOnly\":true}]}' --polar-fs-config '{\"groupId\":0,\"mountPoints\":[{\"instanceId\":\"pfs-xxx\",\"extraOptions\":\"example-string\",\"remoteDir\":\"/share\",\"mountDir\":\"/mnt/polarfs\",\"readOnly\":false}],\"userId\":0}' --juice-fs-config '{\"mountPoints\":[{\"args\":[\"example-string\"],\"remoteDir\":\"example-string\",\"volumeName\":\"example-string\",\"mountDir\":\"example-string\",\"token\":\"example-string\"}],\"envs\":{\"key\":\"example-string\"}}' --enable-auto-pause true --enable-auto-resume true --allow-internet-access true --network '{\"allowOut\":[\"example-string\"],\"maskRequestHost\":\"example-string\",\"allowPublicTraffic\":true,\"rules\":{\"key\":\"example-string\"},\"denyOut\":[\"example-string\"]}' --snapshot-id example-string --region cn-hangzhou",
+  "kebab_example": "aliyun fc create-session --function-name my-func --qualifier aliasName1 --session-ttl-in-seconds 21600 --session-idle-timeout-in-seconds 1800 --nas-config '{\"groupId\":100,\"mountPoints\":[{\"enableTLS\":true,\"serverAddr\":\"***-uni85.cn-hangzhou.nas.com:/\",\"mountDir\":\"/home/test\"}],\"userId\":100}' --session-id custom-test-session-id --disable-session-id-reuse false --oss-mount-config '{\"mountPoints\":[{\"bucketName\":\"my-bucket\",\"endpoint\":\"http://oss-cn-shanghai.aliyuncs.com\",\"bucketPath\":\"/my-dir\",\"mountDir\":\"/mnt/dir\",\"readOnly\":true,\"nonempty\":true}]}' --polar-fs-config '{\"groupId\":0,\"mountPoints\":[{\"instanceId\":\"pfs-xxx\",\"extraOptions\":\"--skip-delete-rows-check=false  --skip-dir-nlink=0 \",\"remoteDir\":\"/share\",\"mountDir\":\"/mnt/polarfs\",\"readOnly\":false}],\"userId\":0}' --juice-fs-config '{\"mountPoints\":[{\"args\":[\"example-string\"],\"remoteDir\":\"example-string\",\"volumeName\":\"example-string\",\"mountDir\":\"example-string\",\"token\":\"example-string\"}],\"envs\":{\"key\":\"example-string\"}}' --enable-auto-pause true --enable-auto-resume true --allow-internet-access true --network '{\"managedIdentity\":{\"role\":{\"failStrategy\":\"Block\",\"sessionPolicy\":\"{\\\"Version\\\":\\\"1\\\",\\\"Statement\\\":[{\\\"Effect\\\":\\\"Allow\\\",\\\"Action\\\":[\\\"oss:GetObject\\\"],\\\"Resource\\\":[\\\"acs:oss:*:*:example-bucket/*\\\"]}]}\",\"domains\":[\"*.aliyuncs.com\"]},\"workloadIdentityName\":\"example-workload\",\"oauth\":{\"userToken\":\"eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLTEyMzQ1In0.ZXhhbXBsZS1zaWduYXR1cmU\",\"m2mOptions\":{\"example-m2m-provider\":{\"customParameters\":{\"audience\":\"https://api.example.com\"},\"scopes\":[\"read\"]}},\"userFederationOptions\":{\"example-user-provider\":{\"customParameters\":{\"audience\":\"https://api.example.com\"},\"scopes\":[\"openid\",\"profile\"]}},\"userId\":\"user-12345\",\"authorizationContext\":{\"callbackUrl\":\"https://customer.example.com/oauth/callback\",\"state\":\"example-state-7c318db61db44ea1\"}}},\"allowOut\":[\"api.example.com\",\"10.0.0.0/8\"],\"resourceCredentialOptions\":{\"m2mOptions\":{\"example-m2m-provider\":{\"customParameters\":{\"audience\":\"https://api.example.com\"},\"scopes\":[\"read\"]}},\"userFederationOptions\":{}},\"maskRequestHost\":\"app.example.com\",\"allowPublicTraffic\":false,\"rules\":{\"api.example.com\":[{\"transform\":{\"headers\":{\"X-Example\":\"example-value\"},\"headerValueReplacements\":[{\"placeholder\":\"sbx-notion-key-0001\",\"value\":\"ntn_real_secret_xxx\"}]}}]},\"denyOut\":[\"blocked.example.com\",\"192.168.0.0/16\"]}' --snapshot-id example-string --region cn-hangzhou",
   "method": "POST",
   "multi_version": false,
   "name": "CreateSession",
@@ -560,6 +927,7 @@
     "api_version": "2023-03-30",
     "body_mapping": {
       "allow_internet_access": "allowInternetAccess",
+      "auto_pause_file_system_only": "autoPauseFileSystemOnly",
       "disable_session_id_reuse": "disableSessionIdReuse",
       "enable_auto_pause": "enableAutoPause",
       "enable_auto_resume": "enableAutoResume",
@@ -567,10 +935,12 @@
       "nas_config": "nasConfig",
       "network": "network",
       "oss_mount_config": "ossMountConfig",
+      "paused_expiration_seconds": "pausedExpirationSeconds",
       "polar_fs_config": "polarFsConfig",
       "session_id": "sessionId",
       "session_idle_timeout_in_seconds": "sessionIdleTimeoutInSeconds",
       "session_ttl_in_seconds": "sessionTTLInSeconds",
+      "snapshot_expiration_seconds": "snapshotExpirationSeconds",
       "snapshot_id": "snapshotId"
     },
     "content_type": "application/json",
@@ -584,8 +954,9 @@
   "parameters": [
     {
       "example": "my-func",
-      "help_en": "The name of the function for which to create the session",
+      "help_en": "The name of the function for which to create a session",
       "help_zh": "创建Session的函数名称",
+      "importance_score": 1.0,
       "location": "path",
       "name": "function_name",
       "options": [
@@ -621,9 +992,22 @@
       "type": "bool"
     },
     {
+      "help_en": "The autoPause feature saves only the file system",
+      "help_zh": "autoPause 仅保存文件系统",
+      "location": "body",
+      "name": "auto_pause_file_system_only",
+      "options": [
+        "--auto-pause-file-system-only"
+      ],
+      "raw_name": "autoPauseFileSystemOnly",
+      "required": false,
+      "type": "bool"
+    },
+    {
       "example": "false",
-      "help_en": "Specifies whether to disable session ID reuse. Default value: False, which indicates that after a session expires, you can use the same SessionID to initiate requests. The system treats this as a new session and binds it to a new instance. If set to True, the SessionID cannot be reused after the session expires",
+      "help_en": "The default value is False, which indicates that after a session expires, you can continue to send requests with the same session ID, and the system treats it as a new session and binds it to a new instance. If set to True, the session ID cannot be reused after the session expires",
       "help_zh": "默认值 False，表示在 SessionID 会话过期后，可携带相同SessionID继续发起请求，系统将视为新会话绑定新实例。当配置为 True，表示在 SessionID 会话过期后，不可复用 SessionID",
+      "importance_score": 0.024813895782,
       "location": "body",
       "name": "disable_session_id_reuse",
       "options": [
@@ -738,7 +1122,7 @@
             "type": "object"
           },
           "help_en": "An array of JuiceFsMountConfig objects, each specifying the configuration for a mount point",
-          "help_zh": "The mountPoints",
+          "help_zh": "JuiceFS 挂载点配置列表，每项表示一个挂载点的配置",
           "name": "mount_points",
           "options": [
             "--mount-points"
@@ -748,7 +1132,7 @@
           "type": "array"
         }
       ],
-      "help_en": "The JuiceFs mount configuration",
+      "help_en": "The JuiceFS mount configuration",
       "help_zh": "JuiceFs 挂载配置",
       "location": "body",
       "name": "juice_fs_config",
@@ -840,7 +1224,7 @@
           "type": "int"
         }
       ],
-      "help_en": "The NAS configuration. After this parameter is configured, instances associated with the session can access the specified NAS resources",
+      "help_en": "The NAS configuration. If configured, the instance associated with the session can access specified NAS resources",
       "help_zh": "NAS配置，配置后Session关联的实例可以访问指定NAS资源",
       "location": "body",
       "name": "nas_config",
@@ -857,8 +1241,9 @@
           "element": {
             "type": "string"
           },
-          "help_en": "The allowOut",
-          "help_zh": "The allowOut",
+          "example": "[\"api.example.com\",\"10.0.0.0/8\"]",
+          "help_en": "Allowed outbound destinations. Entries may be IP addresses, CIDR blocks, exact domains, or domains with a left-most wildcard label such as *.example.com. Allow rules take precedence over deny rules",
+          "help_zh": "Allowed outbound destinations. Entries may be IP addresses, CIDR blocks, exact domains, or domains with a left-most wildcard label such as *.example.com. Allow rules take precedence over deny rules",
           "name": "allow_out",
           "options": [
             "--allow-out"
@@ -868,8 +1253,9 @@
           "type": "array"
         },
         {
-          "help_en": "The allowPublicTraffic",
-          "help_zh": "The allowPublicTraffic",
+          "example": "false",
+          "help_en": "Whether unauthenticated public traffic is allowed on the session ingress path. Set at creation only; omission uses the server default",
+          "help_zh": "Whether unauthenticated public traffic is allowed on the session ingress path. Set at creation only; omission uses the server default",
           "name": "allow_public_traffic",
           "options": [
             "--allow-public-traffic"
@@ -882,8 +1268,9 @@
           "element": {
             "type": "string"
           },
-          "help_en": "The denyOut",
-          "help_zh": "The denyOut",
+          "example": "[\"blocked.example.com\",\"192.168.0.0/16\"]",
+          "help_en": "Denied outbound destinations. Entries accept the same IP, CIDR, and domain formats as allowOut. A matching allow rule takes precedence over a deny rule",
+          "help_zh": "Denied outbound destinations. Entries accept the same IP, CIDR, and domain formats as allowOut. A matching allow rule takes precedence over a deny rule",
           "name": "deny_out",
           "options": [
             "--deny-out"
@@ -893,8 +1280,259 @@
           "type": "array"
         },
         {
-          "help_en": "The maskRequestHost",
-          "help_zh": "The maskRequestHost",
+          "fields": [
+            {
+              "fields": [
+                {
+                  "fields": [
+                    {
+                      "example": "https://customer.example.com/oauth/callback",
+                      "help_en": "The customer application's callback URL registered with Agent Identity. Supply together with state when session binding is enabled. This is not the third-party provider's OAuth redirect URI",
+                      "help_zh": "The customer application's callback URL registered with Agent Identity. Supply together with state when session binding is enabled. This is not the third-party provider's OAuth redirect URI",
+                      "name": "callback_url",
+                      "options": [
+                        "--callback-url"
+                      ],
+                      "raw_name": "callbackUrl",
+                      "required": false,
+                      "type": "string"
+                    },
+                    {
+                      "example": "example-state-7c318db61db44ea1",
+                      "help_en": "An unpredictable value generated by the customer application and associated with the authenticated user and authorization operation. Forwarded unchanged to Agent Identity and validated by the application on callback. Supply together with callbackUrl when session binding is enabled. The example is fictional and must not be reused as a production state value",
+                      "help_zh": "An unpredictable value generated by the customer application and associated with the authenticated user and authorization operation. Forwarded unchanged to Agent Identity and validated by the application on callback. Supply together with callbackUrl when session binding is enabled. The example is fictional and must not be reused as a production state value",
+                      "name": "state",
+                      "options": [
+                        "--state"
+                      ],
+                      "raw_name": "state",
+                      "required": false,
+                      "type": "string"
+                    }
+                  ],
+                  "help_en": "Request-only context for user-delegated OAuth authorization with session binding enabled on the Workload Identity. Omit this object when session binding is disabled. The application receives the callback, validates the user and state, and calls CompleteResourceTokenAuth. This context is not persisted, inherited by later requests, or returned by read APIs",
+                  "help_zh": "Request-only context for user-delegated OAuth authorization with session binding enabled on the Workload Identity. Omit this object when session binding is disabled. The application receives the callback, validates the user and state, and calls CompleteResourceTokenAuth. This context is not persisted, inherited by later requests, or returned by read APIs",
+                  "name": "authorization_context",
+                  "options": [
+                    "--authorization-context"
+                  ],
+                  "raw_name": "authorizationContext",
+                  "required": false,
+                  "type": "object"
+                },
+                {
+                  "example": "{\"example-m2m-provider\":{\"scopes\":[\"read\"],\"customParameters\":{\"audience\":\"https://api.example.com\"}}}",
+                  "help_en": "Per-provider M2M (2LO) OAuth options keyed by resource credential provider name. Each entry configures the scopes and customParameters passed to the provider",
+                  "help_zh": "Per-provider M2M (2LO) OAuth options keyed by resource credential provider name. Each entry configures the scopes and customParameters passed to the provider",
+                  "name": "m_2_m_options",
+                  "options": [
+                    "--m-2-m-options"
+                  ],
+                  "raw_name": "m2mOptions",
+                  "required": false,
+                  "type": "map",
+                  "value": {
+                    "fields": [
+                      {
+                        "example": "{\"audience\":\"https://api.example.com\"}",
+                        "help_en": "Additional non-sensitive parameters passed to the OAuth provider, keyed by parameter name. Supported names and value types are defined by the provider",
+                        "help_zh": "Additional non-sensitive parameters passed to the OAuth provider, keyed by parameter name. Supported names and value types are defined by the provider",
+                        "name": "custom_parameters",
+                        "options": [
+                          "--custom-parameters"
+                        ],
+                        "raw_name": "customParameters",
+                        "required": false,
+                        "type": "map",
+                        "value": {
+                          "type": "any"
+                        }
+                      },
+                      {
+                        "element": {
+                          "type": "string"
+                        },
+                        "example": "[\"read\"]",
+                        "help_en": "OAuth scopes requested from this provider. Scope names and supported combinations are defined by the provider",
+                        "help_zh": "OAuth scopes requested from this provider. Scope names and supported combinations are defined by the provider",
+                        "name": "scopes",
+                        "options": [
+                          "--scopes"
+                        ],
+                        "raw_name": "scopes",
+                        "required": false,
+                        "type": "array"
+                      }
+                    ],
+                    "type": "object"
+                  }
+                },
+                {
+                  "example": "{\"example-user-provider\":{\"scopes\":[\"openid\",\"profile\"],\"customParameters\":{\"audience\":\"https://api.example.com\"}}}",
+                  "help_en": "Per-provider user-delegated (USER_FEDERATION / 3LO) OAuth options keyed by resource credential provider name. Each entry configures the scopes and customParameters passed to the provider",
+                  "help_zh": "Per-provider user-delegated (USER_FEDERATION / 3LO) OAuth options keyed by resource credential provider name. Each entry configures the scopes and customParameters passed to the provider",
+                  "name": "user_federation_options",
+                  "options": [
+                    "--user-federation-options"
+                  ],
+                  "raw_name": "userFederationOptions",
+                  "required": false,
+                  "type": "map",
+                  "value": {
+                    "fields": [
+                      {
+                        "example": "{\"audience\":\"https://api.example.com\"}",
+                        "help_en": "Additional non-sensitive parameters passed to the OAuth provider, keyed by parameter name. Supported names and value types are defined by the provider",
+                        "help_zh": "Additional non-sensitive parameters passed to the OAuth provider, keyed by parameter name. Supported names and value types are defined by the provider",
+                        "name": "custom_parameters",
+                        "options": [
+                          "--custom-parameters"
+                        ],
+                        "raw_name": "customParameters",
+                        "required": false,
+                        "type": "map",
+                        "value": {
+                          "type": "any"
+                        }
+                      },
+                      {
+                        "element": {
+                          "type": "string"
+                        },
+                        "example": "[\"openid\",\"profile\"]",
+                        "help_en": "OAuth scopes requested from this provider. Scope names and supported combinations are defined by the provider",
+                        "help_zh": "OAuth scopes requested from this provider. Scope names and supported combinations are defined by the provider",
+                        "name": "scopes",
+                        "options": [
+                          "--scopes"
+                        ],
+                        "raw_name": "scopes",
+                        "required": false,
+                        "type": "array"
+                      }
+                    ],
+                    "type": "object"
+                  }
+                },
+                {
+                  "example": "user-12345",
+                  "help_en": "The authenticated customer backend's stable, case-sensitive user ID. Mutually exclusive with userToken. Never returned by Session read APIs",
+                  "help_zh": "The authenticated customer backend's stable, case-sensitive user ID. Mutually exclusive with userToken. Never returned by Session read APIs",
+                  "name": "user_id",
+                  "options": [
+                    "--user-id"
+                  ],
+                  "raw_name": "userId",
+                  "required": false,
+                  "type": "string"
+                },
+                {
+                  "example": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLTEyMzQ1In0.ZXhhbXBsZS1zaWduYXR1cmU",
+                  "help_en": "The user JSON Web Token (JWT) without a Bearer prefix. This parameter is mutually exclusive with userId and is never returned by session read APIs. The example shows the JWT format only. Use a valid JWT from the configured identity provider",
+                  "help_zh": "The user JWT without a Bearer prefix. Mutually exclusive with userId. Never returned by Session read APIs. The example shows JWT format only; use a valid JWT from the configured identity provider",
+                  "name": "user_token",
+                  "options": [
+                    "--user-token"
+                  ],
+                  "raw_name": "userToken",
+                  "required": false,
+                  "type": "string"
+                }
+              ],
+              "help_en": "OAuth resource credential options and optional user identity supplied when creating a session. userToken and userId are mutually exclusive and are never returned by Session read APIs",
+              "help_zh": "OAuth resource credential options and optional user identity supplied when creating a session. userToken and userId are mutually exclusive and are never returned by Session read APIs",
+              "name": "oauth",
+              "options": [
+                "--oauth"
+              ],
+              "raw_name": "oauth",
+              "required": false,
+              "type": "object"
+            },
+            {
+              "fields": [
+                {
+                  "element": {
+                    "type": "string"
+                  },
+                  "example": "[\"*.aliyuncs.com\"]",
+                  "help_en": "The domains eligible for request signing. If omitted or null, the platform defaults are used. An empty array disables managed identity signing. Exact domains and wildcard suffixes such as *.aliyuncs.com are supported",
+                  "help_zh": "Domains eligible for request signing. Omitted or null uses the platform defaults; an empty array disables managed identity signing. Exact domains and wildcard suffixes such as *.aliyuncs.com are supported",
+                  "name": "domains",
+                  "options": [
+                    "--domains"
+                  ],
+                  "raw_name": "domains",
+                  "required": false,
+                  "type": "array"
+                },
+                {
+                  "enum": [
+                    "Block",
+                    "Allow"
+                  ],
+                  "example": "Block",
+                  "help_en": "The behavior when managed identity credentials cannot be obtained. Valid values: Block and Allow",
+                  "help_zh": "The behavior when managed identity credentials cannot be obtained. Valid values: Block and Allow",
+                  "name": "fail_strategy",
+                  "options": [
+                    "--fail-strategy"
+                  ],
+                  "raw_name": "failStrategy",
+                  "required": false,
+                  "type": "string"
+                },
+                {
+                  "example": "{\"Version\":\"1\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"oss:GetObject\"],\"Resource\":[\"acs:oss:*:*:example-bucket/*\"]}]}",
+                  "help_en": "A JSON object string that further restricts the temporary credentials",
+                  "help_zh": "A JSON object string that further restricts the temporary credentials",
+                  "name": "session_policy",
+                  "options": [
+                    "--session-policy"
+                  ],
+                  "raw_name": "sessionPolicy",
+                  "required": false,
+                  "type": "string"
+                }
+              ],
+              "help_en": "Temporary credential signing settings for a session managed identity, including an optional session policy, failure strategy, and eligible domains",
+              "help_zh": "Temporary credential signing settings for a session managed identity, including an optional session policy, failure strategy, and eligible domains",
+              "name": "role",
+              "options": [
+                "--role"
+              ],
+              "raw_name": "role",
+              "required": false,
+              "type": "object"
+            },
+            {
+              "example": "example-workload",
+              "help_en": "The workload identity name used to obtain temporary credentials",
+              "help_zh": "The workload identity name used to obtain temporary credentials",
+              "min_length": "1",
+              "name": "workload_identity_name",
+              "options": [
+                "--workload-identity-name"
+              ],
+              "raw_name": "workloadIdentityName",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "help_en": "Managed identity settings for session creation, including workload identity, temporary credential signing, and optional OAuth resource credentials",
+          "help_zh": "Managed identity settings for session creation, including workload identity, temporary credential signing, and optional OAuth resource credentials",
+          "name": "managed_identity",
+          "options": [
+            "--managed-identity"
+          ],
+          "raw_name": "managedIdentity",
+          "required": false,
+          "type": "object"
+        },
+        {
+          "example": "app.example.com",
+          "help_en": "Literal Host header value used when forwarding incoming requests to the sandbox. Set at creation only. Omission or an empty string leaves the Host unchanged; variable placeholders are not supported",
+          "help_zh": "Literal Host header value used when forwarding incoming requests to the sandbox. Set at creation only. Omission or an empty string leaves the Host unchanged; variable placeholders are not supported",
           "name": "mask_request_host",
           "options": [
             "--mask-request-host"
@@ -904,6 +1542,114 @@
           "type": "string"
         },
         {
+          "fields": [
+            {
+              "example": "{\"example-m2m-provider\":{\"scopes\":[\"read\"],\"customParameters\":{\"audience\":\"https://api.example.com\"}}}",
+              "help_en": "Current effective, non-sensitive M2M OAuth options. An empty object means no additional options",
+              "help_zh": "Current effective, non-sensitive M2M OAuth options. An empty object means no additional options",
+              "name": "m_2_m_options",
+              "options": [
+                "--m-2-m-options"
+              ],
+              "raw_name": "m2mOptions",
+              "required": false,
+              "type": "map",
+              "value": {
+                "fields": [
+                  {
+                    "example": "{\"audience\":\"https://api.example.com\"}",
+                    "help_en": "Additional non-sensitive parameters passed to the OAuth provider, keyed by parameter name. Supported names and value types are defined by the provider",
+                    "help_zh": "Additional non-sensitive parameters passed to the OAuth provider, keyed by parameter name. Supported names and value types are defined by the provider",
+                    "name": "custom_parameters",
+                    "options": [
+                      "--custom-parameters"
+                    ],
+                    "raw_name": "customParameters",
+                    "required": false,
+                    "type": "map",
+                    "value": {
+                      "type": "any"
+                    }
+                  },
+                  {
+                    "element": {
+                      "type": "string"
+                    },
+                    "example": "[\"read\"]",
+                    "help_en": "OAuth scopes requested from this provider. Scope names and supported combinations are defined by the provider",
+                    "help_zh": "OAuth scopes requested from this provider. Scope names and supported combinations are defined by the provider",
+                    "name": "scopes",
+                    "options": [
+                      "--scopes"
+                    ],
+                    "raw_name": "scopes",
+                    "required": false,
+                    "type": "array"
+                  }
+                ],
+                "type": "object"
+              }
+            },
+            {
+              "example": "{\"example-user-provider\":{\"scopes\":[\"openid\",\"profile\"],\"customParameters\":{\"audience\":\"https://api.example.com\"}}}",
+              "help_en": "Current effective, non-sensitive user-delegated OAuth options. An empty object means no additional options. User identity and tokens are never returned",
+              "help_zh": "Current effective, non-sensitive user-delegated OAuth options. An empty object means no additional options. User identity and tokens are never returned",
+              "name": "user_federation_options",
+              "options": [
+                "--user-federation-options"
+              ],
+              "raw_name": "userFederationOptions",
+              "required": false,
+              "type": "map",
+              "value": {
+                "fields": [
+                  {
+                    "example": "{\"audience\":\"https://api.example.com\"}",
+                    "help_en": "Additional non-sensitive parameters passed to the OAuth provider, keyed by parameter name. Supported names and value types are defined by the provider",
+                    "help_zh": "Additional non-sensitive parameters passed to the OAuth provider, keyed by parameter name. Supported names and value types are defined by the provider",
+                    "name": "custom_parameters",
+                    "options": [
+                      "--custom-parameters"
+                    ],
+                    "raw_name": "customParameters",
+                    "required": false,
+                    "type": "map",
+                    "value": {
+                      "type": "any"
+                    }
+                  },
+                  {
+                    "element": {
+                      "type": "string"
+                    },
+                    "example": "[\"openid\",\"profile\"]",
+                    "help_en": "OAuth scopes requested from this provider. Scope names and supported combinations are defined by the provider",
+                    "help_zh": "OAuth scopes requested from this provider. Scope names and supported combinations are defined by the provider",
+                    "name": "scopes",
+                    "options": [
+                      "--scopes"
+                    ],
+                    "raw_name": "scopes",
+                    "required": false,
+                    "type": "array"
+                  }
+                ],
+                "type": "object"
+              }
+            }
+          ],
+          "help_en": "The read-only current OAuth provider options for a session. It contains configuration only. User identities and credential tokens are not returned",
+          "help_zh": "Read-only current OAuth provider options for a session. Contains configuration only; user identities and credential tokens are not returned",
+          "name": "resource_credential_options",
+          "options": [
+            "--resource-credential-options"
+          ],
+          "raw_name": "resourceCredentialOptions",
+          "required": false,
+          "type": "object"
+        },
+        {
+          "example": "{\"api.example.com\":[{\"transform\":{\"headers\":{\"X-Example\":\"example-value\"}}}]}",
           "help_en": "The request transform rules configured by exact target host. Supports transform.headers and transform.headerValueReplacements",
           "help_zh": "按精确目标 Host 配置的请求转换规则。支持 transform.headers 与 transform.headerValueReplacements",
           "name": "rules",
@@ -990,8 +1736,8 @@
           }
         }
       ],
-      "help_en": "The network",
-      "help_zh": "The network",
+      "help_en": "Session network settings, including ingress controls, outbound access policies, request transformations, and managed identity. Session responses also use this model to return read-only OAuth provider options",
+      "help_zh": "Session network settings, including ingress controls, outbound access policies, request transformations, and managed identity. Session responses also use this model to return read-only OAuth provider options",
       "location": "body",
       "name": "network",
       "options": [
@@ -1008,7 +1754,7 @@
             "fields": [
               {
                 "example": "my-bucket",
-                "help_en": "The OSS bucket that you want to mount",
+                "help_en": "The mounted OSS bucket",
                 "help_zh": "挂载的OSS Bucket",
                 "max_length": "64",
                 "min_length": "3",
@@ -1022,7 +1768,7 @@
               },
               {
                 "example": "/my-dir",
-                "help_en": "The path of the mounted OSS bucket",
+                "help_en": "The mounted OSS bucket path",
                 "help_zh": "挂载的OSS Bucket路径",
                 "max_length": "128",
                 "name": "bucket_path",
@@ -1061,8 +1807,19 @@
                 "type": "string"
               },
               {
+                "help_en": "Specifies whether to allow mounting OSS to a local directory that contains existing files or subdirectories",
+                "help_zh": "是否允许将 OSS 挂载到已有文件或子目录的本地目录",
+                "name": "nonempty",
+                "options": [
+                  "--nonempty"
+                ],
+                "raw_name": "nonempty",
+                "required": false,
+                "type": "bool"
+              },
+              {
                 "example": "true",
-                "help_en": "Specifies whether it is read-only",
+                "help_en": "Specifies whether the mount is read-only",
                 "help_zh": "是否只读",
                 "name": "read_only",
                 "options": [
@@ -1086,7 +1843,7 @@
           "type": "array"
         }
       ],
-      "help_en": "The OSS configuration. After this parameter is configured, instances associated with the session can access the specified OSS resources",
+      "help_en": "The OSS configuration. If configured, the instance associated with the session can access specified OSS resources",
       "help_zh": "OSS配置，配置后Session关联的实例可以访问指定OSS资源",
       "location": "body",
       "name": "oss_mount_config",
@@ -1096,6 +1853,19 @@
       "raw_name": "ossMountConfig",
       "required": false,
       "type": "object"
+    },
+    {
+      "example": "86400",
+      "help_en": "The deep sleep retention period in seconds",
+      "help_zh": "深休眠保留时长（秒）",
+      "location": "body",
+      "name": "paused_expiration_seconds",
+      "options": [
+        "--paused-expiration-seconds"
+      ],
+      "raw_name": "pausedExpirationSeconds",
+      "required": false,
+      "type": "int"
     },
     {
       "fields": [
@@ -1116,7 +1886,7 @@
             "fields": [
               {
                 "example": "--skip-delete-rows-check=false  --skip-dir-nlink=0 ",
-                "help_en": "The additional mount parameter settings",
+                "help_en": "The other mount parameter settings",
                 "help_zh": "挂载的其他参数配置",
                 "name": "extra_options",
                 "options": [
@@ -1128,7 +1898,7 @@
               },
               {
                 "example": "pfs-xxx",
-                "help_en": "The PolarFS instance ID",
+                "help_en": "The PolarFs instance ID",
                 "help_zh": "PolarFs实例ID",
                 "name": "instance_id",
                 "options": [
@@ -1164,7 +1934,7 @@
               },
               {
                 "example": "/share",
-                "help_en": "The PolarFS directory",
+                "help_en": "The PolarFs directory",
                 "help_zh": "PolarFs侧目录",
                 "name": "remote_dir",
                 "options": [
@@ -1177,7 +1947,7 @@
             ],
             "type": "object"
           },
-          "help_en": "The mount points",
+          "help_en": "The list of mount points",
           "help_zh": "挂载点列表",
           "name": "mount_points",
           "options": [
@@ -1200,7 +1970,7 @@
           "type": "int"
         }
       ],
-      "help_en": "The PolarFs configuration. After this parameter is configured, instances associated with the session can access the specified PolarFs resources",
+      "help_en": "The PolarFS configuration. If configured, the instance associated with the session can access specified PolarFS resources",
       "help_zh": "PolarFs配置，配置后Session关联的实例可以访问指定PolarFs资源",
       "location": "body",
       "name": "polar_fs_config",
@@ -1213,8 +1983,9 @@
     },
     {
       "example": "custom-test-session-id",
-      "help_en": "The custom session ID. If not configured, the server generates one. If configured, this value is used as the session ID. This parameter is applicable only to the HEADER_FIELD affinity mode. Format: The length is limited to [0,64]. The first character must be from a-zA-Z0-9_. Subsequent characters can be from a-zA-Z0-9_-",
+      "help_en": "The custom session ID. If not configured, it is generated by the server. If configured, this value is used as the session ID. This parameter is only applicable to the HEADER_FIELD affinity mode. Format requirements: The length is limited to 0 to 64 characters. The first character must be a-zA-Z0-9_, and subsequent characters can be a-zA-Z0-9_-",
       "help_zh": "可自定义会话ID。不配置时由服务端生成。若配置则将此配置作为会话ID。仅适用于HEADER_FIELD亲和模式，\n格式规范：长度限制[0,64]，仅以 a-zA-Z0-9_ 字符做首字符，非首字符可为 a-zA-Z0-9_-",
+      "importance_score": 0.024813895782,
       "location": "body",
       "max_length": "64",
       "min_length": "0",
@@ -1230,6 +2001,7 @@
       "example": "1800",
       "help_en": "The session idle timeout",
       "help_zh": "Session 闲置过期时间",
+      "importance_score": 0.024813895782,
       "location": "body",
       "name": "session_idle_timeout_in_seconds",
       "options": [
@@ -1241,14 +2013,28 @@
     },
     {
       "example": "21600",
-      "help_en": "The session lifetime",
+      "help_en": "The session TTL",
       "help_zh": "Session生命周期",
+      "importance_score": 0.024813895782,
       "location": "body",
       "name": "session_ttl_in_seconds",
       "options": [
         "--session-ttl-in-seconds"
       ],
       "raw_name": "sessionTTLInSeconds",
+      "required": false,
+      "type": "int"
+    },
+    {
+      "example": "604800",
+      "help_en": "The user snapshot retention period in seconds",
+      "help_zh": "用户快照保留时长（秒）",
+      "location": "body",
+      "name": "snapshot_expiration_seconds",
+      "options": [
+        "--snapshot-expiration-seconds"
+      ],
+      "raw_name": "snapshotExpirationSeconds",
       "required": false,
       "type": "int"
     },
@@ -1283,7 +2069,7 @@
   "timeout_ms": 62000,
   "v1_body_parameters": [
     {
-      "help_en": "The session configuration",
+      "help_en": "The configuration for creating a session",
       "help_zh": "创建会话配置",
       "name": "body",
       "param_style": "json",
@@ -1294,7 +2080,7 @@
   ],
   "v1_parameters": [
     {
-      "help_en": "The session configuration",
+      "help_en": "The configuration for creating a session",
       "help_zh": "创建会话配置",
       "name": "body",
       "param_style": "json",
@@ -1303,8 +2089,9 @@
       "type": "string"
     },
     {
-      "help_en": "The name of the function for which to create the session",
+      "help_en": "The name of the function for which to create a session",
       "help_zh": "创建Session的函数名称",
+      "importance_score": 1.0,
       "name": "functionName",
       "position": "path",
       "required": false,

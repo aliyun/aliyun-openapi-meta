@@ -2,6 +2,120 @@
   "camel_example": "aliyun hcs-mgw GET /tunnellist --region cn-hangzhou --marker test_marker --count 100 --header \"Content-Type=application/json\" --version 2024-06-26 --force",
   "cmd_full_name": "hcs-mgw list-tunnel",
   "cmd_name": "list-tunnel",
+  "components": {
+    "schemas": {
+      "GetTunnelResp": {
+        "description_en": "The queried tunnel",
+        "description_zh": "获取通道详情",
+        "properties": {
+          "CreateTime": {
+            "description_en": "The time when the tunnel was created",
+            "description_zh": "创建时间",
+            "example": "2024-05-01T12:00:00.000Z",
+            "title": "创建时间。",
+            "type": "string"
+          },
+          "ModifyTime": {
+            "description_en": "The time when the tunnel was last modified",
+            "description_zh": "修改时间",
+            "example": "2024-05-01T12:00:00.000Z",
+            "title": "修改时间。",
+            "type": "string"
+          },
+          "Owner": {
+            "description_en": "The tunnel owner",
+            "description_zh": "通道拥有者",
+            "example": "test_owner",
+            "title": "通道拥有者。",
+            "type": "string"
+          },
+          "Tags": {
+            "description_en": "The tags",
+            "description_zh": "标签",
+            "example": "K1:V1,K2:V2",
+            "title": "标签。",
+            "type": "string"
+          },
+          "TunnelId": {
+            "description_en": "The tunnel ID",
+            "description_zh": "通道ID",
+            "example": "test_tunnel_id",
+            "title": "通道ID。",
+            "type": "string"
+          },
+          "TunnelQos": {
+            "$ref": "#/components/schemas/TunnelQos",
+            "description_en": "The throttling settings of the tunnel",
+            "description_zh": "通道限流",
+            "title": "通道限流。"
+          }
+        },
+        "title": "获取通道详情。",
+        "type": "object"
+      },
+      "ListTunnelResp": {
+        "description_en": "The queried tunnels",
+        "description_zh": "通道列表详情",
+        "properties": {
+          "ImportTunnel": {
+            "description_en": "The queried tunnels",
+            "description_zh": "通道列表",
+            "items": {
+              "$ref": "#/components/schemas/GetTunnelResp",
+              "description_en": "The tunnel details",
+              "description_zh": "通道详情"
+            },
+            "title": "通道列表。",
+            "type": "array"
+          },
+          "NextMarker": {
+            "description_en": "The position from which the next list operation starts",
+            "description_zh": "下次列举通道的起点",
+            "example": "test_marker",
+            "title": "下次列举通道的起点。",
+            "type": "string"
+          },
+          "Truncated": {
+            "description_en": "Indicates whether the queried results are truncated.\n\nValid values:\n\ntrue\nfalse",
+            "description_zh": "是否截断",
+            "enumValueTitles": {
+              "false": "false",
+              "true": "true"
+            },
+            "example": "true",
+            "title": "是否截断。",
+            "type": "boolean"
+          }
+        },
+        "title": "通道列表详情。",
+        "type": "object"
+      },
+      "TunnelQos": {
+        "description_en": "The throttling settings of the tunnel",
+        "description_zh": "通道限流",
+        "properties": {
+          "MaxBandwidth": {
+            "description_en": "The maximum bandwidth of the tunnel. Unit: byte/s.\\\nValid values: values greater than or equal to 10485760. Default value: 0. The default value indicates that the bandwidth of the tunnel is not limited",
+            "description_zh": "通道的带宽限流，单位 Byte/s。   \n取值：不低于10485760 （10MBps) ，默认值是0，表示不受限制",
+            "example": "1073741824",
+            "format": "int64",
+            "title": "通道的带宽限流，单位 Byte/s。 取值：不低于10485760 （10MBps) 。默认值是0，表示不受限制。",
+            "type": "integer"
+          },
+          "MaxQps": {
+            "description_en": "The maximum queries per second (QPS) of the tunnel.\\\nValid values: values greater than or equal to 0. Default value: 0. The default value indicates that the QPS of the tunnel is not limited",
+            "description_zh": "通道的Qps限流。  \n取值：大于等于0，默认值是0，表示不受限制",
+            "example": "100",
+            "format": "int32",
+            "title": "通道的Qps限流，取值大于等于0。默认值是0，表示不受限制。",
+            "type": "integer"
+          }
+        },
+        "title": "通道限流。",
+        "type": "object"
+      }
+    }
+  },
   "deprecated": false,
   "description_en": "Lists tunnels",
   "description_zh": "列举通道",
@@ -22,7 +136,7 @@
   "parameters": [
     {
       "example": "test_marker",
-      "help_en": "The marker after which tunnels are listed.\\\nBy default, this parameter is left empty",
+      "help_en": "The marker after which tunnels are listed.  \nDefault value: none",
       "help_zh": "设定从该marker之后列举通道。  \n默认值：无",
       "location": "query",
       "name": "marker",
@@ -35,7 +149,7 @@
     },
     {
       "example": "100",
-      "help_en": "Specifies the number of tunnels to be returned.\\\nValid values: 0 - 1000.\\\nDefault value: 1000",
+      "help_en": "Specifies the number of tunnels to return.  \nValid values: 1 to 1000.  \nDefault value: 1000",
       "help_zh": "指定返回通道的数量。  \n取值：大于0小于等于1000  \n默认值：1000",
       "location": "query",
       "name": "count",
@@ -53,13 +167,13 @@
   "responses": {
     "200": {
       "schema": {
-        "description_en": "The response body",
+        "description_en": "The response body for listing tunnels",
         "description_zh": "列举通道响应体",
         "properties": {
           "ImportTunnelList": {
             "$ref": "#/components/schemas/ListTunnelResp",
             "backendName": "ImportTunnelList",
-            "description_en": "The details of the tunnels",
+            "description_en": "The details of the tunnel list",
             "description_zh": "通道列表详情"
           }
         },

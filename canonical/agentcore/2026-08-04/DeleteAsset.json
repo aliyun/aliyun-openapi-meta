@@ -1,11 +1,11 @@
 {
-  "camel_example": "",
+  "camel_example": "aliyun agentcore DELETE /workspaces/ws-2f5f9c5a8d0e4c3b/knowledge-bases/kb-2f5f9c5a8d0e4c3b/assets/asset-001 --region cn-hangzhou --header \"Content-Type=application/json\" --version 2026-08-04 --force",
   "cmd_full_name": "agentcore delete-asset",
   "cmd_name": "delete-asset",
   "deprecated": false,
-  "description_en": "Writes a deletion tombstone for an asset and initiates asynchronous cleanup. The server authenticates the request, verifies tenant and resource ownership, and checks for existing DELETING or DELETED tombstones. Duplicate requests for assets already in the deletion process return the current status without retriggering the deletion. For undeleted assets that are eligible for deletion, the control plane conditionally writes a tombstone. The operation returns the registered processing status, which does not indicate that the physical data cleanup is complete",
+  "description_en": "Writes a deletion tombstone for an asset and initiates asynchronous cleanup. The server first authenticates the request, verifies tenant and resource ownership, and identifies DELETING or DELETED tombstones. Duplicate requests for assets already in the deletion process return the current status without retriggering the deletion. For assets that are not yet deleted and are eligible for deletion, the control plane conditionally writes a tombstone. The response returns the registered processing status, which does not indicate that the physical data cleanup is complete",
   "description_zh": "为资产写入删除墓碑并受理异步清理。服务端先鉴权并校验租户及资源归属，再识别 DELETING 或 DELETED 墓碑；已进入删除的重复请求直接返回当前状态，不重复触发删除。对尚未删除且允许删除的资产，管控层条件写入墓碑。返回已登记的处理状态，不表示物理数据已经清理完成",
-  "kebab_example": "",
+  "kebab_example": "aliyun agentcore delete-asset --workspace-id ws-2f5f9c5a8d0e4c3b --knowledge-base-id kb-2f5f9c5a8d0e4c3b --asset-id asset-001 --region cn-hangzhou",
   "method": "DELETE",
   "multi_version": false,
   "name": "DeleteAsset",
@@ -22,7 +22,7 @@
   "parameters": [
     {
       "example": "ws-2f5f9c5a8d0e4c3b",
-      "help_en": "The ID of the AgentCore workspace. The system resolves the tenant ID from the trusted gateway identity and verifies workspace ownership. Knowledge bases are created or accessed within this tenant and workspace. Cross-tenant queries are not supported by using only the knowledge base ID",
+      "help_en": "The AgentCore workspace ID. Magic resolves the tenant ID from the identity of the trusted gateway call and verifies workspace ownership. Knowledge bases are created or accessed within this tenant and workspace. Cross-tenant queries cannot be performed by using only the knowledge base ID",
       "help_zh": "由 Magic 从可信网关调用身份解析 tenantId 并校验工作空间归属；知识库在该租户及工作空间内创建或访问，不能仅凭 knowledgeBaseId 跨租户查询",
       "location": "path",
       "name": "workspace_id",
@@ -35,7 +35,7 @@
     },
     {
       "example": "kb-2f5f9c5a8d0e4c3b",
-      "help_en": "The ID of the knowledge base to which the asset belongs",
+      "help_en": "The knowledge base to which the asset belongs",
       "help_zh": "资产所属知识库",
       "location": "path",
       "name": "knowledge_base_id",
@@ -90,12 +90,12 @@
               },
               "chunkConfiguration": {
                 "backendName": "chunkConfiguration",
-                "description_en": "The effective chunk configuration used for the current asset processing. Explicitly uploaded configurations take precedence over the knowledge base default values. Subsequent modifications to the knowledge base configuration do not change this snapshot",
+                "description_en": "The effective chunk configuration used for the current asset processing. Explicitly uploaded configurations take precedence over the default values of the knowledge base. Subsequent modifications to the knowledge base configuration do not change this snapshot",
                 "description_zh": "本次资产处理使用的有效分块配置。上传显式配置优先于知识库默认值；后续知识库配置修改不改变该快照",
                 "properties": {
                   "headingLevel": {
                     "backendName": "headingLevel",
-                    "description_en": "The heading level used for splitting, ranging from 1 to 6. This parameter is required when the strategy is BY_HEADING. Headings at or above this level are used as boundaries. Deeper headings are retained in the body text. Overlong sections fall back to paragraph or sentence splitting. Documents without headings fall back to intelligent splitting. This parameter is ignored for other strategies and is validated by the backend based on the strategy",
+                    "description_en": "This parameter is required when the strategy is set to BY_HEADING, and the value ranges from 1 to 6. Headings at or below this level are used as boundaries. Deeper headings are retained in the body text. Overlong sections fall back to paragraph or sentence splitting. Documents without headings fall back to intelligent splitting. This parameter is ignored for other strategies and is verified by the backend based on the strategy",
                     "description_zh": "BY_HEADING 下必填且范围为 1 至 6。小于等于此级数的标题均作为边界；更深标题保留在正文，超长节按段落或句子回退，无标题文档退化为智能切分。其他策略忽略，由后端按策略校验",
                     "example": "2",
                     "format": "int32",
@@ -105,7 +105,7 @@
                   },
                   "maxChunkSize": {
                     "backendName": "maxChunkSize",
-                    "description_en": "The maximum chunk length, ranging from 1 to 6,000 characters. This value follows the character length metric of EB and is not the number of tokens. If omitted, the server default value is used",
+                    "description_en": "The maximum chunk size, which ranges from 1 to 6,000 characters. This value follows the character length metric of EB and is not the number of tokens. If this parameter is omitted, the server-side default value is used",
                     "description_zh": "1 至 6000 字符，沿用 EB 的字符长度口径，不是 Token 数；省略使用服务端默认值",
                     "example": "512",
                     "format": "int32",
@@ -117,7 +117,7 @@
                   },
                   "overlapSize": {
                     "backendName": "overlapSize",
-                    "description_en": "The overlap size in characters. This parameter takes effect only when the strategy is BY_LENGTH. The default value is 0. A valid value must be greater than or equal to 0 and less than the effective maxChunkSize. The chunk length after overlapping must not exceed the maximum chunk length. This parameter is ignored for other strategies and is validated by the backend based on the strategy",
+                    "description_en": "This parameter takes effect only when the strategy is set to BY_LENGTH. The unit is characters, and the default value is 0. A valid value must be greater than or equal to 0 and less than the valid maxChunkSize. The size after overlapping must not exceed the maximum chunk size. This parameter is ignored for other strategies and is verified by the backend based on the strategy",
                     "description_zh": "仅 BY_LENGTH 生效，单位为字符，缺省为 0；有效值须大于等于 0 且小于有效 maxChunkSize，重叠后仍不超过最大分块长度。其他策略忽略，由后端按策略校验",
                     "example": "40",
                     "format": "int32",
@@ -127,7 +127,7 @@
                   },
                   "preprocessRules": {
                     "backendName": "preprocessRules",
-                    "description_en": "The text preprocessing rules applied before splitting",
+                    "description_en": "The text preprocessing rules before splitting",
                     "description_zh": "切分前的文本预处理规则",
                     "properties": {
                       "removeUrlsAndEmails": {
@@ -155,7 +155,7 @@
                   },
                   "separator": {
                     "backendName": "separator",
-                    "description_en": "The separator string. This parameter is required and cannot be empty when the strategy is BY_SEPARATOR. It matches the literal string as a whole without using regular expressions. This parameter is ignored for other strategies",
+                    "description_en": "This parameter is required and cannot be empty when the strategy is set to BY_SEPARATOR. The separator is matched as a whole literal string without using regular expressions. This parameter is ignored for other strategies",
                     "description_zh": "BY_SEPARATOR 下必填且非空，按字面字符串整体匹配，不使用正则；其他策略忽略",
                     "example": "\\n\\n",
                     "maxLength": 32,
@@ -165,7 +165,7 @@
                   },
                   "strategy": {
                     "backendName": "strategy",
-                    "description_en": "The saved chunking strategy. AUTO indicates automatic chunking, and BY_SEPARATOR indicates chunking by separator. BY_LENGTH and BY_HEADING are returned only for backward compatibility with historical configurations. Only AUTO and BY_SEPARATOR are accepted when creating or updating configurations in the current phase",
+                    "description_en": "The saved chunking strategy. AUTO indicates automatic chunking, and BY_SEPARATOR indicates chunking by separator. BY_LENGTH and BY_HEADING are returned only for compatibility with historical configurations. Only AUTO and BY_SEPARATOR are accepted when you create or update a configuration in the first phase",
                     "description_zh": "返回已保存的分块策略。AUTO 为自动分块，BY_SEPARATOR 为分隔符分块；BY_LENGTH 和 BY_HEADING 仅为历史配置兼容返回，新建或更新配置时一期仅接受 AUTO 和 BY_SEPARATOR",
                     "enum": [
                       "AUTO",
@@ -192,7 +192,7 @@
               },
               "chunkCount": {
                 "backendName": "chunkCount",
-                "description_en": "The total number of chunks in the currently published result. This value is 0 before the first publication. During re-chunking or editing, the count still reflects the published result",
+                "description_en": "The total number of chunks in the currently published result. The value is 0 before the first publication. During re-chunking or editing, the published result is still counted",
                 "description_zh": "当前已发布结果的 Chunk 总数，首次发布前为 0；重新分块或编辑处理中仍统计已发布结果",
                 "example": "20",
                 "format": "int32",
@@ -239,7 +239,7 @@
               },
               "knowledgeBaseId": {
                 "backendName": "knowledgeBaseId",
-                "description_en": "The ID of the knowledge base to which the asset belongs",
+                "description_en": "The knowledge base to which the asset belongs",
                 "description_zh": "资产所属知识库",
                 "example": "kb-001",
                 "title_en": "知识库 ID",
@@ -248,12 +248,12 @@
               },
               "lastError": {
                 "backendName": "lastError",
-                "description_en": "The masked error of the current upload or processing. This error does not contain internal credentials, paths, or run identifiers",
+                "description_en": "The masked error of the current upload or processing. This error does not contain internal credentials, paths, or run IDs",
                 "description_zh": "当前上传或处理的脱敏错误；不含内部凭据、路径和运行标识",
                 "properties": {
                   "code": {
                     "backendName": "code",
-                    "description_en": "The stable product error code. This code does not return internal task identifiers, stacks, or storage addresses",
+                    "description_en": "The stable product error code. Internal task IDs, stacks, or storage addresses are not returned",
                     "description_zh": "稳定的产品错误码；不返回内部任务标识、堆栈或存储地址",
                     "example": "ProcessingFailed",
                     "title_en": "错误码",
@@ -276,14 +276,14 @@
               },
               "metadata": {
                 "backendName": "metadata",
-                "description_en": "The complete list of effective metadata key-value pairs, including constants and system variable results. Patches involving retrieval projections do not overwrite old effective values until a new result is published",
+                "description_en": "The complete list of effective metadata key-value pairs, including constants and system variable results. Patches related to retrieval projection do not overwrite old effective values before a new result is published",
                 "description_zh": "已生效的完整元数据键值列表，含常量和系统变量结果；涉及检索投影的补丁在新结果发布前不覆盖旧生效值",
                 "example": "[{\"key\":\"department\",\"value\":\"engineering\"}]",
                 "items": {
                   "properties": {
                     "key": {
                       "backendName": "key",
-                      "description_en": "The field name declared in metadataSchema. This name must be unique within the same request. Fixed value and system variable fields are generated by the server and cannot be overwritten by customers",
+                      "description_en": "The field name declared in metadataSchema. The name must be unique within the same request. Fixed value and system variable fields are generated by the server and cannot be overwritten by customers",
                       "description_zh": "metadataSchema 中声明的字段名；同一请求中不得重复。固定值及系统变量字段由服务端生成，不接受客户覆盖",
                       "example": "department",
                       "maxLength": 64,
@@ -294,7 +294,7 @@
                     },
                     "value": {
                       "backendName": "value",
-                      "description_en": "The string value parsed according to the schema type. If omitted or set to null during upload, no value is assigned and the field is populated by the schema. In the UpdateAsset operation, omitting the key, setting it to null, or providing an empty string deletes the key. Unsubmitted keys remain unchanged. For the DATETIME type, accepted formats include ISO 8601 with a time zone, yyyy-MM-dd HH:mm:ss, and yyyy-MM-dd",
+                      "description_en": "The string parsed based on the schema type. If omitted or set to null during upload, no value is assigned and the field is populated by the schema. In the UpdateAsset operation, if the field is omitted, set to null, or set to an empty string, the key is deleted. Unsubmitted keys remain unchanged. For the DATETIME type, accepted formats include ISO 8601 with a time zone, yyyy-MM-dd HH:mm:ss, and yyyy-MM-dd",
                       "description_zh": "按 schema 类型解析的字符串。上传时省略或空值表示未赋值，由 schema 填充；UpdateAsset 中省略、null 或空串表示删除该 key，未提交的 key 保持不变。DATETIME 接受 ISO 8601 含时区、yyyy-MM-dd HH:mm:ss 或 yyyy-MM-dd",
                       "example": "engineering",
                       "maxLength": 1024,
@@ -313,7 +313,7 @@
               },
               "name": {
                 "backendName": "name",
-                "description_en": "The display name of the asset. By default, the uploaded file name is used. You can modify the display name by calling UpdateAsset",
+                "description_en": "The display name of the asset. By default, the uploaded file name is used. You can call the UpdateAsset operation to modify the display name",
                 "description_zh": "默认采用上传文件名，可通过 UpdateAsset 修改显示名称",
                 "example": "guide.pdf",
                 "sensitive": true,
@@ -323,7 +323,7 @@
               },
               "publishedResultAvailable": {
                 "backendName": "publishedResultAvailable",
-                "description_en": "Indicates whether the published result is available. This value is true if a published version exists and the asset is neither disabled nor deleted. This value may still be true if re-chunking or editing fails, and is false if the first processing fails",
+                "description_en": "Indicates whether the published result is available. The value is true if a published version exists and the asset is neither disabled nor deleted. The value may still be true if re-chunking or editing fails, and is false if the first processing fails",
                 "description_zh": "已发布版本存在且资产未禁用、未删除时为 true；重新分块或编辑失败时可能仍为 true，首次处理失败时为 false",
                 "example": "true",
                 "title_en": "已发布结果是否可用",
@@ -332,7 +332,7 @@
               },
               "sizeBytes": {
                 "backendName": "sizeBytes",
-                "description_en": "The size of the current original file in bytes. This value is not returned before the upload is confirmed. After confirmation, the actual size verified by the OSS HEAD request is returned",
+                "description_en": "The size of the current original file in bytes. This parameter is not returned before the upload is confirmed. After confirmation, the actual size verified by the OSS HEAD request is returned",
                 "description_zh": "当前原件字节数；上传确认前不返回，确认后返回经 OSS HEAD 校验的实际大小",
                 "example": "102400",
                 "format": "int64",
@@ -342,7 +342,7 @@
               },
               "sourceModifiedTime": {
                 "backendName": "sourceModifiedTime",
-                "description_en": "The last modification time of the source file in UTC epoch milliseconds. This value is not returned if it is not provided",
+                "description_en": "The last modification time of the source file in UTC epoch milliseconds. This parameter is not returned if the time is not provided",
                 "description_zh": "源文件最后修改时间，UTC epoch 毫秒；未提供时不返回",
                 "example": "1793066400000",
                 "format": "int64",
@@ -361,7 +361,7 @@
               },
               "sourceUri": {
                 "backendName": "sourceUri",
-                "description_en": "The URI of the original file source. This URI is used only for tracing. It does not grant download authorization or trigger server-side fetching",
+                "description_en": "The URI of the original file source. This URI is used only for tracing. It does not grant download permissions or trigger server-side fetching",
                 "description_zh": "原件来源的 URI，仅用于溯源，不是下载授权，也不触发服务端抓取",
                 "example": "oss://source-bucket/path/guide.pdf",
                 "sensitive": true,
@@ -371,7 +371,7 @@
               },
               "status": {
                 "backendName": "status",
-                "description_en": "The current upload or processing status of the document. Upload, rebuild, and chunk body editing operations are polled by using GetAsset. PENDING indicates waiting for processing, PROCESSING indicates processing, COMPLETED indicates that the publication is complete, and FAILED indicates a final failure and returns lastError. This status does not represent the result of a specific historical request. No readable result is available if the first processing fails. During overwrite upload, rebuild, or editing, and after a failure, the published result remains readable if the enabled and deletion statuses allow it",
+                "description_en": "The current upload or processing status of the document. Upload, rebuild, and chunk body editing are all polled by using GetAsset. PENDING indicates waiting for processing, PROCESSING indicates processing, COMPLETED indicates that the publication is complete, and FAILED indicates that the final processing failed and lastError is returned. This status does not indicate the result of a historical request. No readable result is available if the first processing fails. During overwrite upload, rebuild, or editing, and after a failure, the published result remains readable if the enabled and deleted statuses allow it",
                 "description_zh": "文档当前上传或处理状态。上传、重建和 Chunk 正文编辑均通过 GetAsset 轮询；PENDING 为等待处理，PROCESSING 为正在处理，完成发布后为 COMPLETED，最终失败为 FAILED 并返回 lastError。不表示某次历史请求的结果。首次处理失败没有可读结果；覆盖上传、重建或编辑期间以及失败后，已发布结果在启用和删除状态允许时仍可读",
                 "enum": [
                   "UPLOADING",
@@ -436,7 +436,7 @@
           },
           "requestId": {
             "backendName": "requestId",
-            "description_en": "The request trace ID",
+            "description_en": "The request tracking ID",
             "description_zh": "请求跟踪标识",
             "example": "01A00000-0000-0000-0000-000000000001",
             "type": "string"

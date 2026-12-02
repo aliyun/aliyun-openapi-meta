@@ -3,7 +3,7 @@
   "cmd_full_name": "pts get-jmeter-logs",
   "cmd_name": "get-jmeter-logs",
   "deprecated": false,
-  "description_en": "Retrieves the run logs for a JMeter test. By default, this operation queries the logs from machine 0 and returns the total number of machines",
+  "description_en": "Retrieves JMeter runtime logs. By default, queries the logs of the first engine (index 0) and returns the total number of engines",
   "description_zh": "获得JMeter运行日志。默认查询第0台机器的日志，并返回机器总数",
   "kebab_example": "aliyun pts get-jmeter-logs --page-number 1 --page-size 10 --report-id KS2YE3J2 --region cn-hangzhou",
   "method": "POST",
@@ -22,7 +22,7 @@
     {
       "doc_required": true,
       "example": "1",
-      "help_en": "The number of the page to return",
+      "help_en": "The page number of the logs to query",
       "help_zh": "请求第N页的日志信息",
       "location": "query",
       "maximum": "10000000",
@@ -53,7 +53,7 @@
     },
     {
       "example": "KS2YE3J2",
-      "help_en": "The report ID",
+      "help_en": "The ID of the report",
       "help_zh": "报告ID",
       "location": "query",
       "name": "report_id",
@@ -66,7 +66,7 @@
     },
     {
       "example": "1637115306000",
-      "help_en": "The start time. This value is a UNIX timestamp in milliseconds",
+      "help_en": "The start time. Unit: seconds",
       "help_zh": "开始时间，单位秒",
       "location": "query",
       "name": "begin_time",
@@ -79,7 +79,7 @@
     },
     {
       "example": "1637115309000",
-      "help_en": "The end time. This value is a UNIX timestamp in milliseconds",
+      "help_en": "The end time. Unit: seconds",
       "help_zh": "结束时间，单位秒",
       "location": "query",
       "name": "end_time",
@@ -92,7 +92,7 @@
     },
     {
       "example": "0",
-      "help_en": "If you specify an invalid index, the logs of engine 0 are returned",
+      "help_en": "The index of the engine, starting from 0. If an invalid index is specified, the logs of the first engine (index 0) are returned",
       "help_zh": "非法Index直接返回第0台引擎的日志",
       "location": "query",
       "name": "agent_index",
@@ -105,7 +105,7 @@
     },
     {
       "example": "INFO",
-      "help_en": "The log level. Valid values:\n\nERROR\nWARN\nINFO: The default value.\nDEBUG\nTRACE",
+      "help_en": "The log level. Valid values:\nERROR: error\nWARN: warning\nINFO: information (default)\nDEBUG: debug\nTRACE: trace",
       "help_zh": "日志等级。包括：\n\nERROR：错误\nWARN：警告\nINFO：信息，默认值\nDEBUG：调试\nTRACE：跟踪",
       "location": "query",
       "name": "level",
@@ -118,7 +118,7 @@
     },
     {
       "example": "main",
-      "help_en": "The thread name",
+      "help_en": "The name of the thread",
       "help_zh": "线程名",
       "location": "query",
       "name": "thread",
@@ -131,7 +131,7 @@
     },
     {
       "example": "test",
-      "help_en": "The keyword to search for in the logs",
+      "help_en": "The keyword",
       "help_zh": "关键字",
       "location": "query",
       "name": "keyword",
@@ -149,12 +149,12 @@
   "responses": {
     "200": {
       "schema": {
-        "description_en": "The data returned",
+        "description_en": "The response example",
         "description_zh": "返回示例",
         "properties": {
           "AgentCount": {
             "backendName": "agentCount",
-            "description_en": "The number of engines. You can use this value to specify the engine from which you want to retrieve logs",
+            "description_en": "The total number of engines. You can specify the engine index based on this value to retrieve the logs of a specific engine",
             "description_zh": "引擎数量。若想获得第N台引擎的日志，可以根据引擎数量进行传值",
             "example": "3",
             "format": "int32",
@@ -164,20 +164,21 @@
           },
           "Code": {
             "backendName": "code",
-            "description_en": "The status code. If the request is successful, this parameter is empty",
+            "description_en": "The system status code. This parameter is empty if the request is successful",
             "description_zh": "系统状态码，若成功则为空",
+            "example": "1301",
             "nullToEmpty": true,
             "type": "string",
             "visibility": "Public"
           },
           "Logs": {
             "backendName": "logs",
-            "description_en": "The log entries",
+            "description_en": "The log content",
             "description_zh": "日志内容",
             "example": "{ \"timeTS\":1637114804326, \"instanceId\":0, \"level\":\"INFO\", \"logger\":\"org.apache.jmeter.util.JMeterUtils\", \"sceneId\":251546, \t\"planId\":1501546, \"thread\":\"main\", \"time\":\"2021-11-17T10:06Z\", \"taskId\":15015460000, \"logText\":\"Setting Locale to en_EN\\n\" }",
             "itemName": "JMeterLogItem",
             "items": {
-              "description_en": "The log record",
+              "description_en": "The returned log records",
               "description_zh": "返回日志记录",
               "example": "    {\n      \"timeTS\": 1720492300643,\n      \"level\": \"INFO\",\n      \"logger\": \"org.apache.jmeter.JMeter\",\n      \"thread\": \"main\",\n      \"logText\": \"os.version=4.18.0-348.2.1.el8_5.x86_64\\n\",\n      \"instanceId\": 0,\n      \"time\": \"2024-07-09T10:31Z\"\n    }",
               "type": "object"
@@ -190,15 +191,16 @@
           },
           "Message": {
             "backendName": "message",
-            "description_en": "The error message. If the request is successful, this parameter is empty",
+            "description_en": "The error message. This parameter is empty if the request is successful",
             "description_zh": "错误提示信息，若成功则为空",
+            "example": "报告不存在",
             "nullToEmpty": true,
             "type": "string",
             "visibility": "Public"
           },
           "PageNumber": {
             "backendName": "pageNumber",
-            "description_en": "The page number of the returned page",
+            "description_en": "The page number of the returned log entries",
             "description_zh": "返回第N页的日志信息",
             "example": "1",
             "format": "int32",
@@ -208,7 +210,7 @@
           },
           "PageSize": {
             "backendName": "pageSize",
-            "description_en": "The number of entries returned per page",
+            "description_en": "The number of log records returned on each page",
             "description_zh": "返回日志记录数",
             "example": "10",
             "format": "int32",
@@ -218,7 +220,7 @@
           },
           "RequestId": {
             "backendName": "requestId",
-            "description_en": "The request ID",
+            "description_en": "The ID of the request",
             "description_zh": "请求ID",
             "example": "A8E16480-15C1-555A-922F-B736A005E52D",
             "nullToEmpty": true,
@@ -227,7 +229,7 @@
           },
           "Success": {
             "backendName": "success",
-            "description_en": "Indicates whether the request was successful.\n\ntrue: The request was successful.\nfalse: The request failed",
+            "description_en": "Indicates whether the request is successful. Valid values:\ntrue: successful\nfalse: failed",
             "description_zh": "是否成功。\ntrue：成功\nfalse：失败",
             "example": "true",
             "nullToEmpty": true,
@@ -236,7 +238,7 @@
           },
           "TotalCount": {
             "backendName": "totalCount",
-            "description_en": "The total number of log entries",
+            "description_en": "The total number of log records",
             "description_zh": "日志记录总数",
             "example": "100",
             "format": "int64",
