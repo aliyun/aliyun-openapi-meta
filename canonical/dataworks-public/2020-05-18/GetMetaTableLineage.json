@@ -2,7 +2,7 @@
   "cmd_full_name": "dataworks-public get-meta-table-lineage",
   "cmd_name": "get-meta-table-lineage",
   "deprecated": false,
-  "description_en": "Queries the data lineage of a table",
+  "description_en": "Retrieves the lineage of a table",
   "description_zh": "调用GetMetaTableLineage获取表的血缘关系",
   "kebab_example": "aliyun dataworks-public get-meta-table-lineage --direction up --api-version 2020-05-18 --region cn-hangzhou",
   "method": "GET|POST",
@@ -24,7 +24,7 @@
       "example": "odps.engine_name.table_name",
       "help_en": "The unique identifier of the table",
       "help_zh": "表的唯一标识",
-      "importance_score": 0.996752661014,
+      "importance_score": 0.999806389158,
       "location": "query",
       "name": "table_guid",
       "options": [
@@ -37,8 +37,8 @@
     {
       "doc_required": true,
       "example": "up",
-      "help_en": "The direction of the lineage. Valid values:\n\nup: upstream.\ndown: downstream",
-      "help_zh": "字段的上下游方向：up表示上游，down表示下游",
+      "help_en": "The direction in which to query table lineage. Valid values: up (queries upstream tables) and down (queries downstream tables)",
+      "help_zh": "查询表血缘的方向。取值为 `up`（查询上游表）或 `down`（查询下游表）",
       "importance_score": 1.0,
       "location": "query",
       "name": "direction",
@@ -51,9 +51,9 @@
     },
     {
       "example": "next_primary_key",
-      "help_en": "The pagination logic.\n\nIf HasNext is set to true and NextPrimaryKey is not empty in the last response, set this parameter to the value of NextPrimaryKey in the next request",
-      "help_zh": "分页的逻辑。\n当上次返回结果中 HasNext=true 和 NextPrimaryKey 非空的时候，下次请求的时候把 NextPrimaryKey 作为参数传入",
-      "importance_score": 0.010283240123,
+      "help_en": "The pagination cursor. Omit this parameter for the first query. If Data.HasNext returned in the previous response is true and Data.NextPrimaryKey is not empty, pass this value as is to query the next page",
+      "help_zh": "分页游标。首次查询时省略。若上次返回的 `Data.HasNext` 为 `true` 且 `Data.NextPrimaryKey` 非空，将该值原样传入以查询下一页",
+      "importance_score": 0.01316553727,
       "location": "query",
       "name": "next_primary_key",
       "options": [
@@ -65,9 +65,9 @@
     },
     {
       "example": "10",
-      "help_en": "The number of entries per page. Default value: 10. Maximum value: 100",
+      "help_en": "The number of entries to return on each page. Default value: 10. Maximum value: 100",
       "help_zh": "每页显示的条数，默认为10条，最大100条",
-      "importance_score": 0.986830236334,
+      "importance_score": 0.986447241045,
       "location": "query",
       "name": "page_size",
       "options": [
@@ -79,9 +79,8 @@
     },
     {
       "example": "abc",
-      "help_en": "The ID of the EMR cluster. This parameter applies to EMR scenarios",
+      "help_en": "The ID of the E-MapReduce (EMR) cluster. This parameter applies to EMR",
       "help_zh": "EMR集群的ID，针对EMR情况",
-      "importance_score": 0.000180407721,
       "location": "query",
       "name": "cluster_id",
       "options": [
@@ -95,7 +94,7 @@
       "example": "abc",
       "help_en": "The name of the database",
       "help_zh": "数据库的名称",
-      "importance_score": 0.003427746708,
+      "importance_score": 0.000580832527,
       "location": "query",
       "name": "database_name",
       "options": [
@@ -109,7 +108,7 @@
       "example": "abc",
       "help_en": "The name of the table",
       "help_zh": "表名",
-      "importance_score": 0.003427746708,
+      "importance_score": 0.000580832527,
       "location": "query",
       "name": "table_name",
       "options": [
@@ -121,9 +120,9 @@
     },
     {
       "example": "emr",
-      "help_en": "The data source type. Valid values: odps and emr",
+      "help_en": "The type of the data source. Valid values: odps and emr",
       "help_zh": "数据类型，包括odps或emr",
-      "importance_score": 0.309038426845,
+      "importance_score": 0.409486931268,
       "location": "query",
       "name": "data_source_type",
       "options": [
@@ -141,7 +140,7 @@
     "200": {
       "headers": {},
       "schema": {
-        "description_en": "The response struct",
+        "description_en": "The response structure",
         "description_zh": "返回数据结构",
         "properties": {
           "Data": {
@@ -156,13 +155,13 @@
                 "description_zh": "表信息",
                 "itemName": "DataEntityList",
                 "items": {
-                  "description_en": "The response struct",
+                  "description_en": "The data structure",
                   "description_zh": "返回数据结构",
                   "properties": {
                     "CreateTimestamp": {
                       "backendName": "createTimestamp",
-                      "description_en": "The creation time",
-                      "description_zh": "创建时间",
+                      "description_en": "The time when the table lineage record was created. The value is a UNIX timestamp in milliseconds",
+                      "description_zh": "表血缘记录的创建时间，Unix 时间戳，单位为毫秒",
                       "example": "1638720736000",
                       "format": "int64",
                       "type": "integer"
@@ -201,7 +200,7 @@
               },
               "HasNext": {
                 "backendName": "hasNext",
-                "description_en": "Indicates whether there is a next page",
+                "description_en": "Indicates whether a next page exists",
                 "description_zh": "是否还有下一页",
                 "example": "true",
                 "nullToEmpty": false,
@@ -210,7 +209,7 @@
               },
               "NextPrimaryKey": {
                 "backendName": "nextPrimaryKey",
-                "description_en": "The pagination key. When HasNext is true in the response, use the returned key for pagination",
+                "description_en": "The cursor for the next page. Specify this parameter based on the HasNext and NextPrimaryKey values returned in the response",
                 "description_zh": "分页的逻辑，请根据请求返回参数HasNext=true和key填写",
                 "example": "odps.tt.2",
                 "nullToEmpty": false,
@@ -260,7 +259,7 @@
           },
           "Success": {
             "backendName": "success",
-            "description_en": "Indicates whether the request was successful",
+            "description_en": "Indicates whether the request is successful",
             "description_zh": "请求是否成功",
             "example": "true",
             "nullToEmpty": false,
