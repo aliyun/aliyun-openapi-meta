@@ -3,7 +3,7 @@
   "cmd_full_name": "vpc describe-vbr-ha",
   "cmd_name": "describe-vbr-ha",
   "deprecated": false,
-  "description_en": "Queries a created VBR failover group by calling the DescribeVbrHa operation",
+  "description_en": "Queries created VBR failover groups",
   "description_zh": "调用DescribeVbrHa接口查询已创建的VBR倒换组",
   "kebab_example": "aliyun vpc describe-vbr-ha --client-token 'CBCE910E-D396-4944-8****' --dry-run false --vbr-id 'vbr-bp1jcg5cmxjbl9xgc****' --vbr-ha-id 'vbrha-sa1sxheuxtd98****' --biz-region-id cn-hangzhou --region cn-hangzhou",
   "method": "GET|POST",
@@ -22,7 +22,7 @@
   "parameters": [
     {
       "example": "CBCE910E-D396-4944-8****",
-      "help_en": "The client token that is used to ensure the idempotence of the request.\n\nYou can use the client to generate the token, but you must make sure that the token is unique among different requests. The ClientToken value can contain only ASCII characters.\n\nIf you do not specify this parameter, the system automatically uses the RequestId as the ClientToken. The RequestId may be different for each API request",
+      "help_en": "The client token that is used to ensure the idempotence of the request.\n\nYou can use the client to generate the value, but you must ensure that it is unique among different requests. The client token can contain only ASCII characters.\n\nIf you do not specify this parameter, the system automatically uses the RequestId of the API request as the ClientToken. The RequestId of each API request is unique",
       "help_zh": "客户端Token，用于保证请求的幂等性。\n\n从您的客户端生成一个参数值，确保不同请求间该参数值唯一。ClientToken只支持ASCII字符。\n\n若您未指定，则系统自动使用API请求的RequestId作为ClientToken标识。每次API请求的RequestId不一样",
       "location": "query",
       "name": "client_token",
@@ -35,7 +35,7 @@
     },
     {
       "example": "false",
-      "help_en": "Specifies whether to perform a dry run. Valid values:\n\ntrue: performs a dry run. The system checks the required parameters, request syntax, and instance status. If the check fails, the corresponding error is returned. If the check succeeds, `DRYRUN.SUCCESS` is returned.\n\nfalse (default): sends the request. After the request passes the check, the instance is started",
+      "help_en": "Specifies whether to perform only a dry run on the request. Valid values:\n\ntrue: performs a dry run and does not start the instance. The system checks whether all required parameters are specified, the request format, and the instance status. If the request fails the dry run, an error message is returned. If the request passes the dry run, `DRYRUN.SUCCESS` is returned.\n\nfalse (default): sends a normal request and directly starts the instance after the check passes",
       "help_zh": "是否只预检此次请求。取值范围：\n\ntrue：发送检查请求，不会启动实例。检查项包括是否填写了必需参数、请求格式、实例状态。如果检查不通过，则返回对应错误。如果检查通过，则返回`DRYRUN.SUCCESS`。\n\nfalse（默认值）：发送正常请求，通过检查后直接启动实例",
       "location": "query",
       "name": "dry_run",
@@ -48,7 +48,7 @@
     },
     {
       "example": "vbr-bp1jcg5cmxjbl9xgc****",
-      "help_en": "The VBR instance ID. You must specify at least one of VbrId and VbrHaId. If both are omitted, the service returns MissingParam.VbrHaIdOrVbrId (400)",
+      "help_en": "The VBR instance ID. You must specify at least one of VbrId and VbrHaId. If neither is specified, the service returns MissingParam.VbrHaIdOrVbrId (400)",
       "help_zh": "VBR实例ID。VbrId和VbrHaId至少需要指定一个，全部省略时服务返回MissingParam.VbrHaIdOrVbrId（400）",
       "importance_score": 1.0,
       "location": "query",
@@ -62,9 +62,8 @@
     },
     {
       "example": "vbrha-sa1sxheuxtd98****",
-      "help_en": "The VBR failover group instance ID. You must specify at least one of VbrHaId and VbrId. If both are omitted, the service returns MissingParam.VbrHaIdOrVbrId (400)",
+      "help_en": "The VBR failover group instance ID. You must specify at least one of VbrHaId and VbrId. If neither is specified, the service returns MissingParam.VbrHaIdOrVbrId (400)",
       "help_zh": "VBR倒换组实例ID。VbrHaId和VbrId至少需要指定一个，全部省略时服务返回MissingParam.VbrHaIdOrVbrId（400）",
-      "importance_score": 0.008356545961,
       "location": "query",
       "name": "vbr_ha_id",
       "options": [
@@ -79,7 +78,7 @@
       "example": "cn-shanghai",
       "help_en": "The region ID of the VBR",
       "help_zh": "VBR所属的地域ID",
-      "importance_score": 0.991643454039,
+      "importance_score": 1.0,
       "location": "query",
       "name": "region_id",
       "options": [
@@ -96,10 +95,12 @@
   "responses": {
     "200": {
       "schema": {
+        "description_en": "Returns the VBR failover group information upon a successful query.\n\nWhen no matching VBR failover group exists (including cases where the VbrHaId or VbrId does not exist, the failover group does not belong to the current account, or the VBR is associated with an ECR multi-failover group), the HTTP status code is still 200, and the response contains only the RequestId. The remaining business fields (VbrHaId, VbrId, PeerVbrId, Name, Description, Status, RegionId, and CreationTime) are not returned. This operation does not return a 404 error code. The caller should check whether the response contains the VbrHaId field to determine whether the failover group is queried",
+        "description_zh": "查询成功时返回 VBR 倒换组信息。\n\n当不存在匹配的 VBR 倒换组时（包括 VbrHaId 或 VbrId 不存在、倒换组不属于当前账号，或 VBR 关联的是 ECR 多倒换组），HTTP 状态码仍为 200，响应仅包含 RequestId，其余业务字段（VbrHaId、VbrId、PeerVbrId、Name、Description、Status、RegionId、CreationTime）均不会返回。本接口不返回 404 错误码，调用方应通过检查响应中是否包含 VbrHaId 字段来判断是否查询到倒换组",
         "properties": {
           "CreationTime": {
             "backendName": "data.createTime",
-            "description_en": "The time when the VBR was created. The time is displayed in the ISO 8601 standard in UTC. The format is YYYY-MM-DDThh:mm:ss",
+            "description_en": "The creation time of the VBR. The time is displayed in ISO 8601 standard in the UTC time zone. Format: YYYY-MM-DDThh:mm:ss",
             "description_zh": "VBR的创建时间。按ISO 8601标准表示，时区为UTC，示例格式为YYYY-MM-DDThh:mm:ss",
             "example": "2021-06-08T12:20:55",
             "nullToEmpty": false,
@@ -108,7 +109,7 @@
           },
           "Description": {
             "backendName": "data.description",
-            "description_en": "The description of the VBR failover group.\n\nThe description must be 2 to 256 characters in length and must start with a letter or a Chinese character. It cannot start with `http://` or `https://`",
+            "description_en": "The description of the VBR failover group.\n\nThe description must be 2 to 256 characters in length, and must start with a letter or a Chinese character. It cannot start with `http://` or `https://`",
             "description_zh": "VBR倒换组的描述信息。\n\n长度为 2～256个字符，必须以字母或中文开头，但不能以`http://` 或`https://`开头",
             "example": "desc",
             "nullToEmpty": false,
@@ -152,7 +153,7 @@
           },
           "Status": {
             "backendName": "data.status",
-            "description_en": "The status of the VBR failover group. Valid values:\n\nCreating: being created.\n\nActive: Normal",
+            "description_en": "The status of the VBR failover group. Valid values:\n\nCreating: The failover group is being created.\n\nActive: Normal",
             "description_zh": "VBR倒换组的状态。\n\nCreating：创建中。\n\nActive：正常",
             "example": "Active",
             "nullToEmpty": false,
