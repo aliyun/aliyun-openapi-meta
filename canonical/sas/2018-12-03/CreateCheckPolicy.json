@@ -3,7 +3,7 @@
   "cmd_full_name": "sas create-check-policy",
   "cmd_name": "create-check-policy",
   "deprecated": false,
-  "description_en": "Create Policy",
+  "description_en": "Creates a standard, requirement, or section for custom check item classifications in Cloud Security Posture Management (CSPM)",
   "description_zh": "在云安全态势管理自定义检查项功能中，创建检查项分类设置中的归属标准、归属条例或归属章节",
   "kebab_example": "aliyun sas create-check-policy --policy-type STANDARD --policy-show-name TestPolicyName --api-version 2018-12-03 --region cn-hangzhou",
   "method": "POST",
@@ -22,8 +22,9 @@
   "parameters": [
     {
       "example": "STANDARD",
-      "help_en": "The policy category type for custom check rules:\nSTANDARD: Add to a standard.\nREQUIREMENT: Add to a requirement.\nSECTION: Add to a section",
+      "help_en": "The policy classification type of the custom check item rule. Valid values:\nSTANDARD: Adds a standard.\nREQUIREMENT: Adds a requirement.\nSECTION: Adds a section",
       "help_zh": "自定义检查项规则的策略分类类型：\nSTANDARD：新增归属标准。\nREQUIREMENT：新增归属条例。\nSECTION：新增归属章节",
+      "importance_score": 1.0,
       "location": "query",
       "name": "policy_type",
       "options": [
@@ -37,6 +38,7 @@
       "example": "TestPolicyName",
       "help_en": "The name of the custom policy",
       "help_zh": "自定义策略的名称",
+      "importance_score": 1.0,
       "location": "query",
       "name": "policy_show_name",
       "options": [
@@ -48,8 +50,9 @@
     },
     {
       "example": "123",
-      "help_en": "The ID of the parent policy.\n      \n(The specific dependency order from low to high is Section -> Requirement -> Standard)",
+      "help_en": "The ID of the associated parent policy.\n      \n(The dependency hierarchy from lowest to highest is section > requirement > standard.)",
       "help_zh": "关联的上级策略ID。\n      \n（具体的依赖关系从低到高依次为 章节->条例->标准）",
+      "importance_score": 1.0,
       "location": "query",
       "name": "dependent_policy_id",
       "options": [
@@ -61,7 +64,7 @@
     },
     {
       "example": "AISPM",
-      "help_en": "The name of the major policy category (required when PolicyType is STANDARD):\nAISPM: AI Configuration Management (AISPM).\nIDENTITY_PERMISSION: Identity and Permission Management (CIEM).\nRISK: Security Risk.\nCOMPLIANCE: Compliance Risk",
+      "help_en": "The name of the associated policy category. This parameter is required when PolicyType is set to STANDARD. Valid values:\nAISPM: AI configuration management (AISPM).\nIDENTITY_PERMISSION: Identity and permission management (CIEM).\nRISK: Security risk.\nCOMPLIANCE: Compliance risk",
       "help_zh": "关联的策略大类的名称（PolicyType取值为STANDARD时为必填）：\nAISPM：AI配置管理（AISPM）。\nIDENTITY_PERMISSION：身份权限管理(CIEM)。\nRISK：安全风险。\nCOMPLIANCE：合规风险",
       "location": "query",
       "name": "type",
@@ -71,6 +74,19 @@
       "raw_name": "Type",
       "required": false,
       "type": "string"
+    },
+    {
+      "example": "127608589417****",
+      "help_en": "The ID of the member accounts in the resource folder (Alibaba Cloud account).\nYou can invoke the [DescribeMonitorAccounts](~~DescribeMonitorAccounts~~) operation to retrieve this parameter",
+      "help_zh": "资源目录成员账号ID（阿里云账号）。\n调用[DescribeMonitorAccounts](~~DescribeMonitorAccounts~~)接口可以获取该参数",
+      "location": "query",
+      "name": "resource_directory_account_id",
+      "options": [
+        "--resource-directory-account-id"
+      ],
+      "raw_name": "ResourceDirectoryAccountId",
+      "required": false,
+      "type": "int"
     }
   ],
   "pathPattern": "",
@@ -79,20 +95,23 @@
   "responses": {
     "200": {
       "schema": {
-        "description_en": "Information about the returned request",
+        "description_en": "The response information",
         "description_zh": "返回的请求信息",
         "properties": {
           "CheckCustomPolicy": {
-            "description_en": "Specific information about the added policy",
+            "backendName": "data",
+            "description_en": "The details of the added policy",
             "description_zh": "添加策略的具体信息",
             "properties": {
               "CheckType": {
-                "description_en": "The type of the policy (indicating whether it is a system or user-defined policy):\nCUSTOM: User-defined.\nSYSTEM: System-predefined",
+                "backendName": "checkType",
+                "description_en": "The type of the policy, which indicates whether the policy is a system policy or a custom policy. Valid values:\nCUSTOM: Custom policy.\nSYSTEM: System policy",
                 "description_zh": "策略的类型（标识策略是系统策略还是用户策略）：\nCUSTOM：用户自定义。\nSYSTEM：系统预定义",
                 "example": "CUSTOM",
                 "type": "string"
               },
               "PolicyId": {
+                "backendName": "policyId",
                 "description_en": "The ID of the custom policy",
                 "description_zh": "自定义策略的ID",
                 "example": "1062**",
@@ -100,19 +119,22 @@
                 "type": "integer"
               },
               "PolicyShowName": {
+                "backendName": "policyName",
                 "description_en": "The name of the custom policy",
                 "description_zh": "自定义策略的名称",
                 "example": "TestPolicyName",
                 "type": "string"
               },
               "PolicyType": {
-                "description_en": "The policy type for custom check rules:\nSTANDARD: Standard policy type.\nREQUIREMENT: Requirement policy type.\nSECTION: Section policy type",
+                "backendName": "policyType",
+                "description_en": "The policy type of the custom check item rule. Valid values:\nSTANDARD: Standard policy.\nREQUIREMENT: Requirement policy.\nSECTION: Section policy",
                 "description_zh": "自定义检查项规则的策略类型：\nSTANDARD：标准策略类型。\nREQUIREMENT：条例策略类型。\nSECTION：章节策略类型",
                 "example": "STANDARD",
                 "type": "string"
               },
               "Type": {
-                "description_en": "The name of the associated major policy category:\nAISPM: AI Configuration Management (AISPM).\nKISPM: Kubernetes Configuration Management (KSPM).\nIDENTITY_PERMISSION: Identity and Permission Management (CIEM).\nRISK: Security Risk.\nCOMPLIANCE: Compliance Risk",
+                "backendName": "scene",
+                "description_en": "The name of the associated policy category. Valid values:\nAISPM: AI configuration management (AISPM).\nKISPM: Kubernetes configuration management (KSPM).\nIDENTITY_PERMISSION: Identity and permission management (CIEM).\nRISK: Security risk.\nCOMPLIANCE: Compliance risk",
                 "description_zh": "关联的策略大类的名称：\nAISPM：AI配置管理（AISPM）。\nKISPM：Kubernetes配置管理(KSPM)。\nIDENTITY_PERMISSION：身份权限管理(CIEM)。\nRISK：安全风险。\nCOMPLIANCE：合规风险",
                 "example": "AISPM",
                 "type": "string"
@@ -121,7 +143,8 @@
             "type": "object"
           },
           "RequestId": {
-            "description_en": "The ID of this call request, which is a unique identifier generated by Alibaba Cloud for the request and can be used for troubleshooting and problem localization",
+            "backendName": "requestId",
+            "description_en": "The ID of the request. The ID is a unique identifier generated by Alibaba Cloud for the request and can be used to troubleshoot and locate issues",
             "description_zh": "本次调用请求的ID，是由阿里云为该请求生成的唯一标识符，可用于排查和定位问题",
             "example": "CE500770-42D3-442E-9DDD-156E0F9F****",
             "title_en": "Id of the request",
