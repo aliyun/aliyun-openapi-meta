@@ -22,8 +22,9 @@
   "parameters": [
     {
       "example": "cs-d00000000000000000000",
-      "help_en": "The consumer ID, which is the identifier returned by the consumer creation or query API operation",
+      "help_en": "The ID of the consumer. This is the identifier returned by the API operation for creating or querying consumers",
       "help_zh": "消费者 ID，使用消费者创建或查询接口返回的标识",
+      "importance_score": 1.0,
       "location": "path",
       "name": "consumer_id",
       "options": [
@@ -37,6 +38,7 @@
       "example": "gw-123456",
       "help_en": "The target AI gateway instance ID. Quotas and resources are isolated by instance",
       "help_zh": "目标AI网关实例ID；额度与资源按实例隔离",
+      "importance_score": 1.0,
       "location": "query",
       "name": "gateway_id",
       "options": [
@@ -48,14 +50,28 @@
     },
     {
       "example": "true",
-      "help_en": "Specifies whether to also query the model TPM limits. Default value: false. If set to true, modelTpmLimits is returned for dedicated instances",
+      "help_en": "Specifies whether to also query the model TPM limits. Default value: false. When set to true, modelTpmLimits is returned for dedicated instances",
       "help_zh": "是否同时查询模型 TPM 上限。默认 false，设为 true 时在专享实例上返回 modelTpmLimits",
+      "importance_score": 0.041666666667,
       "location": "query",
       "name": "include_model_tpm",
       "options": [
         "--include-model-tpm"
       ],
       "raw_name": "includeModelTpm",
+      "required": false,
+      "type": "bool"
+    },
+    {
+      "example": "true",
+      "help_en": "Specifies whether to also query the model RPM limits. Default value: false. When set to true, modelRpmLimits is returned for dedicated instances",
+      "help_zh": "是否同时查询模型 RPM 上限。默认 false，设为 true 时在专享实例上返回 modelRpmLimits",
+      "location": "query",
+      "name": "include_model_rpm",
+      "options": [
+        "--include-model-rpm"
+      ],
+      "raw_name": "includeModelRpm",
       "required": false,
       "type": "bool"
     }
@@ -70,7 +86,7 @@
         "description_zh": "Schema of Response",
         "properties": {
           "code": {
-            "description_en": "The response status code. It returns Ok for a successful request or a specific business error code for a failed request",
+            "description_en": "The response status code. Ok indicates a successful request, and a specific business error code indicates a failed request",
             "description_zh": "响应状态码。成功时返回 Ok，失败时返回具体业务错误码",
             "example": "Ok",
             "title_en": "请求结果码。请求成功时为 Ok。",
@@ -91,7 +107,7 @@
                 "type": "boolean"
               },
               "gateway": {
-                "description_en": "The gateway identifier and name in the current context",
+                "description_en": "The identifier and name of the gateway in the current context",
                 "description_zh": "当前视角的网关标识及名称",
                 "example": "{\"gatewayId\":\"gw-example01\",\"name\":\"team-ai-gateway\"}",
                 "properties": {
@@ -135,7 +151,7 @@
                   "example": "{\"gateway\":{\"gatewayId\":\"gw-example01\",\"name\":\"team-ai-gateway\"},\"resources\":[\"team-chat\"],\"authorizationCounts\":{\"modelApis\":1,\"mcpServers\":0,\"agentApis\":0}}",
                   "properties": {
                     "authorizationCounts": {
-                      "description_en": "The number of authorization configurations by resource type",
+                      "description_en": "The number of authorization configurations grouped by resource type",
                       "description_zh": "按资源类型统计的授权配置数量",
                       "example": "{\"modelApis\":1,\"mcpServers\":0,\"agentApis\":0}",
                       "properties": {
@@ -149,7 +165,7 @@
                           "type": "integer"
                         },
                         "mcpServers": {
-                          "description_en": "The number of MCP services with configured authorizations",
+                          "description_en": "The number of MCP servers with configured authorizations",
                           "description_zh": "已配置授权的 MCP 服务数量",
                           "example": "1",
                           "format": "int32",
@@ -172,7 +188,7 @@
                       "type": "object"
                     },
                     "gateway": {
-                      "description_en": "The gateway identifier and name in the current context",
+                      "description_en": "The identifier and name of the gateway in the current context",
                       "description_zh": "当前视角的网关标识及名称",
                       "example": "{\"gatewayId\":\"gw-example01\",\"name\":\"team-ai-gateway\"}",
                       "properties": {
@@ -198,7 +214,7 @@
                       "type": "object"
                     },
                     "resources": {
-                      "description_en": "The collection of resources for which the consumer has been granted authorization",
+                      "description_en": "The collection of resources for which the consumer is authorized",
                       "description_zh": "消费者已经配置授权的资源集合",
                       "example": "[\"team-chat\"]",
                       "itemName": "resources",
@@ -223,8 +239,105 @@
                 "title_zh": "按可读取的网关实例汇总的授权影响范围。",
                 "type": "array"
               },
+              "modelRpmLimits": {
+                "description_en": "The list of models in the target dedicated instance that have a configured global limit or current consumer limit. Returned when includeModelRpm is set to true. An empty array is returned if no matching models are found",
+                "description_zh": "目标专享实例中，已配置模型总上限或当前消费者上限的模型列表。请求 includeModelRpm=true 时返回，无匹配模型时为空数组",
+                "example": "[{\"modelId\":\"msc-example01\",\"consumerRpm\":300,\"globalRpm\":1800}]",
+                "itemName": "modelRpmLimits",
+                "items": {
+                  "description_en": "The applicable requests per minute (RPM) limit for a model for the current consumer",
+                  "description_zh": "一个模型对当前消费者适用的 RPM 上限",
+                  "example": "{\"modelId\":\"msc-example01\",\"consumerRpm\":300,\"globalRpm\":1800}",
+                  "properties": {
+                    "consumerGroups": {
+                      "description_en": "The groups to which the consumer currently belongs and that have configured limits for the model",
+                      "description_zh": "该消费者当前所属且在此模型上配置了限额的组",
+                      "example": "[{\"consumerGroupId\":\"csg-example01\",\"name\":\"team-apps\",\"rpm\":300}]",
+                      "items": {
+                        "description_en": "An inherited group rule where each member is counted independently",
+                        "description_zh": "一条继承的组规则，每名成员独立计数",
+                        "example": "{\"consumerGroupId\":\"csg-example01\",\"name\":\"team-apps\",\"rpm\":300}",
+                        "properties": {
+                          "consumerGroupId": {
+                            "description_en": "The stable consumer group ID corresponding to the inherited rule",
+                            "description_zh": "所继承规则对应的稳定消费者组 ID",
+                            "example": "csg-example01",
+                            "title_en": "所继承规则对应的稳定消费者组 ID。",
+                            "title_zh": "所继承规则对应的稳定消费者组 ID。",
+                            "type": "string"
+                          },
+                          "name": {
+                            "description_en": "The current name of the consumer group",
+                            "description_zh": "该消费者组的当前名称",
+                            "example": "team-apps",
+                            "title_en": "该消费者组的当前名称。",
+                            "title_zh": "该消费者组的当前名称。",
+                            "type": "string"
+                          },
+                          "rpm": {
+                            "description_en": "The maximum requests per minute for each member of the group on this model",
+                            "description_zh": "该组每个成员在此模型上的每分钟请求次数上限",
+                            "example": "300",
+                            "format": "int64",
+                            "title_en": "该组每个成员在此模型上的每分钟请求次数上限。",
+                            "title_zh": "该组每个成员在此模型上的每分钟请求次数上限。",
+                            "type": "integer"
+                          }
+                        },
+                        "title_en": "一条继承的组规则，每名成员独立计数。",
+                        "title_zh": "一条继承的组规则，每名成员独立计数。",
+                        "type": "object"
+                      },
+                      "title_en": "该消费者当前所属且在此模型上配置了限额的组。",
+                      "title_zh": "该消费者当前所属且在此模型上配置了限额的组。",
+                      "type": "array"
+                    },
+                    "consumerRpm": {
+                      "description_en": "The maximum requests per minute for the current consumer using this model. This field is returned only when a rule is configured for this consumer",
+                      "description_zh": "当前消费者使用该模型的每分钟请求次数上限，仅在配置了该消费者的规则时返回",
+                      "example": "300",
+                      "format": "int64",
+                      "title_en": "当前消费者使用该模型的每分钟请求次数上限，仅在配置了该消费者的规则时返回。",
+                      "title_zh": "当前消费者使用该模型的每分钟请求次数上限，仅在配置了该消费者的规则时返回。",
+                      "type": "integer"
+                    },
+                    "effectiveRpm": {
+                      "description_en": "The lowest requests per minute limit among individual and effective group rules. The global model limit applies separately",
+                      "description_zh": "个人和有效组规则中最低的每分钟请求次数上限。模型总上限单独生效",
+                      "example": "300",
+                      "format": "int64",
+                      "title_en": "个人和有效组规则中最低的每分钟请求次数上限。模型总上限单独生效。",
+                      "title_zh": "个人和有效组规则中最低的每分钟请求次数上限。模型总上限单独生效。",
+                      "type": "integer"
+                    },
+                    "globalRpm": {
+                      "description_en": "The maximum requests per minute shared by all consumers for this model within the instance. This field is returned only when a global model limit is configured",
+                      "description_zh": "该模型在实例内由所有消费者共享的每分钟请求次数上限，仅在配置了模型总限额时返回",
+                      "example": "1800",
+                      "format": "int64",
+                      "title_en": "该模型在实例内由所有消费者共享的每分钟请求次数上限，仅在配置了模型总限额时返回。",
+                      "title_zh": "该模型在实例内由所有消费者共享的每分钟请求次数上限，仅在配置了模型总限额时返回。",
+                      "type": "integer"
+                    },
+                    "modelId": {
+                      "description_en": "The actual model card ID (starting with mc- or msc-) or the logical model ID (starting with vm-)",
+                      "description_zh": "实际模型卡 ID（mc- 或 msc- 开头），或逻辑模型 ID（vm- 开头）",
+                      "example": "msc-example01",
+                      "title_en": "实际模型卡 ID（mc- 或 msc- 开头），或逻辑模型 ID（vm- 开头）。",
+                      "title_zh": "实际模型卡 ID（mc- 或 msc- 开头），或逻辑模型 ID（vm- 开头）。",
+                      "type": "string"
+                    }
+                  },
+                  "title_en": "一个模型对当前消费者适用的 RPM 上限。",
+                  "title_zh": "一个模型对当前消费者适用的 RPM 上限。",
+                  "type": "object"
+                },
+                "title_en": "目标专享实例中，已配置模型总上限或当前消费者上限的模型列表。请求 includeModelRpm=true 时返回，无匹配模型时为空数组。",
+                "title_zh": "目标专享实例中，已配置模型总上限或当前消费者上限的模型列表。请求 includeModelRpm=true 时返回，无匹配模型时为空数组。",
+                "type": "array"
+              },
               "modelTpmLimits": {
-                "description_en": "The list of models with configured global or current consumer TPM limits in the target dedicated instance. Returned when includeModelTpm is set to true, and an empty array when no matching models exist",
+                "description_en": "The list of models with configured global or consumer-specific TPM limits in the target dedicated instance. Returned when includeModelTpm is set to true. An empty array is returned if no matching models exist",
                 "description_zh": "目标专享实例中，已配置模型总上限或当前消费者上限的模型列表。请求 includeModelTpm=true 时返回，无匹配模型时为空数组",
                 "example": "[{\"modelId\":\"msc-example01\",\"consumerTpm\":300,\"globalTpm\":1800}]",
                 "itemName": "modelTpmLimits",
@@ -233,8 +346,51 @@
                   "description_zh": "一个模型对当前消费者适用的 TPM 上限",
                   "example": "{\"modelId\":\"msc-example01\",\"consumerTpm\":300,\"globalTpm\":1800}",
                   "properties": {
+                    "consumerGroups": {
+                      "description_en": "The groups to which the consumer currently belongs and that have configured limits for the model",
+                      "description_zh": "该消费者当前所属且在此模型上配置了限额的组",
+                      "example": "[{\"consumerGroupId\":\"csg-example01\",\"name\":\"team-apps\",\"tpm\":300}]",
+                      "items": {
+                        "description_en": "An inherited group rule where each member is counted independently",
+                        "description_zh": "一条继承的组规则，每名成员独立计数",
+                        "example": "{\"consumerGroupId\":\"csg-example01\",\"name\":\"team-apps\",\"tpm\":300}",
+                        "properties": {
+                          "consumerGroupId": {
+                            "description_en": "The stable consumer group ID corresponding to the inherited rule",
+                            "description_zh": "所继承规则对应的稳定消费者组 ID",
+                            "example": "csg-example01",
+                            "title_en": "所继承规则对应的稳定消费者组 ID。",
+                            "title_zh": "所继承规则对应的稳定消费者组 ID。",
+                            "type": "string"
+                          },
+                          "name": {
+                            "description_en": "The current name of the consumer group",
+                            "description_zh": "该消费者组的当前名称",
+                            "example": "team-apps",
+                            "title_en": "该消费者组的当前名称。",
+                            "title_zh": "该消费者组的当前名称。",
+                            "type": "string"
+                          },
+                          "tpm": {
+                            "description_en": "The maximum number of tokens per minute for each member of the group on this model",
+                            "description_zh": "该组每个成员在此模型上的每分钟 Token 上限",
+                            "example": "300",
+                            "format": "int64",
+                            "title_en": "该组每个成员在此模型上的每分钟 Token 上限。",
+                            "title_zh": "该组每个成员在此模型上的每分钟 Token 上限。",
+                            "type": "integer"
+                          }
+                        },
+                        "title_en": "一条继承的组规则，每名成员独立计数。",
+                        "title_zh": "一条继承的组规则，每名成员独立计数。",
+                        "type": "object"
+                      },
+                      "title_en": "该消费者当前所属且在此模型上配置了限额的组。",
+                      "title_zh": "该消费者当前所属且在此模型上配置了限额的组。",
+                      "type": "array"
+                    },
                     "consumerTpm": {
-                      "description_en": "The maximum tokens per minute for the current consumer using this model. Returned only when a rule is configured for the consumer",
+                      "description_en": "The maximum number of tokens per minute that the current consumer can use for the model. Returned only when a rule is configured for the consumer",
                       "description_zh": "当前消费者使用该模型的每分钟 Token 上限，仅在配置了该消费者的规则时返回",
                       "example": "300",
                       "format": "int64",
@@ -242,8 +398,17 @@
                       "title_zh": "当前消费者使用该模型的每分钟 Token 上限，仅在配置了该消费者的规则时返回。",
                       "type": "integer"
                     },
+                    "effectiveTpm": {
+                      "description_en": "The lowest tokens per minute limit among individual and effective group rules. The global model limit applies separately",
+                      "description_zh": "个人和有效组规则中最低的每分钟 Token 上限。模型总上限单独生效",
+                      "example": "300",
+                      "format": "int64",
+                      "title_en": "个人和有效组规则中最低的每分钟 Token 上限。模型总上限单独生效。",
+                      "title_zh": "个人和有效组规则中最低的每分钟 Token 上限。模型总上限单独生效。",
+                      "type": "integer"
+                    },
                     "globalTpm": {
-                      "description_en": "The maximum tokens per minute shared by all consumers for this model within the instance. Returned only when a global limit is configured",
+                      "description_en": "The maximum number of tokens per minute shared by all consumers for the model within the instance. Returned only when a global limit is configured for the model",
                       "description_zh": "该模型在实例内由所有消费者共享的每分钟 Token 上限，仅在配置了模型总限额时返回",
                       "example": "1800",
                       "format": "int64",
@@ -252,7 +417,7 @@
                       "type": "integer"
                     },
                     "modelId": {
-                      "description_en": "The actual model card ID starting with msc- or the logical model ID starting with vm-",
+                      "description_en": "The physical model card ID starting with msc- or the logical model ID starting with vm-",
                       "description_zh": "实际模型卡 ID（msc- 开头）或逻辑模型 ID（vm- 开头）",
                       "example": "msc-example01",
                       "title_en": "实际模型卡 ID（msc- 开头）或逻辑模型 ID（vm- 开头）。",
@@ -269,7 +434,7 @@
                 "type": "array"
               },
               "quotas": {
-                "description_en": "The quota rules and usage for the consumer and its associated consumer group",
+                "description_en": "The quota rules and usage for the consumer and its associated consumer groups",
                 "description_zh": "消费者本身及所属消费者组的配额规则和用量",
                 "example": "[{\"ruleId\":\"rule-example01\",\"subjectId\":\"cs-example01\",\"subjectType\":\"consumer\",\"subjectName\":\"team-app\",\"name\":\"daily-tokens\",\"limit\":100000,\"used\":1250,\"unit\":\"Token\",\"periodType\":\"day\",\"windowAlignment\":\"calendar\"}]",
                 "itemName": "quotas",
@@ -279,7 +444,7 @@
                   "example": "{\"ruleId\":\"rule-example01\",\"subjectId\":\"cs-example01\",\"subjectType\":\"consumer\",\"subjectName\":\"team-app\",\"name\":\"daily-tokens\",\"limit\":100000,\"used\":1250,\"unit\":\"Token\",\"periodType\":\"day\",\"windowAlignment\":\"calendar\"}",
                   "properties": {
                     "limit": {
-                      "description_en": "The quota limit for the current rule, using the same unit of measurement as the unit field",
+                      "description_en": "The quota limit for the current rule. The unit of measurement is the same as the unit field",
                       "description_zh": "当前规则的配额上限，与 unit 字段使用相同计量单位",
                       "example": "1000000",
                       "format": "int64",
@@ -353,7 +518,7 @@
                       "type": "string"
                     },
                     "used": {
-                      "description_en": "The used quota within the period corresponding to the current rule, using the same unit of measurement as the unit field",
+                      "description_en": "The used quota within the current period for the rule. The unit of measurement is the same as the unit field",
                       "description_zh": "当前规则对应周期内已经使用的额度，与 unit 字段使用相同计量单位",
                       "example": "100",
                       "format": "double",
@@ -362,7 +527,7 @@
                       "type": "number"
                     },
                     "windowAlignment": {
-                      "description_en": "The alignment of the period window. Valid values: calendar for natural periods and epoch for custom base periods",
+                      "description_en": "The alignment method for the period window. Valid values: calendar for natural periods and epoch for custom base periods",
                       "description_zh": "周期窗口的对齐方式，calendar 为自然周期，epoch 为自定义基准周期",
                       "example": "calendar",
                       "title_en": "配额窗口的对齐方式。",
@@ -379,7 +544,7 @@
                 "type": "array"
               },
               "resources": {
-                "description_en": "The collection of resources for which the consumer has been granted authorization",
+                "description_en": "The collection of resources for which the consumer is authorized",
                 "description_zh": "消费者已经配置授权的资源集合",
                 "example": "[{\"resourceId\":\"api-example01\",\"name\":\"team-chat\",\"resourceType\":\"ModelApi\",\"models\":[{\"modelCardId\":\"msc-example01\",\"name\":\"text-chat\",\"modelType\":\"Model\",\"modelSourceId\":\"ms-example01\",\"modelSourceName\":\"team-model-source\"}],\"modelGroups\":[]}]",
                 "itemName": "resources",
@@ -415,7 +580,7 @@
                       "type": "string"
                     },
                     "entitlementState": {
-                      "description_en": "The existing desired and applied states of the model entitlement projection. Omitted when no state row exists",
+                      "description_en": "The desired and applied states of the model entitlement projection. Omitted when no state row exists",
                       "description_zh": "模型许可投影的既有desired/applied状态；无状态行时省略",
                       "example": "{\"desiredRevision\":2,\"appliedRevision\":1,\"status\":\"Pending\"}",
                       "properties": {
@@ -446,7 +611,7 @@
                           "type": "string"
                         },
                         "status": {
-                          "description_en": "The status of the entitlement delivery. Valid values: Pending, Applying, Committed, and Failed",
+                          "description_en": "The entitlement delivery status. Valid values: Pending, Applying, Committed, and Failed",
                           "description_zh": "Pending、Applying、Committed或Failed",
                           "example": "Committed",
                           "title_en": "许可下发状态，取值为 Pending、Applying、Committed 或 Failed。",
@@ -459,7 +624,7 @@
                       "type": "object"
                     },
                     "expireTime": {
-                      "description_en": "The expiration time. The value is null for long-term authorizations, an RFC 3339 formatted string for short-term authorizations with lossless projection, and omitted when unknown",
+                      "description_en": "Null for long-term authorizations. Formatted as RFC3339 for short-term authorizations that support lossless projection. Omitted when unknown",
                       "description_zh": "长期授权为null；短期且可无损投影时为RFC3339；未知时省略",
                       "example": "2026-12-31T23:59:59Z",
                       "nullable": true,
@@ -486,7 +651,7 @@
                             "type": "string"
                           },
                           "modelGroupId": {
-                            "description_en": "The model group ID. Use the modelGroupId returned by CreateModelGroup",
+                            "description_en": "The model group ID, which is the modelGroupId returned by CreateModelGroup",
                             "description_zh": "模型组 ID，使用 CreateModelGroup 返回的 modelGroupId",
                             "example": "mg-d00000000000000000000",
                             "title_en": "模型组 ID。",
@@ -512,7 +677,7 @@
                                   "type": "string"
                                 },
                                 "modelCardId": {
-                                  "description_en": "The model identifier. A standard model uses the source model card ID, while a logical model endpoint uses a vm- prefix",
+                                  "description_en": "The model identifier. A source model card ID is used for a standard model, and a vm- prefix identifier is used for a logical model endpoint",
                                   "description_zh": "模型标识；普通模型使用源模型卡 ID，逻辑模型入口使用 vm- 标识",
                                   "example": "msc-d00000000000000000000",
                                   "title_en": "实际模型卡或逻辑模型的 ID。",
@@ -520,7 +685,7 @@
                                   "type": "string"
                                 },
                                 "modelSourceId": {
-                                  "description_en": "The model source ID. Use the modelSourceId returned by CreateAiModelSource",
+                                  "description_en": "The model source ID, which is the modelSourceId returned by CreateAiModelSource",
                                   "description_zh": "模型源 ID，使用 CreateAiModelSource 返回的 modelSourceId",
                                   "example": "ms-d00000000000000000000",
                                   "title_en": "实际模型所属的模型来源 ID。",
@@ -596,7 +761,7 @@
                             "type": "string"
                           },
                           "modelCardId": {
-                            "description_en": "The model identifier. A standard model uses the source model card ID, while a logical model endpoint uses a vm- prefix",
+                            "description_en": "The model identifier. A source model card ID is used for a standard model, and a vm- prefix identifier is used for a logical model endpoint",
                             "description_zh": "模型标识；普通模型使用源模型卡 ID，逻辑模型入口使用 vm- 标识",
                             "example": "msc-d00000000000000000000",
                             "title_en": "实际模型卡或逻辑模型的 ID。",
@@ -604,7 +769,7 @@
                             "type": "string"
                           },
                           "modelSourceId": {
-                            "description_en": "The model source ID. Use the modelSourceId returned by CreateAiModelSource",
+                            "description_en": "The model source ID, which is the modelSourceId returned by CreateAiModelSource",
                             "description_zh": "模型源 ID，使用 CreateAiModelSource 返回的 modelSourceId",
                             "example": "ms-d00000000000000000000",
                             "title_en": "实际模型所属的模型来源 ID。",
@@ -669,12 +834,12 @@
                       "type": "string"
                     },
                     "tools": {
-                      "description_en": "The list of MCP tool names that are allowed to be called within the resource scope",
+                      "description_en": "The list of MCP tool names that can be called within the resource scope",
                       "description_zh": "该资源范围内允许调用的 MCP 工具名称列表",
                       "example": "[\"search\"]",
                       "itemName": "tools",
                       "items": {
-                        "description_en": "The name of an MCP tool that is allowed to be called",
+                        "description_en": "The name of an MCP tool that can be called",
                         "description_zh": "一个允许调用的 MCP 工具名称",
                         "example": "query_weather",
                         "title_en": "单个 MCP 工具名称。",
@@ -708,7 +873,7 @@
             "type": "string"
           },
           "requestId": {
-            "description_en": "The ID of the request generated by the system to trace the call",
+            "description_en": "The ID of the request",
             "description_zh": "请求 ID，由系统生成，用于定位本次调用",
             "example": "473469C7-AA6F-4DC5-B3DB-A3DC0DE3C83E",
             "title_en": "本次请求的唯一标识，可用于排查问题。",
