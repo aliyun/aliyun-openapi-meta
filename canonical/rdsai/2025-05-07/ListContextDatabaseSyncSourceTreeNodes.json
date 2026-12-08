@@ -24,7 +24,6 @@
       "example": "ws-as1llqmkol****",
       "help_en": "The workspace ID",
       "help_zh": "工作空间 ID",
-      "importance_score": 1.0,
       "location": "query",
       "name": "workspace_id",
       "options": [
@@ -38,7 +37,6 @@
       "example": "550e8400-e29b-41d4-a716-446655440000",
       "help_en": "The data source ID, which is a system-generated UUID",
       "help_zh": "数据源 ID，由系统生成的 UUID",
-      "importance_score": 1.0,
       "location": "query",
       "name": "source_id",
       "options": [
@@ -47,6 +45,49 @@
       "raw_name": "SourceId",
       "required": true,
       "type": "string"
+    },
+    {
+      "enum": [
+        "full",
+        "children"
+      ],
+      "example": "children",
+      "help_en": "The read scope. If set to full, a flat array of all discovered nodes in the entire data source is returned without pagination. If set to children, only the direct child nodes of the node specified by ParentKey are returned, and the number of returned nodes is limited by PageSize. Default value: full",
+      "help_zh": "读取范围。full 返回整源已发现节点的扁平数组，不分页；children 只返回 ParentKey 指定节点的直接子节点，按 PageSize 限制条数。缺省为 full",
+      "location": "query",
+      "name": "discovery_scope",
+      "options": [
+        "--discovery-scope"
+      ],
+      "raw_name": "DiscoveryScope",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "example": "feishu:folder:abc",
+      "help_en": "The parent node identifier. This parameter takes effect only when DiscoveryScope is set to children. The value is the NodeKey of the target node, and the format varies based on the plugin. For example, the format for Lark is feishu:folder:<token>. If this parameter is omitted or an empty string is passed, the root level is queried. This parameter is ignored when DiscoveryScope is set to full",
+      "help_zh": "父节点标识，仅 DiscoveryScope=children 时生效，取值为目标节点的 NodeKey，格式随插件而定（如飞书为 feishu:folder:<token>）。省略或传空字符串表示根层；DiscoveryScope=full 时忽略该参数",
+      "location": "query",
+      "name": "parent_key",
+      "options": [
+        "--parent-key"
+      ],
+      "raw_name": "ParentKey",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "example": "200",
+      "help_en": "The maximum number of nodes to return. This parameter takes effect only when DiscoveryScope is set to children. Default value: 200. Minimum value: 1. Maximum value: 1000. If a value greater than 1000 is passed, it is truncated to 1000. This operation does not support cursors, and you cannot paginate to read the excess nodes",
+      "help_zh": "返回的最大节点数，仅 DiscoveryScope=children 时生效。默认 200，最小 1，最大 1000，传入大于 1000 时按 1000 截断。本接口没有游标，无法翻页读取超出部分",
+      "location": "query",
+      "name": "page_size",
+      "options": [
+        "--page-size"
+      ],
+      "raw_name": "PageSize",
+      "required": false,
+      "type": "int"
     }
   ],
   "pathPattern": "/",
@@ -57,7 +98,7 @@
       "description_en": "调用成功",
       "description_zh": "调用成功",
       "schema": {
-        "description_en": "The request is successful",
+        "description_en": "The call is successful",
         "description_zh": "调用成功",
         "properties": {
           "Code": {
@@ -74,12 +115,26 @@
             "itemName": "data",
             "items": {
               "properties": {
+                "ChildrenDiscoveredAt": {
+                  "backendName": "childrenDiscoveredAt",
+                  "description_en": "The time when the most recent expansion and discovery of the direct child nodes of the node was completed. The time is in UTC and formatted as yyyy-MM-ddTHH:mm:ss.SSSZ. This field is empty if the nodes have not been expanded",
+                  "description_zh": "该节点直接子节点最近一次展开发现完成的时间，UTC 时间，格式为 yyyy-MM-ddTHH:mm:ss.SSSZ。尚未展开过时为空",
+                  "example": "2026-12-02T08:00:00.000Z",
+                  "type": "string"
+                },
                 "DiscoveredAt": {
                   "backendName": "discoveredAt",
                   "description_en": "The discovery time",
                   "description_zh": "发现时间",
                   "example": "2026-09-23T10:00:00+08:00",
                   "type": "string"
+                },
+                "Expanded": {
+                  "backendName": "expanded",
+                  "description_en": "Indicates whether the direct child nodes of the node have been expanded and discovered. A value of true indicates that the nodes have been expanded, and you can use DiscoveryScope=children to directly read the cache for this level. A value of false indicates that the nodes have not been expanded, and you must first initiate a children discovery task. This field does not indicate whether the cache is up to date",
+                  "description_zh": "该节点的直接子节点是否曾展开发现过。true 表示已展开，可用 DiscoveryScope=children 直接读取该层缓存；false 表示尚未展开，需先发起 children 发现任务。该字段不表示缓存是否为最新",
+                  "example": "true",
+                  "type": "boolean"
                 },
                 "Extension": {
                   "backendName": "extension",
