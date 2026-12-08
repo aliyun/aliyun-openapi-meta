@@ -34,7 +34,7 @@
   "parameters": [
     {
       "example": "session_example_001",
-      "help_en": "The ID of the target session to which the message is sent or the run is resumed",
+      "help_en": "The ID of the target session for sending a message or resuming a run",
       "help_zh": "发送消息或恢复运行的目标会话 ID",
       "importance_score": 1.0,
       "location": "path",
@@ -142,7 +142,7 @@
                 "type": "string"
               }
             ],
-            "help_en": "The parameter object corresponding to the command type. A skill command must specify the skill to execute through skillId. The name parameter is optional and only saves a snapshot of the display name. It does not participate in execution or authorization checks. Omit this object for a compact command",
+            "help_en": "The parameter object corresponding to the command type. A skill command must specify the skill to be executed by using `skillId`. The `name` parameter is optional and only saves a snapshot of the display name. It is not involved in execution or authorization judgment. A compact command omits this object",
             "help_zh": "命令类型对应的参数对象。skill 命令必须通过 skillId 指定要执行的 Skill；name 可选，仅保存展示名称快照，不参与执行或授权判断。compact 命令省略此对象",
             "name": "payload",
             "options": [
@@ -171,7 +171,7 @@
         ],
         "type": "object"
       },
-      "help_en": "The MESSAGE commands. A skill command must include payload.skillId. A compact command must be sent separately without a body or attachments",
+      "help_en": "The MESSAGE commands. A skill command must include `payload.skillId`. A compact command must be sent separately without a body or attachments",
       "help_zh": "MESSAGE 命令；skill 必须包含 payload.skillId；compact 单独发送且不带正文或附件",
       "location": "body",
       "name": "commands",
@@ -199,8 +199,8 @@
     },
     {
       "example": "qwen4-max",
-      "help_en": "The fixed model ID used for the message. If omitted when sending a new message, the session model is inherited. If omitted when resuming, the model of the original run is used first. The model specified during reconnection is used for subsequent messages",
-      "help_zh": "消息使用的固定模型 ID。发送新消息时省略则继承会话模型，恢复时省略则优先沿用原运行的模型。重连时指定的模型用于后续消息",
+      "help_en": "The optional fixed model ID.\n\nModel determination logic when sending a new message\n\nWhen sending a new message (`MESSAGE`, the default method), SendMessage determines the model to use in the following order:\n\n`modelId` is specified. The specified fixed model is used. You can call `ListAvailableModels` to query available models. If you use your own API key, the key must have the selected model enabled.\n`modelId` is omitted, and the current session has a saved model. The model saved in the session is used. If the model is taken offline, the call fails. You can explicitly specify another available `modelId`.\n`modelId` is omitted, no model is selected for the session, and the default model of the account is a specific model. The fixed model is used. If the model is taken offline, the call fails. You can change the default model of the account or explicitly specify an available `modelId`.\n`modelId` is omitted, no model is selected for the session, and the default model of the account is Auto or not set. The model currently recommended by the system is used. If the recommended model is upgraded and your own API key used for this call does not have the new model enabled, the call fails.\n\nCompatibility note. To maintain compatibility with existing integrations, `modelId` remains optional. To determine the model used for the current message, you can explicitly specify `modelId`. To specify a fixed default model for a session that does not have a selected model, you can set the default model of the account to a specific model.\n\nResume and reconnect\n\nResume a run (`RESUME`). If `modelId` is specified, the run is resumed by using the specified model. If `modelId` is omitted, the model of the original run is used first.\nReconnect to a run (`RECONNECT`). After a successful reconnection, the specified model is saved to the session for subsequent messages. The original run continues to use the original model. If `modelId` is omitted, the event stream of the original run is resumed, and the current settings of the session are retained",
+      "help_zh": "可选的固定模型 ID。\n\n发送新消息时的模型判定逻辑\n\n发送新消息（`MESSAGE`，默认方式）时，SendMessage 按以下顺序确定本次使用的模型。\n\n传入 `modelId`。使用指定的固定模型。可通过 `ListAvailableModels` 查询可选模型。使用自有 API Key 时，该 Key 必须已开通所选模型。\n省略 `modelId`，且当前会话已保存模型。使用该会话保存的模型。该模型下线后，调用会失败，可显式传入其他可用的 `modelId`。\n省略 `modelId`，会话尚未选模，且账号默认模型为具体模型。使用该固定模型。该模型下线后，调用会失败。可更换账号默认模型，或显式传入可用的 `modelId`。\n省略 `modelId`，会话尚未选模，且账号默认模型为 Auto 或未设置。使用系统当前推荐的模型。推荐模型升级后，如果本次使用的自有 API Key 未开通新模型，调用会失败。\n\n兼容说明。为兼容已有集成，`modelId` 保持可选。如需确定本次消息使用的模型，可显式传入 `modelId`。如需为尚未选模的会话指定固定默认型号，可将账号默认模型设置为具体模型。\n\n恢复与重连\n\n恢复运行（`RESUME`）。传入时使用指定模型恢复。省略时优先沿用原运行的模型。\n重连运行（`RECONNECT`）。重连成功后，传入的模型会保存到会话，供后续消息使用。原运行继续使用原模型。省略时接续原运行的事件流，并保留会话当前设置",
       "location": "body",
       "max_length": "256",
       "min_length": "1",
@@ -218,7 +218,7 @@
         "fields": [
           {
             "example": "interrupt_example_001",
-            "help_en": "The ID of the interrupt to be replied to. Obtain this value from data.outcome.interrupts[].id in the SSE RUN_FINISHED event or the GetRun response",
+            "help_en": "The ID of the interrupt to be replied to. Obtain this value from `data.outcome.interrupts[].id` in the SSE `RUN_FINISHED` event or the `GetRun` response",
             "help_zh": "待回复的中断 ID。取自 SSE `RUN_FINISHED` 事件的 `data.outcome.interrupts[].id`，或 `GetRun` 响应的 `data.outcome.interrupts[].id`",
             "name": "interrupt_id",
             "options": [
@@ -230,7 +230,7 @@
           },
           {
             "example": "{\"region\":\"cn-hangzhou\"}",
-            "help_en": "The interrupt handling result. This parameter is required when status is resolved and must conform to the responseSchema of the corresponding interrupt. Do not pass this parameter when status is cancelled",
+            "help_en": "The interrupt handling result. This parameter is required when `status` is set to `resolved` and must conform to the `responseSchema` of the corresponding interrupt. This parameter is not passed when `status` is set to `cancelled`",
             "help_zh": "中断处理结果。status 为 resolved 时必填，须符合对应中断的 responseSchema；为 cancelled 时不传",
             "name": "payload",
             "options": [
@@ -246,7 +246,7 @@
               "cancelled"
             ],
             "example": "resolved",
-            "help_en": "The reply method for the interrupt. Valid values: resolved (submits the answer, confirmation, or tool result required by the interrupt, and must include payload) and cancelled (cancels the interrupt without passing payload)",
+            "help_en": "The reply method for the current interrupt. A value of `resolved` indicates that the answer, confirmation, or tool result required by the interrupt is submitted, and the `payload` parameter must be specified. A value of `cancelled` indicates that the interrupt is canceled, and the `payload` parameter is not passed",
             "help_zh": "本次中断的回复方式：`resolved` 表示提交中断要求的回答、确认或工具结果，必须携带 `payload`；`cancelled` 表示取消该中断，不传 `payload`",
             "name": "status",
             "options": [
@@ -259,7 +259,7 @@
         ],
         "type": "object"
       },
-      "help_en": "The list of interrupt replies. This parameter is required when type is RESUME. You must reply to all pending interrupts at once. Each interruptId can appear only once",
+      "help_en": "The list of interrupt replies. This parameter is required when `type` is set to `RESUME`. You must reply to all pending interrupts at once. Each `interruptId` can appear only once",
       "help_zh": "中断回复列表，`type=RESUME` 时必填。须一次回复当前全部待处理中断，每个 `interruptId` 只能出现一次",
       "location": "body",
       "name": "resume",
@@ -293,7 +293,7 @@
         "RECONNECT"
       ],
       "example": "MESSAGE",
-      "help_en": "The request type. Valid values: MESSAGE (sends a message), RESUME (resumes a run), and RECONNECT (reconnects to a run). Default value: MESSAGE",
+      "help_en": "The request type. Valid values: `MESSAGE` (sends a message), `RESUME` (resumes a run), and `RECONNECT` (reconnects to a run). Default value: `MESSAGE`",
       "help_zh": "请求类型。取值：`MESSAGE`（发送消息）、`RESUME`（恢复运行）、`RECONNECT`（重连运行）。默认值：`MESSAGE`",
       "location": "body",
       "name": "type",
@@ -307,7 +307,7 @@
     },
     {
       "example": "send-message-example-001",
-      "help_en": "The idempotency key for the request. Use the same key and the same business parameters when retrying the same request",
+      "help_en": "The idempotency key for the request. To retry the same request, use the same key and the same business parameters",
       "help_zh": "请求幂等键。重试同一请求应使用相同键和相同业务参数",
       "location": "header",
       "name": "x_open_agent_idempotency_key",
@@ -326,7 +326,7 @@
     "200": {
       "schema": {
         "backendName": "eventStream",
-        "description_en": "The Server-Sent Events (SSE) stream. The Content-Type is text/event-stream. Each business frame contains an event and data in JSON format. The event matches data.type. The example shows the simplest lifecycle without text increments",
+        "description_en": "The SSE event stream. The `Content-Type` is `text/event-stream`. Each business frame contains an `event` and `data` in JSON format. The `event` is consistent with `data.type`. The example shows the simplest lifecycle without text increments",
         "description_zh": "SSE 事件流，Content-Type 为 text/event-stream。每个业务帧包含 event 和 JSON 格式的 data，event 与 data.type 一致。示例为不含文本增量的最简生命周期",
         "example": "event: RUN_STARTED\ndata: {\"type\":\"RUN_STARTED\",\"sessionId\":\"session_example_001\",\"runId\":\"run_example_001\"}\n\nevent: RUN_FINISHED\ndata: {\"type\":\"RUN_FINISHED\",\"sessionId\":\"session_example_001\",\"runId\":\"run_example_001\",\"outcome\":{\"type\":\"success\"}}\n\n",
         "sensitive": true,
@@ -337,7 +337,7 @@
   "timeout_ms": 62000,
   "v1_body_parameters": [
     {
-      "help_en": "The request body. Select the corresponding structure for MESSAGE, RESUME, or RECONNECT based on the type. Do not mix fields",
+      "help_en": "The request body. Select the structure that corresponds to MESSAGE, RESUME, or RECONNECT based on the type. Do not mix fields",
       "help_zh": "请求体。按 type 选择 MESSAGE、RESUME 或 RECONNECT 对应结构，不能混用字段",
       "name": "body",
       "param_style": "json",
