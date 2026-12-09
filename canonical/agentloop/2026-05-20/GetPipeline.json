@@ -144,17 +144,17 @@
             "type": "string"
           },
           "executePolicy": {
-            "description_en": "The scheduling policy",
+            "description_en": "The execution policy",
             "description_zh": "调度方式",
             "example": "{\"mode\":\"RunOnce\",\"runOnce\":{\"fromTime\":1735660800,\"toTime\":1735664400}}",
             "properties": {
               "continuous": {
-                "description_en": "The continuous execution configuration. This parameter is used when type is set to trace. The processing frequency is a fixed value managed by the server",
+                "description_en": "The configuration for continuous execution. This configuration is used when the type is trace. The processing frequency is a fixed value managed by the server",
                 "description_zh": "持续执行配置（type 为 trace 时使用；处理频率为服务端管理的固定值）",
                 "example": "{\"fromTime\":1735660800}",
                 "properties": {
                   "fromTime": {
-                    "description_en": "The bootstrap history start time. The value is a UNIX timestamp in seconds and shares the same precision as runOnce/scheduled.fromTime. Millisecond values greater than or equal to 1e12 are automatically converted. The cursor starts from this time aligned to the grid and catches up window by window. After catching up, it switches to minute-level intervals. By default, it starts from the current time and processes only incremental data",
+                    "description_en": "The bootstrap history start time. The value is a UNIX timestamp in seconds and shares the same precision as the start time in run-once or scheduled modes. Millisecond values greater than or equal to 1e12 are automatically converted. The cursor starts from this time, aligns with the grid, and catches up window by window. After catching up, it switches to minute intervals. By default, it starts from the current time and processes only incremental data",
                     "description_zh": "bootstrap 历史起点，Unix 秒时间戳（与 runOnce/scheduled.fromTime 同精度；≥1e12 的毫秒值自动兼容折算）：游标从该时刻网格对齐起步逐窗追平，追平后转分钟间隔；缺省从当前时刻起步只看增量",
                     "example": "1735660800",
                     "format": "int64",
@@ -168,7 +168,7 @@
                 "type": "object"
               },
               "mode": {
-                "description_en": "The scheduling mode. Valid values: RunOnce, Scheduled, and Continuous. Continuous is supported only for trace data sources. The processing frequency is a fixed value managed by the server, and traces are automatically processed at minute-level intervals after completion",
+                "description_en": "The execution mode, such as Scheduled or RunOnce",
                 "description_zh": "调度模式，例如 Scheduled（定时）/ RunOnce（仅执行一次）",
                 "example": "Scheduled",
                 "title_en": "调度模式：RunOnce（单次执行）、Scheduled（周期执行）或 Continuous（持续执行，仅 trace 数据源；处理频率为服务端管理的固定值，Trace 完成后分钟级自动处理）",
@@ -176,12 +176,12 @@
                 "type": "string"
               },
               "runOnce": {
-                "description_en": "The run-once configuration. This parameter is required only when mode is set to RunOnce",
+                "description_en": "The configuration for running the task only once",
                 "description_zh": "仅执行一次的配置",
                 "example": "{\"fromTime\":1735660800,\"toTime\":1735664400}",
                 "properties": {
                   "fromTime": {
-                    "description_en": "The start time of data processing. The value is a UNIX timestamp in milliseconds",
+                    "description_en": "The start time for data processing. The value is a UNIX timestamp in milliseconds",
                     "description_zh": "数据处理起始时间，Unix 毫秒时间戳",
                     "example": "1735660800000",
                     "format": "int64",
@@ -190,7 +190,7 @@
                     "type": "integer"
                   },
                   "toTime": {
-                    "description_en": "The end time of data processing. The value is a UNIX timestamp in milliseconds",
+                    "description_en": "The end time for data processing. The value is a UNIX timestamp in milliseconds",
                     "description_zh": "数据处理结束时间，Unix 毫秒时间戳",
                     "example": "1735747200000",
                     "format": "int64",
@@ -208,21 +208,29 @@
                 "description_zh": "定时调度配置",
                 "example": "{\"interval\":\"1h\",\"fromTime\":1735660800}",
                 "properties": {
+                  "dataWindow": {
+                    "description_en": "The data timestamp range for each execute. The format is [start,end), which includes the start time but excludes the end time. The calculation is based on the scheduled execute time from left to right. ±integer s/m/h/d indicates an offset, @s/m/h/d indicates rounding down, and 0s indicates the base time. The time is calculated in the UTC+8 time zone. For example, [-1d@d+12h,-1d@d+18h) indicates 12:00 to 18:00 on the previous day. This parameter applies only to epoch nodes that query Logstore data by data timestamp. It cannot be enabled together with border extension, and the end time cannot be later than the execute time",
+                    "description_zh": "每次执行的数据时间范围，格式为 [开始,结束)，包含开始、不包含结束。以本次预定执行时刻为基准，从左到右计算：±整数s/m/h/d 表示偏移，@s/m/h/d 表示向下取整，0s 表示基准时刻；按东八区计算。例如 [-1d@d+12h,-1d@d+18h) 表示前一天 12:00—18:00。仅适用于 Logstore 时间查询周期任务，不可与边界扩展同时启用，结束时间不得晚于执行时刻",
+                    "example": "[-1d@d+12h,-1d@d+18h)",
+                    "title_en": "每次执行的数据时间范围，格式为 [开始,结束)，包含开始、不包含结束。以本次预定执行时刻为基准，从左到右计算：±整数s/m/h/d 表示偏移，@s/m/h/d 表示向下取整，0s 表示基准时刻；按东八区计算。例如 [-1d@d+12h,-1d@d+18h) 表示前一天 12:00—18:00。仅适用于 Logstore 时间查询周期任务，不可与边界扩展同时启用，结束时间不得晚于执行时刻。",
+                    "title_zh": "每次执行的数据时间范围，格式为 [开始,结束)，包含开始、不包含结束。以本次预定执行时刻为基准，从左到右计算：±整数s/m/h/d 表示偏移，@s/m/h/d 表示向下取整，0s 表示基准时刻；按东八区计算。例如 [-1d@d+12h,-1d@d+18h) 表示前一天 12:00—18:00。仅适用于 Logstore 时间查询周期任务，不可与边界扩展同时启用，结束时间不得晚于执行时刻。",
+                    "type": "string"
+                  },
                   "fromTime": {
                     "description_en": "The scheduling start time. The value is a UNIX timestamp in milliseconds",
                     "description_zh": "调度起始时间，Unix 毫秒时间戳",
                     "example": "1735660800000",
                     "format": "int64",
-                    "title_en": "调度起始时间，Unix 秒时间戳（与 runOnce.fromTime 同精度；≥1e12 的毫秒值自动兼容折算）",
-                    "title_zh": "调度起始时间，Unix 秒时间戳（与 runOnce.fromTime 同精度；≥1e12 的毫秒值自动兼容折算）",
+                    "title_en": "数据处理的起始时间，Unix 秒时间戳。配置 dataWindow 时，仅处理该时间及之后的数据，任务创建后不可修改。",
+                    "title_zh": "数据处理的起始时间，Unix 秒时间戳。配置 dataWindow 时，仅处理该时间及之后的数据，任务创建后不可修改。",
                     "type": "integer"
                   },
                   "interval": {
-                    "description_en": "The scheduling interval. Valid values: 1h, 6h, 12h, and 1d",
+                    "description_en": "The scheduling interval, such as 1h",
                     "description_zh": "调度间隔，例如 1h",
                     "example": "1h",
-                    "title_en": "调度间隔，支持 1h / 6h / 12h / 1d",
-                    "title_zh": "调度间隔，支持 1h / 6h / 12h / 1d",
+                    "title_en": "执行周期。支持固定间隔（如 1h、90m、1d）或五字段 Cron（如 0 4 * * *）。配置 dataWindow 时，固定间隔从 fromTime 对齐，经过一个间隔后首次执行；Cron 使用东八区；未设置 dataWindow 时，Cron 默认使用 UTC。",
+                    "title_zh": "执行周期。支持固定间隔（如 1h、90m、1d）或五字段 Cron（如 0 4 * * *）。配置 dataWindow 时，固定间隔从 fromTime 对齐，经过一个间隔后首次执行；Cron 使用东八区；未设置 dataWindow 时，Cron 默认使用 UTC。",
                     "type": "string"
                   }
                 },
@@ -252,7 +260,7 @@
             "type": "string"
           },
           "nextTriggerTime": {
-            "description_en": "The next scheduling trigger time. The value is a UNIX timestamp in seconds",
+            "description_en": "The next schedule trigger time. The value is a UNIX timestamp in seconds",
             "description_zh": "下次调度触发时间，unix 秒",
             "example": "1735661100",
             "format": "int64",
@@ -261,7 +269,7 @@
             "type": "integer"
           },
           "pipeline": {
-            "description_en": "The pipeline configuration, which defines the node orchestration",
+            "description_en": "The pipeline configuration, including node orchestration",
             "description_zh": "Pipeline 配置（节点编排）",
             "example": "{\"nodes\":[{\"id\":\"select-fields\",\"type\":\"project\",\"parameters\":{\"question\":\"user_query\"}}]}",
             "properties": {
@@ -291,7 +299,7 @@
                         "title_zh": "节点参数值",
                         "type": "any"
                       },
-                      "description_en": "The parameters of the node. The parameters use a key-value structure and vary based on the node type",
+                      "description_en": "The parameters of the node. It uses a key-value structure and varies based on the node type",
                       "description_zh": "节点参数，键值结构，随节点类型而定",
                       "title_en": "节点参数，键值结构，随节点类型而定",
                       "title_zh": "节点参数，键值结构，随节点类型而定",
@@ -353,7 +361,7 @@
             "type": "string"
           },
           "scheduleStatus": {
-            "description_en": "The scheduling status. Valid values: None (no scheduling), Active (active), Paused (paused), and Terminated (terminated)",
+            "description_en": "The schedule status. Valid values: None, Active, Paused, and Terminated",
             "description_zh": "调度状态：None（无调度）、Active（活跃）、Paused（已暂停）、Terminated（已终止）",
             "example": "Active",
             "title_en": "调度状态：None（无调度）、Active（活跃）、Paused（已暂停）、Terminated（已终止）",
@@ -361,7 +369,7 @@
             "type": "string"
           },
           "scheduleType": {
-            "description_en": "The schedule type. Valid values: RunOnce (single execution), Scheduled (periodic scheduling), and Continuous (continuous execution, driven by trace source signals)",
+            "description_en": "The schedule type. Valid values: RunOnce, Scheduled, and Continuous. Continuous indicates continuous execution driven by trace source signals",
             "description_zh": "调度类型：RunOnce（单次执行）、Scheduled（周期调度）或 Continuous（持续执行，trace 源信号驱动）",
             "example": "RunOnce",
             "title_en": "调度类型：RunOnce（单次执行）、Scheduled（周期调度）或 Continuous（持续执行，trace 源信号驱动）",
@@ -373,11 +381,11 @@
             "description_zh": "Pipeline 目标（数据写入目标）",
             "properties": {
               "condition": {
-                "description_en": "The conditional routing configuration. This parameter is used only when sink.type is set to condition",
+                "description_en": "The condition-based routing configuration. It is used only when sink.type is set to condition",
                 "description_zh": "条件分流配置，仅 sink.type 为 condition 时使用",
                 "properties": {
                   "defaultSink": {
-                    "description_en": "The default write destination used when no conditional route is matched",
+                    "description_en": "The default write destination used when no condition route is matched",
                     "description_zh": "未命中任何条件路由时使用的默认写入目标",
                     "properties": {
                       "dataset": {
@@ -427,11 +435,11 @@
                     "type": "string"
                   },
                   "routes": {
-                    "description_en": "The list of conditional routes",
+                    "description_en": "The list of condition routes",
                     "description_zh": "条件路由列表",
                     "itemName": "routes",
                     "items": {
-                      "description_en": "The conditional route",
+                      "description_en": "The condition route",
                       "description_zh": "条件路由",
                       "properties": {
                         "expression": {
@@ -451,11 +459,11 @@
                           "type": "string"
                         },
                         "sink": {
-                          "description_en": "The write destination of the route",
+                          "description_en": "The write destination for the route",
                           "description_zh": "路由写入目标",
                           "properties": {
                             "dataset": {
-                              "description_en": "The destination dataset of the route",
+                              "description_en": "The destination dataset for the route",
                               "description_zh": "路由目标 Dataset",
                               "properties": {
                                 "agentSpace": {
@@ -584,7 +592,7 @@
                 "type": "object"
               },
               "inputFields": {
-                "description_en": "The input fields and their types. For OSS sources, the fields are inferred based on the file structure",
+                "description_en": "The input fields and their data types. For OSS sources, the fields are inferred based on the file structure",
                 "description_zh": "输入字段及字段类型。OSS 来源按文件结构推导",
                 "example": "[{\"name\":\"question\",\"type\":\"text\"}]",
                 "itemName": "inputFields",
@@ -593,7 +601,7 @@
                   "description_zh": "输入字段",
                   "properties": {
                     "name": {
-                      "description_en": "The name of the field",
+                      "description_en": "The field name",
                       "description_zh": "字段名称",
                       "example": "question",
                       "title_en": "字段名称",
@@ -618,7 +626,7 @@
                 "type": "array"
               },
               "logstore": {
-                "description_en": "The SLS Logstore datasource config",
+                "description_en": "The Simple Log Service (SLS) Logstore datasource config",
                 "description_zh": "SLS Logstore 数据源配置",
                 "example": "{\"project\":\"my-sls-project\",\"logstore\":\"agent-logs\"}",
                 "properties": {
@@ -653,24 +661,24 @@
               },
               "oss": {
                 "$ref": "#/components/schemas/PipelineOssSource",
-                "description_en": "The OSS data source configuration. This parameter is returned when source.type is set to oss. The source.oss object echoes format, region, roleArn, and uri. The initial version does not support formatOptions configuration keys, and empty configurations are not included in the response",
+                "description_en": "When source.type is set to oss, source.oss returns format, region, roleArn, and uri. In the initial version, no formatOptions configuration keys are available, and empty configurations are not included in the response",
                 "description_zh": "当 `source.type` 为 `oss` 时，`source.oss` 回显 `format`、`region`、`roleArn` 和 `uri`。首版没有可用的 `formatOptions` 配置键，空配置不会出现在回包中",
                 "example": "{\"format\":\"lerobot\",\"region\":\"cn-beijing\",\"roleArn\":\"acs:ram::1234567890123456:role/oss-reader\",\"uri\":\"oss://example-bucket/robot-datasets/example/\"}",
                 "title_en": "OSS 数据源配置。source.type 为 oss 时返回",
                 "title_zh": "OSS 数据源配置。source.type 为 oss 时返回"
               },
               "trajectory": {
-                "description_en": "The trajectory data configuration. This parameter is optional and takes effect when the type is set to trace. It obtains ATIF standard trajectory data from the trajectory cleaning service and extends it based on features",
+                "description_en": "The trajectory data configuration. This parameter is optional and takes effect only when the type is set to trace. It obtains ATIF standard trajectory data from the trajectory cleaning service and extends it based on features",
                 "description_zh": "轨迹数据配置（可选，type 为 trace 时生效）：从轨迹清洗服务获取 ATIF 标准轨迹数据，按功能扩展",
                 "example": "{\"enrich\":{\"enabled\":true,\"columns\":[\"input\",\"output\"]}}",
                 "properties": {
                   "enrich": {
-                    "description_en": "The trajectory enrichment configuration. It mounts trajectory data into the cleaning results based on trace_id. When writing to a dataset, the data is stored in the fixed column agent_trajectory, where the column value is the trajectory JSON content",
+                    "description_en": "The trajectory enrichment configuration. It mounts trajectory data into the cleaning result based on the trace_id. When writing to a dataset, the data is stored in the fixed agent_trajectory column, and the column value is the trajectory JSON content",
                     "description_zh": "轨迹富化：按 trace_id 将轨迹数据挂载进清洗结果；写入数据集时以固定列 agent_trajectory 承载（列值为轨迹 JSON 内容）",
                     "example": "{\"enabled\":true,\"columns\":[\"input\",\"output\"]}",
                     "properties": {
                       "columns": {
-                        "description_en": "The list of enrichment columns. This parameter is retained for compatibility. The current implementation outputs a single fixed column agent_trajectory, and this parameter no longer affects the output",
+                        "description_en": "The list of enrichment columns. This parameter is retained for compatibility. The current implementation outputs a single fixed agent_trajectory column, and this parameter no longer affects the output",
                         "description_zh": "富化列清单（兼容保留）：当前实现固定输出单列 agent_trajectory，本参数不再影响输出",
                         "example": "[\"input\",\"output\",\"session_id\"]",
                         "itemName": "columns",
@@ -705,7 +713,7 @@
                 "type": "object"
               },
               "type": {
-                "description_en": "The data source type. Valid values: logstore, dataset, trace, and oss. The trace value indicates the trace signal-driven processing mode. The server validates the enum values",
+                "description_en": "The data source type. Valid values: logstore, dataset, trace, and oss. The trace value indicates the trace signal-driven processing mode. The validity of the enumerated values is verified by the server",
                 "description_zh": "数据源类型，支持 logstore、dataset、trace 或 oss（trace 为轨迹信号驱动处理模式；枚举合法性由服务端校验）",
                 "example": "logstore",
                 "title_en": "数据源类型，支持 logstore、dataset、trace 或 oss（trace 为轨迹信号驱动处理模式；枚举合法性由服务端校验）",
@@ -729,7 +737,7 @@
             "type": "string"
           },
           "version": {
-            "description_en": "The version number of the pipeline configuration",
+            "description_en": "The version of the pipeline configuration",
             "description_zh": "流水线配置版本号",
             "example": "1",
             "format": "int32",
