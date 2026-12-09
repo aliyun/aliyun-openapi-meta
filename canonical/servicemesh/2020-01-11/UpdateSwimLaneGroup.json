@@ -3,7 +3,7 @@
   "cmd_full_name": "servicemesh update-swim-lane-group",
   "cmd_name": "update-swim-lane-group",
   "deprecated": false,
-  "description_en": "Updates a swim lane group",
+  "description_en": "Updates the specified swim lane group",
   "description_zh": "调用UpdateSwimLaneGroup更新对应泳道组",
   "kebab_example": "aliyun servicemesh update-swim-lane-group --service-mesh-id c1234567890abcdef1234567890abcdef --region cn-hangzhou",
   "method": "GET|POST",
@@ -25,8 +25,9 @@
     {
       "doc_required": true,
       "example": "c1234567890abcdef1234567890abcdef",
-      "help_en": "The ID of the Service Mesh instance",
+      "help_en": "The ID of the service mesh",
       "help_zh": "服务网格ID",
+      "importance_score": 1.0,
       "location": "formData",
       "name": "service_mesh_id",
       "options": [
@@ -40,6 +41,7 @@
       "example": "[\"sh01/c089443ea9e50403fa4f0a6237d11e0a9/default/mocka\",\"sh01/c089443ea9e50403fa4f0a6237d11e0a9/default/mockb\",\"sh01/c089443ea9e50403fa4f0a6237d11e0a9/default/mockc\"]",
       "help_en": "The list of services associated with the swim lane group",
       "help_zh": "泳道组关联的服务列表",
+      "importance_score": 0.666666666667,
       "location": "formData",
       "name": "services_list",
       "options": [
@@ -53,6 +55,7 @@
       "example": "test",
       "help_en": "The name of the swim lane group",
       "help_zh": "泳道组名称",
+      "importance_score": 0.666666666667,
       "location": "formData",
       "name": "group_name",
       "options": [
@@ -64,7 +67,7 @@
     },
     {
       "example": "s1",
-      "help_en": "The name of the baseline swim lane for the group. This parameter is used only if the group operates in loose mode",
+      "help_en": "The name of the baseline swim lane for a swim lane group in loose mode. This parameter takes effect only when the swim lane group is in loose mode",
       "help_zh": "宽松模式泳道组的基线泳道名称。仅在泳道组为宽松模式时，设置此参数有效",
       "location": "formData",
       "name": "fallback_target",
@@ -81,8 +84,9 @@
         "weighted"
       ],
       "example": "weighted",
-      "help_en": "The policy for routing requests to the swim lanes in the group. Valid values:\n\n`weighted`: Specifies a weight-based routing policy. Requests that match a single, group-wide routing rule are routed to different swim lanes based on specified weights.\n\n`rule-based`: Specifies a rule-based routing policy. Each swim lane has its own routing rule. A request is forwarded to a swim lane only if it matches that swim lane's routing rule",
+      "help_en": "The strategy for routing requests to multiple swim lanes in the swim lane group. Valid values:\nweighted: the weight-based routing strategy. Requests are first matched against a unified rule. Matched requests are then routed to different swim lanes based on the specified proportions.\nrule-based: the rule-based routing strategy. Each swim lane in the swim lane group has its own matching rule. Only requests that match the routing rule of a specific swim lane are forwarded to that swim lane",
       "help_zh": "为泳道组内的多个泳道进行请求引流的策略，有两种可能取值：\nweighted：基于权重的引流策略，即首先以统一的规则对请求进行匹配，对匹配到的请求进行引流，引流时，按照给定的比例将所有请求发往不同的泳道。\nrule-based：基于规则的引流策略，即泳道组中的每条泳道都拥有自己的匹配规则，只有匹配到泳道对应的引流规则的请求才会被转发到对应的泳道",
+      "importance_score": 0.333333333333,
       "location": "formData",
       "name": "ingress_routing_strategy",
       "options": [
@@ -94,7 +98,7 @@
     },
     {
       "example": "{\"Domains\":[\"*\"],\"MatchRequests\":[{\"URI\":{\"MatchingMode\":\"exact\",\"MatchingContent\":\"/mock\"},\"Headers\":[{\"Name\":\"test\",\"MatchingMode\":\"exact\",\"MatchingContent\":\"yes\"}]}]}",
-      "help_en": "The routing rule for the entire swim lane group. This parameter is used when the group's routing policy is `weighted`",
+      "help_en": "The routing rule that applies to the entire swim lane group. You can configure this parameter when the routing strategy of the swim lane group is set to weighted",
       "help_zh": "当泳道组的引流策略为weighted时可以设定。作用于整个泳道组的引流规则，",
       "location": "formData",
       "name": "weighted_ingress_rule",
@@ -106,8 +110,9 @@
       "type": "string"
     },
     {
-      "help_en": "This parameter is not in use",
-      "help_zh": "该参数暂未使用",
+      "example": "{\"default/reviews\":\"v1\"}",
+      "help_en": "The configuration of service-level fallback swim lanes in loose mode. Specify a JSON string where the key is in the format of namespace/service name and the value is the name of the fallback swim lane. For example, set the fallback swim lane for default/reviews to v1. When a service-level fallback is configured, the service preferentially uses this configuration, and other services use the baseline swim lane of the swim lane group. This parameter applies to instances with ASM internal version 1.21.0.0 or later where Swim Lane V4 is enabled",
+      "help_zh": "宽松模式下服务级回退泳道的配置。传入 JSON 字符串，键为「命名空间/服务名」，值为回退泳道名称，例如将 default/reviews 回退到 v1。配置了服务级回退时，该服务优先使用此配置；其余服务使用泳道组的基线泳道。适用于 ASM 内部版本 1.21.0.0 及以上已启用泳道 V4 的实例",
       "location": "formData",
       "name": "service_level_fallback_target",
       "options": [
@@ -127,7 +132,7 @@
         "properties": {
           "RequestId": {
             "backendName": "requestId",
-            "description_en": "The Request ID",
+            "description_en": "The ID of the request",
             "description_zh": "请求ID",
             "example": "yyy",
             "nullToEmpty": false,
