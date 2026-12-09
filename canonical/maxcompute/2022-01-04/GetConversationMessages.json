@@ -3,8 +3,8 @@
   "cmd_full_name": "maxcompute get-conversation-messages",
   "cmd_name": "get-conversation-messages",
   "deprecated": false,
-  "description_en": "Performs a paging query on the message history of a specified session, including reply content, execution process blocks, and timelines, and optionally refreshes the status of analysis runs",
-  "description_zh": "分页查询指定会话的消息历史，包括回复内容、执行过程块与时间线，可选刷新分析运行状态",
+  "description_en": "Performs a paged query of the message history of a specified session, including reply content, execution process blocks, timelines, workflow plans, and execution results, and optionally refreshes the status of analysis runs",
+  "description_zh": "分页查询指定会话的消息历史，包括回复内容、执行过程块、时间线及工作流方案与执行结果，可选刷新分析运行状态",
   "kebab_example": "aliyun maxcompute get-conversation-messages --conversation-id '123456789012****#cn-shanghai#1ee04bea-0488-46b6-b85b-827e3cd37e55' --max-results 50 --next-token eyJvZmZzZXQiOjUwfQ== --refresh-runs true --region cn-hangzhou",
   "method": "GET",
   "multi_version": false,
@@ -24,6 +24,7 @@
       "example": "123456789012****#cn-shanghai#1ee04bea-0488-46b6-b85b-827e3cd37e55",
       "help_en": "The conversation ID",
       "help_zh": "会话ID",
+      "importance_score": 1.0,
       "location": "path",
       "name": "conversation_id",
       "options": [
@@ -37,6 +38,7 @@
       "example": "50",
       "help_en": "The maximum number of messages to return in this request. Valid values: 1 to 200. Default value: 50",
       "help_zh": "本次返回的最大消息条数。取值范围1~200，默认值50",
+      "importance_score": 1.0,
       "location": "query",
       "name": "max_results",
       "options": [
@@ -48,7 +50,7 @@
     },
     {
       "example": "eyJvZmZzZXQiOjUwfQ==",
-      "help_en": "The pagination token. Leave this parameter empty for the first query. For subsequent queries, pass the nextToken value returned from the previous query. An empty nextToken value in the response indicates that no more data is available",
+      "help_en": "The pagination token. Leave this parameter empty for the first query. For subsequent queries, pass the nextToken value returned in the previous response. An empty nextToken value in the response indicates that no more data is available",
       "help_zh": "分页标记。首次查询留空；后续查询传入上一次返回的nextToken。返回的nextToken为空时表示没有更多数据",
       "location": "query",
       "name": "next_token",
@@ -60,8 +62,9 @@
       "type": "string"
     },
     {
-      "help_en": "Specifies whether to refresh the latest status of analysis runs in the conversation before reading the history. Valid values:\ntrue: Refreshes the status.\nfalse: Does not refresh the status. This is the default value.\nThe refresh result is returned in the runRefresh field",
+      "help_en": "Specifies whether to refresh the latest status of analysis runs in the conversation before reading the history. Valid values:\ntrue: Refreshes the status.\nfalse: Does not refresh the status.\nDefault value: false. The refresh results are returned in the runRefresh field",
       "help_zh": "是否在读取历史前刷新会话内分析运行的最新状态。取值：true（刷新）或false（默认值，不刷新）。刷新结果通过runRefresh字段返回",
+      "importance_score": 1.0,
       "location": "query",
       "name": "refresh_runs",
       "options": [
@@ -88,7 +91,7 @@
             "properties": {
               "maxResults": {
                 "backendName": "maxResults",
-                "description_en": "The maximum number of entries to return for this request",
+                "description_en": "The maximum number of entries to return for the current request",
                 "description_zh": "本次请求的最大返回条数",
                 "example": "50",
                 "format": "int32",
@@ -110,7 +113,7 @@
                     },
                     "blocks": {
                       "backendName": "blocks",
-                      "description_en": "The list of structured content blocks for the message, which carry the reasoning process, execution progress, pending operations, and analysis artifacts",
+                      "description_en": "The list of structured content blocks for the message, which carry the reasoning process, execution progress, pending confirmation operations, and analysis artifacts",
                       "description_zh": "消息的结构化内容块列表，承载推理过程、执行进度、待确认操作与分析产物",
                       "itemName": "blocks",
                       "items": {
@@ -124,7 +127,7 @@
                           },
                           "data": {
                             "backendName": "data",
-                            "description_en": "The structured data of the content block, which varies depending on the type. For example, a progress block contains tool references, input and output, and execution duration, while an action block contains the details of the pending operation",
+                            "description_en": "The structured data of the content block, which varies depending on the type. For example, a progress block contains tool references, inputs and outputs, and execution duration, while an action block contains the details of the pending confirmation operation",
                             "description_zh": "内容块的结构化数据，随type不同而不同。例如progress块包含工具引用、输入输出与执行耗时，action块包含待确认操作的详情",
                             "example": "{\"tool\":{\"name\":\"sql_execute\",\"label\":\"SQL Execute\",\"callId\":\"call_9f8e7d6c5b4a39281706f5e4d3c2b1a0\"},\"input\":{\"sql\":\"SELECT ds, SUM(amount) AS total FROM sales WHERE ds >= '20260801' GROUP BY ds ORDER BY ds;\"},\"output\":{\"kind\":\"json\",\"value\":{\"rowCount\":30},\"truncated\":false},\"timing\":{\"startedAt\":1756284818000,\"finishedAt\":1756284825000,\"durationMs\":7000}}",
                             "type": "object"
@@ -145,14 +148,14 @@
                           },
                           "source": {
                             "backendName": "source",
-                            "description_en": "The source information of the content block, which may include the SQL statement used to generate the block, associated tables, and project name",
+                            "description_en": "The source information of the content block, which may include the SQL statement used to generate the block, the associated tables, and the project name",
                             "description_zh": "内容块的来源信息，可包含生成该块所用的SQL语句、关联表与项目名称等",
                             "example": "{\"projectName\":\"odps_project\",\"sql\":\"SELECT ds, SUM(amount) AS total FROM sales WHERE ds >= '20260801' GROUP BY ds ORDER BY ds;\",\"executionId\":\"20260827085338123abcdefg\",\"tables\":[\"odps_project.sales\"],\"generatedAt\":1756284818}",
                             "type": "object"
                           },
                           "status": {
                             "backendName": "status",
-                            "description_en": "The status of the content block. Valid values:\nready: The block is ready.\nrunning: The block is running.\ncompleted: The block is completed.\nerror: An error occurred.\ncancelled: The block is cancelled.\nrequired: The block requires confirmation.\nresolved: The block is resolved.\nrejected: The block is rejected.\nexpired: The block has expired.\npartial: The block is partially completed",
+                            "description_en": "The content block status. Valid values:\nready: Ready.\nrunning: Running.\ncompleted: Completed.\nerror: Error.\ncancelled: Canceled.\nrequired: Pending confirmation.\nresolved: Resolved.\nrejected: Rejected.\nexpired: Expired.\npartial: Partially completed",
                             "description_zh": "内容块状态。取值：ready（就绪）、running（执行中）、completed（已完成）、error（错误）、cancelled（已取消）、required（待确认）、resolved（已处理）、rejected（已拒绝）、expired（已过期）、partial（部分完成）",
                             "example": "completed",
                             "type": "string"
@@ -166,7 +169,7 @@
                           },
                           "type": {
                             "backendName": "type",
-                            "description_en": "The type of the content block. Valid values:\ntable: The block is a table.\nprogress: The block shows execution progress.\nreasoning: The block shows the reasoning process.\naction: The block contains a pending operation.\nagent_handoff: The block represents an agent handoff.\nchart: The block is a chart.\ndashboard: The block is a dashboard.\nreport: The block is a report.\ndataset: The block is a dataset.\nsql: The block contains SQL.\npython: The block contains Python code.\nmaxframe: The block contains MaxFrame code.\nudf: The block contains a UDF",
+                            "description_en": "The content block type. Valid values:\ntable: Table.\nprogress: Execution progress.\nreasoning: Reasoning process.\naction: Pending confirmation operation.\nagent_handoff: Agent handoff.\nchart: Chart.\ndashboard: Dashboard.\nreport: Report.\ndataset: Dataset.\nsql: SQL.\npython: Python.\nmaxframe: MaxFrame.\nudf: UDF",
                             "description_zh": "内容块类型。取值：table（表格）、progress（执行进度）、reasoning（推理过程）、action（待确认操作）、agent_handoff（Agent交接）、chart（图表）、dashboard（仪表盘）、report（报告）、dataset（数据集）、sql（SQL）、python（Python）、maxframe（MaxFrame）、udf（UDF）",
                             "example": "progress",
                             "type": "string"
@@ -178,12 +181,12 @@
                     },
                     "commandSelection": {
                       "backendName": "commandSelection",
-                      "description_en": "The task command and display status selected by the server for this turn, used to restore the task entry point during history playback",
+                      "description_en": "The task command and display status selected by the server for the current turn, which is used to restore the task entry point during history playback",
                       "description_zh": "服务端为本轮选择的任务命令与展示状态，用于历史回放时还原任务入口",
                       "properties": {
                         "analysisMode": {
                           "backendName": "analysisMode",
-                          "description_en": "The analysis mode for this turn. Valid values:\nstandard: The standard mode.\ndeep: The deep analysis mode",
+                          "description_en": "The analysis mode for the current turn. Valid values:\nstandard: Standard mode.\ndeep: Deep analysis mode",
                           "description_zh": "本轮分析模式。取值：standard（标准模式）或deep（深度分析模式）",
                           "example": "standard",
                           "type": "string"
@@ -211,7 +214,7 @@
                         },
                         "status": {
                           "backendName": "status",
-                          "description_en": "The status of the command selection. Valid values:\naccepted: The command is accepted.\nactivated: The command is activated.\nrejected: The command is rejected",
+                          "description_en": "The command selection status. Valid values:\naccepted: Accepted.\nactivated: Activated.\nrejected: Rejected",
                           "description_zh": "命令选择状态。取值：accepted（已接受）、activated（已激活）、rejected（已拒绝）",
                           "example": "activated",
                           "type": "string"
@@ -223,9 +226,23 @@
                           "example": "9f8e7d6c5b4a39281706f5e4d3c2b1a0",
                           "type": "string"
                         },
+                        "workflowDraft": {
+                          "backendName": "workflowDraft",
+                          "description_en": "The workflow plan draft saved for the current conversation turn. The plan field contains the collected configurations, the missing field lists the parameters that still need to be provided, and the planVersion field identifies the version of the saved plan",
+                          "description_zh": "当前会话轮次保存的工作流方案草稿。plan 包含已收集的配置，missing 列出仍需补充的参数，planVersion 标识已保存的方案版本",
+                          "example": "{\"workflowId\":\"text-dedup\",\"stage\":\"plan\",\"plan\":{\"project\":\"demo_project\",\"schema\":\"default\",\"mode\":\"training\"},\"missing\":[\"table\",\"id\",\"text\"],\"planVersion\":\"pv-example\"}",
+                          "type": "object"
+                        },
+                        "workflowExecution": {
+                          "backendName": "workflowExecution",
+                          "description_en": "The workflow execution information for the current conversation turn. The executionId field identifies the current execution, the planVersion field associates the execution with the plan used, the action field indicates the executed operation, and the status field indicates whether the execution is accepted, started, or succeeded",
+                          "description_zh": "当前会话轮次的工作流执行信息。executionId 标识本次执行，planVersion 关联所用方案，action 表示执行的操作，status 表示已接受（accepted）、已开始（started）或已成功（succeeded）",
+                          "example": "{\"executionId\":\"run-0123456789abcdef0123456789abcdef\",\"planVersion\":\"pv-example\",\"action\":\"sample\",\"status\":\"started\"}",
+                          "type": "object"
+                        },
                         "workflowId": {
                           "backendName": "workflowId",
-                          "description_en": "The ID of the solutions workflow associated with the command",
+                          "description_en": "The ID of the Solutions workflow associated with the command",
                           "description_zh": "命令关联的解决方案工作流ID",
                           "example": "wf-sales-review",
                           "type": "string"
@@ -263,14 +280,14 @@
                     },
                     "role": {
                       "backendName": "role",
-                      "description_en": "The role of the message. Valid values:\nuser: The message is from the user.\nassistant: The message is a reply from the agent",
+                      "description_en": "The role of the message. Valid values:\nuser: User message.\nassistant: Agent reply",
                       "description_zh": "消息角色。取值：user（用户消息）或assistant（Agent回复）",
                       "example": "assistant",
                       "type": "string"
                     },
                     "status": {
                       "backendName": "status",
-                      "description_en": "The status of the message. Valid values:\nrunning: The message is being generated.\ncompleted: The message generation is completed.\nfailed: The message generation has failed.\ncancelled: The message generation is cancelled.\npartial: The message is partially completed",
+                      "description_en": "The message status. Valid values:\nrunning: Generating.\ncompleted: Completed.\nfailed: Failed.\ncancelled: Canceled.\npartial: Partially completed",
                       "description_zh": "消息状态。取值：running（生成中）、completed（已完成）、failed（失败）、cancelled（已取消）、partial（部分完成）",
                       "example": "completed",
                       "type": "string"
@@ -281,7 +298,7 @@
                       "description_zh": "消息时间线条目列表，按发生顺序记录文本片段与内容块引用，用于按时间顺序还原消息的完整展示",
                       "itemName": "timeline",
                       "items": {
-                        "description_en": "A single entry in the message timeline, sorted in chronological order. When type is text, it is a text segment and contains the text field. When type is block, it is a content block reference and contains the blockId (content block ID), blockType (content block type), and title (content block title) fields",
+                        "description_en": "A single entry in the message timeline, sorted in chronological order. When type is text, it represents a text segment and contains the text field. When type is block, it represents a content block reference and contains the blockId (content block ID), blockType (content block type), and title (content block title) fields",
                         "description_zh": "消息时间线的单个条目，按发生顺序排列。type=text 时为文本片段，含 text 字段；type=block 时为内容块引用，含 blockId（内容块ID）、blockType（内容块类型）与 title（内容块标题）",
                         "example": "{\"type\":\"block\",\"blockId\":\"report_0123456789abcdef0123456789abcdef\",\"blockType\":\"report\",\"title\":\"近30天销售趋势分析报告\"}",
                         "type": "object"
@@ -294,6 +311,21 @@
                       "description_zh": "消息所属轮次ID，同一次请求产生的消息共享同一轮次",
                       "example": "9f8e7d6c5b4a39281706f5e4d3c2b1a0",
                       "type": "string"
+                    },
+                    "workflowResult": {
+                      "backendName": "workflowResult",
+                      "description_en": "The workflow stage results associated with the current message. The workflowId field identifies the workflow, and the stage field identifies the stage. The remaining fields are determined by the workflow and stage. For example, during the planning stage of text deduplication, the collected configurations and the parameters that still need to be provided are returned",
+                      "description_zh": "当前消息关联的工作流阶段结果。workflowId 标识工作流，stage 标识阶段，其余字段由工作流和阶段决定。例如，文本去重在方案阶段返回已收集的配置和仍需补充的参数",
+                      "example": "{\"workflowId\":\"text-dedup\",\"stage\":\"plan\",\"plan\":{\"project\":\"demo_project\",\"schema\":\"default\",\"mode\":\"training\"},\"missing\":[\"table\",\"id\",\"text\"]}",
+                      "type": "object"
+                    },
+                    "workflowResultVersion": {
+                      "backendName": "workflowResultVersion",
+                      "description_en": "The data format version of the workflow results, which is used to parse workflowResult. The current version is 1",
+                      "description_zh": "工作流结果的数据格式版本，用于解析 workflowResult。当前版本为 1",
+                      "example": "1",
+                      "format": "int32",
+                      "type": "integer"
                     }
                   },
                   "type": "object"
@@ -309,12 +341,12 @@
               },
               "runRefresh": {
                 "backendName": "runRefresh",
-                "description_en": "The refresh result of the analysis runs for this read operation. This field is returned only when the refreshRuns request parameter is set to true. It indicates the freshness of the refresh for this read operation and does not represent the execution result of the analysis job itself",
+                "description_en": "The refresh results of the analysis runs for the current read operation. This field is returned only when the refreshRuns request parameter is set to true. It indicates the freshness of the refresh for the current read operation and does not represent the execution results of the analysis jobs themselves",
                 "description_zh": "本次读取的分析运行刷新结果。仅请求参数refreshRuns=true时返回；表示本次读取的刷新新鲜度，不代表分析作业本身的执行结果",
                 "properties": {
                   "refreshedRunIds": {
                     "backendName": "refreshedRunIds",
-                    "description_en": "The list of IDs of the runs that have been successfully refreshed. A maximum of five IDs are returned",
+                    "description_en": "The list of IDs for the runs that were successfully refreshed. A maximum of five IDs are returned",
                     "description_zh": "已成功刷新的运行ID列表，最多5个",
                     "items": {
                       "description_en": "The ID of the refreshed analysis run",
@@ -326,14 +358,14 @@
                   },
                   "status": {
                     "backendName": "status",
-                    "description_en": "The refresh status. Valid values:\nrefreshed: The status is refreshed.\npartial: The status is partially refreshed.\nunconfirmed: The status is unconfirmed.\nnot_needed: No refresh is needed",
+                    "description_en": "The refresh status. Valid values:\nrefreshed: Refreshed.\npartial: Partially refreshed.\nunconfirmed: Unconfirmed.\nnot_needed: No refresh needed",
                     "description_zh": "刷新状态。取值：refreshed（已刷新）、partial（部分刷新）、unconfirmed（未确认）、not_needed（无需刷新）",
                     "example": "refreshed",
                     "type": "string"
                   },
                   "unconfirmedRunIds": {
                     "backendName": "unconfirmedRunIds",
-                    "description_en": "The list of IDs of the runs whose latest status could not be confirmed. A maximum of five IDs are returned",
+                    "description_en": "The list of IDs for the runs whose latest status could not be confirmed. A maximum of five IDs are returned",
                     "description_zh": "未能确认最新状态的运行ID列表，最多5个",
                     "items": {
                       "description_en": "The ID of the unconfirmed analysis run",
@@ -348,7 +380,7 @@
               },
               "status": {
                 "backendName": "status",
-                "description_en": "The current status of the conversation. Valid values:\nidle: The conversation is idle.\nrunning: The conversation is running.\nwaiting_approval: The conversation is waiting for approval.\ncompleted: The conversation is completed.\nfailed: The conversation has failed.\ncancelled: The conversation is cancelled",
+                "description_en": "The current status of the conversation. Valid values:\nidle: Idle.\nrunning: Running.\nwaiting_approval: Waiting for confirmation.\ncompleted: Completed.\nfailed: Failed.\ncancelled: Canceled",
                 "description_zh": "会话当前状态。取值：idle（空闲）、running（运行中）、waiting_approval（等待确认）、completed（已完成）、failed（失败）、cancelled（已取消）",
                 "example": "idle",
                 "type": "string"
@@ -358,21 +390,21 @@
           },
           "errorCode": {
             "backendName": "errorCode",
-            "description_en": "The error code. This field is not returned if the call is successful. If the call fails, a specific error code is returned to help identify the cause of the error",
+            "description_en": "The error code. This field is not returned when the call is successful. When the call fails, a specific error code is returned to help identify the cause of the error",
             "description_zh": "错误码。调用成功时不返回该字段；调用失败时返回具体错误码，用于定位错误原因",
             "example": "InvalidParameter",
             "type": "string"
           },
           "errorMsg": {
             "backendName": "errorMsg",
-            "description_en": "The error message. This field is not returned if the call is successful. If the call fails, a human-readable error description is returned",
+            "description_en": "The error message. This field is not returned when the call is successful. When the call fails, a human-readable error description is returned",
             "description_zh": "错误信息。调用成功时不返回该字段；调用失败时返回可读的错误描述",
             "example": "The specified parameter is invalid.",
             "type": "string"
           },
           "httpCode": {
             "backendName": "httpCode",
-            "description_en": "The business status code. This field is not returned if the call is successful. If the call fails, the corresponding HTTP error code is returned, such as 400, 403, 404, or 500",
+            "description_en": "The business status code. This field is not returned when the call is successful. When the call fails, the corresponding HTTP error code is returned, such as 400, 403, 404, or 500",
             "description_zh": "业务状态码。调用成功时不返回该字段；调用失败时返回对应的HTTP错误码，例如400、403、404、500",
             "example": "400",
             "format": "int32",
@@ -397,6 +429,7 @@
     {
       "help_en": "The conversation ID",
       "help_zh": "会话ID",
+      "importance_score": 1.0,
       "name": "conversationId",
       "position": "path",
       "required": false,
@@ -405,13 +438,14 @@
     {
       "help_en": "The maximum number of messages to return in this request. Valid values: 1 to 200. Default value: 50",
       "help_zh": "本次返回的最大消息条数。取值范围1~200，默认值50",
+      "importance_score": 1.0,
       "name": "maxResults",
       "position": "query",
       "required": false,
       "type": "int"
     },
     {
-      "help_en": "The pagination token. Leave this parameter empty for the first query. For subsequent queries, pass the nextToken value returned from the previous query. An empty nextToken value in the response indicates that no more data is available",
+      "help_en": "The pagination token. Leave this parameter empty for the first query. For subsequent queries, pass the nextToken value returned in the previous response. An empty nextToken value in the response indicates that no more data is available",
       "help_zh": "分页标记。首次查询留空；后续查询传入上一次返回的nextToken。返回的nextToken为空时表示没有更多数据",
       "name": "nextToken",
       "position": "query",
@@ -419,8 +453,9 @@
       "type": "string"
     },
     {
-      "help_en": "Specifies whether to refresh the latest status of analysis runs in the conversation before reading the history. Valid values:\ntrue: Refreshes the status.\nfalse: Does not refresh the status. This is the default value.\nThe refresh result is returned in the runRefresh field",
+      "help_en": "Specifies whether to refresh the latest status of analysis runs in the conversation before reading the history. Valid values:\ntrue: Refreshes the status.\nfalse: Does not refresh the status.\nDefault value: false. The refresh results are returned in the runRefresh field",
       "help_zh": "是否在读取历史前刷新会话内分析运行的最新状态。取值：true（刷新）或false（默认值，不刷新）。刷新结果通过runRefresh字段返回",
+      "importance_score": 1.0,
       "name": "refreshRuns",
       "position": "query",
       "required": false,

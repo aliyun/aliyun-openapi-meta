@@ -1,11 +1,11 @@
 {
-  "camel_example": "aliyun maxcompute PUT /api/v1/quotas/quotaA/plans/planA --region cn-hangzhou --header \"Content-Type=application/json\"",
+  "camel_example": "aliyun maxcompute PUT /api/v1/quotas/example_compute_p/plans/business_hours --region cn-hangzhou --header \"Content-Type=application/json\"",
   "cmd_full_name": "maxcompute update-quota-plan",
   "cmd_name": "update-quota-plan",
   "deprecated": false,
-  "description_en": "Updates a quota plan",
-  "description_zh": "更新Quota计划",
-  "kebab_example": "aliyun maxcompute update-quota-plan --nickname quotaA --plan-name planA --region cn-hangzhou",
+  "description_en": "Updates the existing plan for a specified quota, including the compute unit (CU) configurations for the primary quota and secondary quotas. The plan name in the request must match the planName in the path",
+  "description_zh": "更新指定 Quota 的现有计划，包括一级 Quota 和二级 Quota 对应的 CU 配置。请求中的计划名称应与路径中的 planName 一致",
+  "kebab_example": "aliyun maxcompute update-quota-plan --nickname example_compute_p --plan-name business_hours --region cn-hangzhou",
   "method": "PUT",
   "multi_version": false,
   "name": "UpdateQuotaPlan",
@@ -23,9 +23,10 @@
   },
   "parameters": [
     {
-      "example": "quotaA",
-      "help_en": "The name of the quota",
-      "help_zh": "Quota名称",
+      "example": "example_compute_p",
+      "help_en": "The nickname of the quota to which the plan belongs. If quota.nickName is also specified in the request body, the two values must be identical",
+      "help_zh": "该计划所属的 Quota 昵称。若 quota.nickName 同时出现在请求体中，则两者必须一致",
+      "importance_score": 1.0,
       "location": "path",
       "name": "nickname",
       "options": [
@@ -36,9 +37,10 @@
       "type": "string"
     },
     {
-      "example": "planA",
-      "help_en": "The name of the quota plan",
-      "help_zh": "Quota计划名称",
+      "example": "business_hours",
+      "help_en": "The name of the existing plan to update. The name parameter in the request body must match this value",
+      "help_zh": "要更新的已有计划名称。请求体中的 name 应与此名称一致",
+      "importance_score": 1.0,
       "location": "path",
       "name": "plan_name",
       "options": [
@@ -65,6 +67,7 @@
       "example": "cn-hangzhou",
       "help_en": "The region ID",
       "help_zh": "地域id",
+      "importance_score": 0.4,
       "location": "query",
       "name": "region",
       "options": [
@@ -76,9 +79,9 @@
     },
     {
       "direct_body": true,
-      "example": "{\n  \"name\": \"planA\",\n  // 以下为一个一级 quota，可以只选取跟 plan 相关的字段\n  \"quota\": {\n    \"name\": \"a\",\n    \"nickName\": \"aaa_nick\",\n    \"tenantId\": \"10001\",\n    \"regionId\": \"cn-hangzhou\",\n    \"parentId\": \"0\",\n    \"cluster\": \"AT-ODPS-TEST3\",\n    \"parameter\": {\n        \"minCU\": 40,\n        \"maxCU\": 40,\n        \"adhocCU\": 0,\n        \"elasticMinCU\": 40,\n        \"elasticMaxCU\": 40,\n        \"enablePreemptiveScheduling\": false,\n        \"forceReservedMin\":true,\n        \"enablePriority\":false,\n        \"singleJobCULimit\":100,\n        \"adhocQuotaBeginTimeInSec\": 1345,\n        \"adhocQuotaEndTimeInSec\": 1234,\n        \"ignoreAdhocQuota\":false\n    },\n    \"subQuotaInfoList\":\n  [ \n        {\n            \"nickName\": \"WlmFuxiSecondaryOnlineQuotaTest\",\n            \"name\": \"WlmFuxiSecondaryOnlineQuotaTest\",\n            \"type\": \"FUXI_ONLINE\",\n            \"tenantId\": \"10001\",\n            \"regionId\": \"cn-hangzhou\",\n            \"cluster\": \"AT-ODPS-TEST3\",\n            \"parameter\": {\n                \"minCU\": 40,\n                \"maxCU\": 40,\n                \"adhocCU\": 0,\n                \"elasticMinCU\": 40,\n                \"elasticMaxCU\": 40,\n                \"enablePreemptiveScheduling\": false,\n                \"forceReservedMin\":true,\n                \"enablePriority\":false,\n                \"singleJobCULimit\":100,\n                \"adhocQuotaBeginTimeInSec\": 1345,\n                \"adhocQuotaEndTimeInSec\": 1234,\n                \"ignoreAdhocQuota\":false\n            }\n        }\n    ]\n  }\n}",
-      "help_en": "The request body parameters",
-      "help_zh": "请求体参数",
+      "example": "{\n  \"name\": \"business_hours\",\n  \"quota\": {\n    \"nickName\": \"example_compute_p\",\n    \"parameter\": {\n      \"minCU\": 40,\n      \"maxCU\": 40\n    },\n    \"subQuotaInfoList\": [\n      {\n        \"nickName\": \"example_compute_batch\",\n        \"type\": \"FUXI_ONLINE\",\n        \"parameter\": {\n          \"minCU\": 40,\n          \"maxCU\": 40\n        }\n      }\n    ]\n  }\n}",
+      "help_en": "The JSON object that contains the plan name and quota configurations. Each item in quota.subQuotaInfoList must include the nickName of the secondary quota. If the request body contains a tenant ID or region ID, it must match the tenant ID and region ID of the current request. Replace the quota and CU values in the example with the current configurations of the target plan",
+      "help_zh": "JSON 对象，包含计划名称 name 和 quota 配置。quota.subQuotaInfoList 中每项需包含二级 Quota 的 nickName。请求体如带租户或地域，必须与当前请求的租户和地域一致。示例中的 Quota 和 CU 应替换为目标计划当前的配置",
       "location": "body",
       "name": "body",
       "options": [
@@ -100,8 +103,8 @@
         "properties": {
           "data": {
             "backendName": "data",
-            "description_en": "The returned result",
-            "description_zh": "返回结果",
+            "description_en": "Returns success if the operation succeeds",
+            "description_zh": "操作成功时返回 success",
             "example": "success",
             "type": "string"
           },
