@@ -3,7 +3,7 @@
   "cmd_full_name": "agentcore get-external-agent",
   "cmd_name": "get-external-agent",
   "deprecated": false,
-  "description_en": "Queries the configuration, model source, version processing status, and external runtime status of a managed agent",
+  "description_en": "Queries the configuration, model source, version processing status, and external running status of a managed agent",
   "description_zh": "查询纳管 Agent的配置、模型来源、版本处理状态及外部运行状态",
   "kebab_example": "aliyun agentcore get-external-agent --workspace-id ws-1 --agent-id agent-1 --region cn-hangzhou",
   "method": "GET",
@@ -58,7 +58,7 @@
         "properties": {
           "code": {
             "backendName": "code",
-            "description_en": "The business status code. A value of SUCCESS indicates success",
+            "description_en": "The business status code. The value is SUCCESS for a successful request",
             "description_zh": "业务状态码。成功时为 SUCCESS",
             "example": "SUCCESS",
             "type": "string"
@@ -68,6 +68,24 @@
             "description_en": "The details of the managed agent",
             "description_zh": "纳管 Agent详情信息",
             "properties": {
+              "adoptRuntime": {
+                "backendName": "adoptRuntime",
+                "description_en": "The runtime selected during adoption. This field may be omitted in historical records",
+                "description_zh": "纳管时选择的运行时，历史记录可能省略",
+                "example": "codex",
+                "title_en": "纳管时选择的运行时，历史记录可能省略",
+                "title_zh": "纳管时选择的运行时，历史记录可能省略",
+                "type": "string"
+              },
+              "adoptionMode": {
+                "backendName": "adoptionMode",
+                "description_en": "The adoption mode, which is determined by the server. Valid values: CONNECTED and COLLECTION_ONLY",
+                "description_zh": "纳管模式，CONNECTED 或 COLLECTION_ONLY，由服务端确定",
+                "example": "CONNECTED",
+                "title_en": "纳管模式，CONNECTED 或 COLLECTION_ONLY，由服务端确定",
+                "title_zh": "纳管模式，CONNECTED 或 COLLECTION_ONLY，由服务端确定",
+                "type": "string"
+              },
               "agentId": {
                 "backendName": "agentId",
                 "description_en": "The managed agent ID",
@@ -94,7 +112,7 @@
                     },
                     "sourceType": {
                       "backendName": "sourceType",
-                      "description_en": "The skill source type. Valid values: REFERENCE (references AI Registry assets) and STATIC (statically provided with the deployment artifact)",
+                      "description_en": "The skill source type. REFERENCE indicates referencing AI Registry assets. STATIC indicates static provision with the package. Valid values: REFERENCE and STATIC",
                       "description_zh": "Skill 来源类型：REFERENCE 引用 AI Registry、STATIC 随包静态提供",
                       "enum": [
                         "REFERENCE",
@@ -111,7 +129,7 @@
                     },
                     "version": {
                       "backendName": "version",
-                      "description_en": "The version. This is a legacy compatibility field. For new requests, use sourceType and versionSelector",
+                      "description_en": "A legacy compatibility field. For new requests, use sourceType and versionSelector",
                       "description_zh": "旧版兼容字段，新请求使用 sourceType 和 versionSelector",
                       "example": "1.0.0",
                       "title_en": "旧版兼容字段，新请求使用 sourceType 和 versionSelector",
@@ -120,12 +138,12 @@
                     },
                     "versionSelector": {
                       "backendName": "versionSelector",
-                      "description_en": "The skill reference version selector, which supports LABEL and VERSION. If omitted, LABEL/latest is used. Selectors are not provided for STATIC sources",
+                      "description_en": "The version selector referenced by the skill. Supports LABEL for tags and VERSION for specific versions. Defaults to LABEL/latest when omitted. Selectors are not provided for STATIC sources",
                       "description_zh": "Skill 引用版本选择器，支持 LABEL 标签与 VERSION 具体版本；省略时使用 LABEL/latest。STATIC 来源不提供选择器",
                       "properties": {
                         "type": {
                           "backendName": "type",
-                          "description_en": "The version selector type. A value of LABEL indicates selection by label, and a value of VERSION indicates selection by specific version",
+                          "description_en": "The type of the version selector",
                           "description_zh": "版本选择器类型：LABEL 按标签、VERSION 按具体版本",
                           "enum": [
                             "LABEL",
@@ -142,7 +160,7 @@
                         },
                         "value": {
                           "backendName": "value",
-                          "description_en": "The value of the selector. If the type is LABEL, the value is a label name such as latest. If the type is VERSION, the value is a specific version number",
+                          "description_en": "The value of the version selector. For LABEL, this is the tag name, such as latest. For VERSION, this is the specific version number",
                           "description_zh": "选择器取值：LABEL 时为标签名（如 latest），VERSION 时为具体版本号",
                           "example": "latest",
                           "title_en": "选择器取值：LABEL 时为标签名（如 latest），VERSION 时为具体版本号",
@@ -196,14 +214,14 @@
                 "properties": {
                   "credentialReferences": {
                     "backendName": "credentialReferences",
-                    "description_en": "The list of credential references. You must explicitly provide this list when passing the environment object, and it cannot be null. The list is replaced as a whole. If you do not pass the environment object during an update, the original bindings are retained. If you pass an empty list or set environment to null, the bindings are cleared. Pass only the credential ID, not the actual secret",
+                    "description_en": "This list must be explicitly provided when the environment object is passed and cannot be null. The entire list is replaced during updates. If the environment object is omitted during an update, the original bindings are retained. If an empty list is passed or the environment object is null, the bindings are cleared. Only the credential ID is passed, not the actual secret",
                     "description_zh": "传入 environment 对象时必须显式提供此列表，不可为 null。列表整体替换；更新时不传 environment 保留原绑定，传空列表或 environment 为 null 时清空绑定。仅传凭证 ID，不传真实密钥",
                     "itemName": "credentialReferences",
                     "items": {
                       "properties": {
                         "credentialId": {
                           "backendName": "credentialId",
-                          "description_en": "Required when passing a credential reference item. This field is validated by the backend",
+                          "description_en": "Required when a credential reference item is passed. Validated by the backend",
                           "description_zh": "传入凭证引用项时必填，由后端校验",
                           "example": "cred-example",
                           "title_en": "同一工作空间中的凭证 ID",
@@ -229,7 +247,7 @@
                 "properties": {
                   "heartbeatStatus": {
                     "backendName": "heartbeatStatus",
-                    "description_en": "The heartbeat status. ONLINE indicates that the most recent heartbeat did not exceed the configured timeout threshold. STALE indicates that the heartbeat has timed out. UNKNOWN indicates that the heartbeat is missing or the format is invalid. Valid values:\nONLINE: Online.\nSTALE: Heartbeat expired.\nUNKNOWN: Unknown",
+                    "description_en": "The heartbeat status. ONLINE indicates that the latest heartbeat is within the configured timeout threshold. STALE indicates that the heartbeat has timed out. UNKNOWN indicates that the heartbeat is missing or the format is invalid. Valid values: ONLINE, STALE, and UNKNOWN",
                     "description_zh": "心跳状态。ONLINE 表示最近心跳未超过配置的超时阈值；STALE 表示心跳已超时；UNKNOWN 表示心跳缺失或格式无效。枚举值：ONLINE（在线）、STALE（心跳过期）、UNKNOWN（未知）",
                     "enum": [
                       "ONLINE",
@@ -253,7 +271,7 @@
                   },
                   "lastHeartbeat": {
                     "backendName": "lastHeartbeat",
-                    "description_en": "The time of the most recent heartbeat from the managed agent, in RFC 3339 format",
+                    "description_en": "The time of the last heartbeat from the managed agent, in RFC 3339 format",
                     "description_zh": "纳管 Agent最近一次心跳时间，RFC 3339 格式",
                     "example": "2026-01-01T00:00:00Z",
                     "type": "string"
@@ -292,7 +310,7 @@
               },
               "latestVersionStatus": {
                 "backendName": "latestVersionStatus",
-                "description_en": "The processing status of the latest specification version. Valid values: pending (pending), processing (processing), waiting_retry (waiting for retry), succeeded (succeeded), failed (failed), and superseded (superseded by a new version)",
+                "description_en": "The processing status of the latest specification version. Valid values: pending, processing, waiting_retry, succeeded, failed, and superseded",
                 "description_zh": "最新规格版本的处理状态。枚举值：pending（待处理）、processing（处理中）、waiting_retry（等待重试）、succeeded（成功）、failed（失败）、superseded（已被新版本取代）",
                 "enum": [
                   "pending",
@@ -334,7 +352,7 @@
                   },
                   "quota": {
                     "backendName": "quota",
-                    "description_en": "The model token quota configuration and usage status in the current cycle. This field is empty if no quota is configured",
+                    "description_en": "The model token quota configuration and the quota usage status in the current cycle. This field is empty if no quota is configured",
                     "description_zh": "模型 Token 配额配置及当前周期的配额使用状态；未配置配额时为空",
                     "properties": {
                       "enabled": {
@@ -372,7 +390,7 @@
                       },
                       "periodType": {
                         "backendName": "periodType",
-                        "description_en": "The quota statistical period. A value of day indicates daily statistics, and a value of month indicates monthly statistics",
+                        "description_en": "The quota statistical period. Valid values: day and month",
                         "description_zh": "配额统计周期；day 表示按天，month 表示按月",
                         "enum": [
                           "day",
@@ -426,7 +444,7 @@
               },
               "modelSource": {
                 "backendName": "modelSource",
-                "description_en": "The source of the model configuration. A value of PLATFORM indicates that the platform parses and delivers the model configuration. A value of RUNTIME indicates that the external runtime manages the model, and the model parameter cannot be passed at the same time. Valid values: PLATFORM (platform model) and RUNTIME (runtime model)",
+                "description_en": "The source of the model configuration. PLATFORM indicates that the platform parses and delivers the model configuration. RUNTIME indicates that the external runtime manages the model independently, and the model parameter cannot be passed at the same time. Valid values: PLATFORM and RUNTIME",
                 "description_zh": "模型配置来源。PLATFORM 表示由平台解析并下发 model 配置；RUNTIME 表示由外部运行时自行管理模型，不能同时传入 model。枚举值：PLATFORM（平台模型）、RUNTIME（运行时模型）",
                 "enum": [
                   "PLATFORM",
@@ -444,6 +462,15 @@
                 "description_en": "The name of the managed agent",
                 "description_zh": "纳管 Agent名称",
                 "example": "my-external-agent",
+                "type": "string"
+              },
+              "operatingSystem": {
+                "backendName": "operatingSystem",
+                "description_en": "The managed operating system, such as linux-macos or windows. This field may be omitted in historical records",
+                "description_zh": "纳管操作系统，linux-macos 或 windows，历史记录可能省略",
+                "example": "linux-macos",
+                "title_en": "纳管操作系统，linux-macos 或 windows，历史记录可能省略",
+                "title_zh": "纳管操作系统，linux-macos 或 windows，历史记录可能省略",
                 "type": "string"
               },
               "regionId": {
@@ -470,7 +497,7 @@
                   "properties": {
                     "appliedVersion": {
                       "backendName": "appliedVersion",
-                      "description_en": "The version applied at runtime. This field is read-only",
+                      "description_en": "The effective version at runtime. This field is read-only",
                       "description_zh": "运行时已生效版本，只读",
                       "example": "1.0.0",
                       "title_en": "运行时已生效版本，只读",
@@ -479,7 +506,7 @@
                     },
                     "fromTemplate": {
                       "backendName": "fromTemplate",
-                      "description_en": "Indicates whether the skill is from a fixed template. This field is read-only. Items from a template cannot be removed",
+                      "description_en": "Indicates whether the skill originates from a fixed template. This field is read-only. Items from templates cannot be removed",
                       "description_zh": "是否来自固定模板，只读；模板项不可移除",
                       "example": "false",
                       "title_en": "是否来自固定模板，只读；模板项不可移除",
@@ -506,7 +533,7 @@
                     },
                     "sourceType": {
                       "backendName": "sourceType",
-                      "description_en": "The skill source type. Valid values: REFERENCE (references AI Registry assets) and STATIC (statically provided with the deployment artifact)",
+                      "description_en": "The skill source type. REFERENCE indicates referencing AI Registry assets. STATIC indicates static provision with the package. Valid values: REFERENCE and STATIC",
                       "description_zh": "Skill 来源类型：REFERENCE 引用 AI Registry、STATIC 随包静态提供",
                       "enum": [
                         "REFERENCE",
@@ -532,12 +559,12 @@
                     },
                     "versionSelector": {
                       "backendName": "versionSelector",
-                      "description_en": "The skill reference version selector, which supports LABEL and VERSION. If omitted, LABEL/latest is used. Selectors are not provided for STATIC sources",
+                      "description_en": "The version selector referenced by the skill. Supports LABEL for tags and VERSION for specific versions. Defaults to LABEL/latest when omitted. Selectors are not provided for STATIC sources",
                       "description_zh": "Skill 引用版本选择器，支持 LABEL 标签与 VERSION 具体版本；省略时使用 LABEL/latest。STATIC 来源不提供选择器",
                       "properties": {
                         "type": {
                           "backendName": "type",
-                          "description_en": "The version selector type. A value of LABEL indicates selection by label, and a value of VERSION indicates selection by specific version",
+                          "description_en": "The type of the version selector",
                           "description_zh": "版本选择器类型：LABEL 按标签、VERSION 按具体版本",
                           "enum": [
                             "LABEL",
@@ -554,7 +581,7 @@
                         },
                         "value": {
                           "backendName": "value",
-                          "description_en": "The value of the selector. If the type is LABEL, the value is a label name such as latest. If the type is VERSION, the value is a specific version number",
+                          "description_en": "The value of the version selector. For LABEL, this is the tag name, such as latest. For VERSION, this is the specific version number",
                           "description_zh": "选择器取值：LABEL 时为标签名（如 latest），VERSION 时为具体版本号",
                           "example": "latest",
                           "title_en": "选择器取值：LABEL 时为标签名（如 latest），VERSION 时为具体版本号",
@@ -573,7 +600,7 @@
               },
               "status": {
                 "backendName": "status",
-                "description_en": "The status of the managed agent. Valid values: Creating (creating), Running (running), Failed (failed), Updating (updating), Deleting (deleting), and Deleted (deleted)",
+                "description_en": "The status of the managed agent. Valid values: Creating, Running, Failed, Updating, Deleting, and Deleted",
                 "description_zh": "纳管 Agent状态。枚举值：Creating（创建中）、Running（运行中）、Failed（失败）、Updating（更新中）、Deleting（删除中）、Deleted（已删除）",
                 "enum": [
                   "Creating",
@@ -644,7 +671,7 @@
                     },
                     "type": {
                       "backendName": "type",
-                      "description_en": "The tool type. Valid values: MCP (MCP tool)",
+                      "description_en": "The tool type. Valid values: MCP",
                       "description_zh": "工具类型。枚举值：MCP（MCP 工具）",
                       "enum": [
                         "MCP"
@@ -680,7 +707,7 @@
           },
           "httpStatusCode": {
             "backendName": "httpStatusCode",
-            "description_en": "The HTTP status code. A value of 200 indicates success",
+            "description_en": "The HTTP status code. The value is 200 for a successful request",
             "description_zh": "HTTP 状态码。成功时为 200",
             "example": "200",
             "format": "int32",
@@ -688,7 +715,7 @@
           },
           "message": {
             "backendName": "message",
-            "description_en": "The message about the request processing result",
+            "description_en": "The request processing result message",
             "description_zh": "请求处理结果消息",
             "example": "success",
             "type": "string"
