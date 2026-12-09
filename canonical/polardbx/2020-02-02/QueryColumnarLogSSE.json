@@ -3,7 +3,7 @@
   "cmd_full_name": "polardbx query-columnar-log-sse",
   "cmd_name": "query-columnar-log-sse",
   "deprecated": false,
-  "description_en": "Queries full column store audit logs by using streaming",
+  "description_en": "Streams the complete column store audit logs",
   "description_zh": "流式查询完整列存审计日志",
   "kebab_example": "aliyun polardbx query-columnar-log-sse --biz-region-id cn-hangzhou --db-instance-name 'pxc-********' --sql 'SELECT * FROM polardbx_sls.sql_audit_log LIMIT 100' --region cn-hangzhou",
   "method": "POST",
@@ -24,8 +24,9 @@
     {
       "doc_required": true,
       "example": "cn-hangzhou",
-      "help_en": "The region ID of the request. The value must match the region where the SQLQuery service is deployed",
+      "help_en": "The region ID. It must be the same as the region where the SQLQuery service is deployed",
       "help_zh": "请求地域 ID，必须与当前 SQLQuery 服务部署地域一致",
+      "importance_score": 1.0,
       "location": "query",
       "name": "region_id",
       "options": [
@@ -38,8 +39,9 @@
     {
       "doc_required": true,
       "example": "pxc-********",
-      "help_en": "The ID of the PolarDB-X instance whose column store audit logs you want to query",
+      "help_en": "The ID of the PolarDB-X instance for which you want to query the column store audit logs",
       "help_zh": "要查询列存审计日志的 PolarDB-X 实例 ID",
+      "importance_score": 1.0,
       "location": "query",
       "name": "db_instance_name",
       "options": [
@@ -52,8 +54,9 @@
     {
       "doc_required": true,
       "example": "SELECT * FROM polardbx_sls.sql_audit_log LIMIT 100",
-      "help_en": "The read-only query statement to execute. Only a single MySQL SELECT statement is supported. The query table must use the fully qualified form polardbx_sls.<table_name>, and only the following tables are allowed: polardbx_sls.polardbx_log (kernel logs), polardbx_sls.slow_detail_log (slow query logs), polardbx_sls.slow_trans_log (slow transaction logs), and polardbx_sls.sql_audit_log (audit logs). Multi-statement queries, write operations, locks, user variables, dynamic placeholders, and reserved hints are not supported",
+      "help_en": "The read-only query statement to be executed. Only a single MySQL SELECT statement is supported. The queried table must be fully qualified in the polardbx_sls.<table_name> format. Only the following tables are supported: polardbx_sls.polardbx_log (kernel logs), polardbx_sls.slow_detail_log (slow query logs), polardbx_sls.slow_trans_log (slow transaction logs), and polardbx_sls.sql_audit_log (audit logs). Multi-statements, write operations, locks, user variables, dynamic placeholders, and reserved hints are not supported",
       "help_zh": "要执行的只读查询语句。仅支持单条 MySQL SELECT；查询表必须使用 polardbx_sls.<表名> 全限定形式，并且仅限 polardbx_sls.polardbx_log（内核日志）、polardbx_sls.slow_detail_log（慢日志）、polardbx_sls.slow_trans_log（慢事务日志）和 polardbx_sls.sql_audit_log（审计日志）。不支持多语句、写操作、锁、用户变量、动态占位符或保留 Hint",
+      "importance_score": 1.0,
       "location": "query",
       "max_length": "65536",
       "name": "sql",
@@ -66,8 +69,9 @@
     },
     {
       "example": "1000",
-      "help_en": "The maximum number of result rows to return for this request. Valid values: 1 to 10000. If this parameter is not specified, no additional row limit is applied to the SQL statement submitted by the caller. The result is still subject to the server-side SSE upper limit of 10000 rows and the top-level LIMIT clause in the SQL statement",
+      "help_en": "The maximum number of result rows to return for this request. Valid values: 1 to 10000. If this parameter is not specified, the SQL statement submitted by the caller is not additionally restricted, but it is still subject to the server-side Server-Sent Events (SSE) limit of 10,000 rows and the top-level LIMIT clause in the SQL statement",
       "help_zh": "本次请求最多返回的结果行数。取值范围为 1～10000；未传时不额外收紧调用方 SQL，仍受服务端 SSE 上限 10000 行和 SQL 顶层 LIMIT 约束",
+      "importance_score": 1.0,
       "location": "query",
       "maximum": "10000",
       "minimum": "1",
@@ -89,12 +93,12 @@
         "properties": {
           "AccessDeniedDetail": {
             "backendName": "accessDeniedDetail",
-            "description_en": "The details of the access denial",
+            "description_en": "The details of the access denied error",
             "description_zh": "无权限访问详情",
             "properties": {
               "AuthAction": {
                 "backendName": "AuthAction",
-                "description_en": "As described above",
+                "description_en": "The authenticated action",
                 "description_zh": "说明如上",
                 "example": "polardbx:QueryColumnarLogSSE",
                 "type": "string"
@@ -115,7 +119,7 @@
               },
               "AuthPrincipalType": {
                 "backendName": "AuthPrincipalType",
-                "description_en": "The identity type used for authentication in the request. Valid values:\nSubUser: RAM user.\nAssumedRoleUser: RAM role.\nFederated: SSO federated identity",
+                "description_en": "The type of identity used for authentication in the request. Valid values:\nSubUser: RAM user.\nAssumedRoleUser: RAM role.\nFederated: SSO federated identity",
                 "description_zh": "请求中用于鉴权的身份类型。具体取值为：\nRAM 用户：SubUser\nRAM 角色：AssumedRoleUser\nSSO 联合身份：Federated",
                 "example": "222",
                 "type": "string"
@@ -129,7 +133,7 @@
               },
               "NoPermissionType": {
                 "backendName": "NoPermissionType",
-                "description_en": "The type of the permission denial",
+                "description_en": "The type of the denied permission",
                 "description_zh": "无权限类型",
                 "example": "ImplicitDeny",
                 "type": "string"
@@ -147,7 +151,7 @@
           },
           "AppliedOffset": {
             "backendName": "appliedOffset",
-            "description_en": "Returned only when Type is EOF. The top-level SQL LIMIT offset actually applied by the service. The value is 0 if the SQL statement does not specify an offset",
+            "description_en": "This field is returned only when Type is EOF. The top-level SQL LIMIT offset actually applied by the service. If no offset is specified in the SQL statement, the value is 0",
             "description_zh": "仅在 Type 为 EOF 时返回。服务实际应用的顶层 SQL LIMIT 偏移量；SQL 未指定偏移量时为 0",
             "example": "0",
             "format": "int64",
@@ -156,7 +160,7 @@
           },
           "AppliedRowLimit": {
             "backendName": "appliedRowLimit",
-            "description_en": "Returned only when Type is EOF. The maximum number of rows actually applied by the service after combining the top-level SQL LIMIT, MaxResultRows, and the current service policy. This value does not include the extra row used to detect HasMore",
+            "description_en": "This field is returned only when Type is EOF. The maximum number of rows to return that is actually applied by the service based on the top-level SQL LIMIT, MaxResultRows, and the current service policy. This value does not include the extra row used to probe HasMore",
             "description_zh": "仅在 Type 为 EOF 时返回。服务综合 SQL 顶层 LIMIT、MaxResultRows 和当前服务策略后实际应用的最大返回行数，不包含用于探测 HasMore 的额外一行",
             "example": "1000",
             "format": "int64",
@@ -165,7 +169,7 @@
           },
           "Code": {
             "backendName": "code",
-            "description_en": "The stable error code. This field is returned only when Type is ERROR. Handle errors based on this field instead of relying on the Message text",
+            "description_en": "The stable error code. This field is returned only when Type is ERROR. The caller must handle errors based on this field instead of relying on the Message text",
             "description_zh": "稳定错误码，仅在 Type 为 ERROR 时返回。调用方应根据该字段处理错误，不要依赖 Message 文本",
             "example": "InternalError",
             "type": "string",
@@ -173,7 +177,7 @@
           },
           "HasMore": {
             "backendName": "hasMore",
-            "description_en": "Returned only when Type is EOF. Indicates whether the service or API row limit truncated the SQL statement submitted by the caller. A value of false when the SQL statement completes with a smaller LIMIT does not indicate that no more data exists in the underlying table",
+            "description_en": "This field is returned only when Type is EOF. Specifies whether the SQL statement submitted by the caller was truncated by the service or API row limit. If the smaller LIMIT in the SQL statement itself is fully executed, the value is false. This does not mean that there is no more data in the underlying table",
             "description_zh": "仅在 Type 为 EOF 时返回。表示服务或 API 行数边界是否截断了调用方提交的 SQL；SQL 自身较小的 LIMIT 完整执行时为 false，不代表底层表中没有更多数据",
             "example": "False",
             "type": "boolean",
@@ -189,14 +193,14 @@
           },
           "Partial": {
             "backendName": "partial",
-            "description_en": "Indicates whether at least one RECORD event was sent before the ERROR occurred. A value of true indicates that the results already received by the caller are incomplete and should not be treated as complete query results",
+            "description_en": "Specifies whether at least one RECORD event was sent before the ERROR occurred. A value of true indicates that the results received by the caller are incomplete and must not be used as complete query results",
             "description_zh": "发生 ERROR 前是否已经发送过至少一个 RECORD 事件。true 表示调用方已收到的结果不完整，不应当作完整查询结果使用",
             "type": "boolean",
             "visibility": "Public"
           },
           "QueryElapsedTimeMilliseconds": {
             "backendName": "queryElapsedTimeMilliseconds",
-            "description_en": "Returned only when Type is EOF. The elapsed time in milliseconds from the start of JDBC statement execution to the completion of reading the last result row or probe row",
+            "description_en": "This field is returned only when Type is EOF. The time elapsed from the start of the JDBC statement execution to the reading of the last returned row or probe row, in milliseconds",
             "description_zh": "仅在 Type 为 EOF 时返回。从 JDBC 语句开始执行到读取完最后一条返回行或探测行的耗时，单位为毫秒",
             "example": "125",
             "format": "int64",
@@ -205,7 +209,7 @@
           },
           "QueryId": {
             "backendName": "queryId",
-            "description_en": "The unique identifier generated by the service for this JDBC query. All events in the same SSE stream share the same QueryId",
+            "description_en": "The unique identifier generated by the service for this JDBC query. All events in the same SSE stream use the same QueryId",
             "description_zh": "服务为本次 JDBC 查询生成的唯一标识。同一 SSE 流的所有事件使用相同的 QueryId",
             "example": "5d3d88ea-3df0-4c2d-a8bb-2ec423b86b56",
             "type": "string",
@@ -213,17 +217,17 @@
           },
           "Records": {
             "backendName": "records",
-            "description_en": "Returned only when Type is RECORD. A batch of query results carried by this event. Each row is a JSON key-value object that maps column names to text values. SQL NULL is encoded as the string null",
+            "description_en": "This field is returned only when Type is RECORD. A batch of query results carried by this event. Each row is a JSON key-value object that maps column names to text values. SQL NULL is strictly encoded as the string null",
             "description_zh": "仅在 Type 为 RECORD 时返回。本事件携带的一批查询结果；每行是列名到文本值的 JSON 键值对象，SQL NULL 固定编码为字符串 null",
             "itemName": "Records",
             "items": {
               "additionalProperties": {
-                "description_en": "The value of a single column in the query result. All scalars are returned as strings. SQL NULL is encoded as the string null. An empty string remains an empty string",
+                "description_en": "The value of a single column in the query results. All scalars are returned as strings. SQL NULL is always encoded as the string null, and empty strings remain empty strings",
                 "description_zh": "查询结果中的单个列值。所有标量均以字符串返回；SQL NULL 固定编码为字符串 null，空字符串保持为空字符串",
                 "example": "null",
                 "type": "string"
               },
-              "description_en": "The data table field",
+              "description_en": "The data table fields",
               "description_zh": "数据表字段",
               "example": "{\"key\":\"null\"}",
               "type": "object"
@@ -233,7 +237,7 @@
           },
           "RecordsSizeBytes": {
             "backendName": "recordsSizeBytes",
-            "description_en": "Returned only when Type is EOF. The total UTF-8 byte size of all returned row JSON objects. This value does not include arrays, SSE frames, or fixed response fields",
+            "description_en": "This field is returned only when Type is EOF. The sum of the UTF-8 byte sizes of the JSON objects for all returned rows. This value does not include arrays, SSE frames, and fixed response fields",
             "description_zh": "仅在 Type 为 EOF 时返回。所有已返回行的 JSON 对象 UTF-8 字节数之和，不包含数组、SSE 帧和固定响应字段",
             "example": "8192",
             "format": "int64",
@@ -242,7 +246,7 @@
           },
           "RequestId": {
             "backendName": "requestId",
-            "description_en": "The request ID. The same ID is used across all stages of the request, including access, authentication, routing, query execution, and all SSE events, to facilitate end-to-end troubleshooting",
+            "description_en": "The request ID. The same ID is used for all SSE events of the same request, from access, authentication, and routing to querying, to facilitate end-to-end troubleshooting",
             "description_zh": "请求 ID。同一请求从接入、鉴权、路由、查询到所有 SSE 事件均使用该 ID，便于全链路排查",
             "example": "C457B28E-9CAB-4B77-B5C6-5D71B7870B6E",
             "type": "string",
@@ -250,7 +254,7 @@
           },
           "Retryable": {
             "backendName": "retryable",
-            "description_en": "Indicates whether the current ERROR is suitable for retry. A value of true indicates that you can retry the request based on the suggestion returned with the error. A value of false indicates that you need to modify the request or contact the service team for troubleshooting",
+            "description_en": "Specifies whether the current ERROR is suitable for a retry. A value of true indicates that you can retry the request based on the suggestions returned in the error. A value of false indicates that you must modify the request or let the server troubleshoot the issue first",
             "description_zh": "当前 ERROR 是否适合重试。true 表示可按错误返回的建议重试；false 表示应先修改请求或由服务端排查",
             "example": "true",
             "type": "boolean",
@@ -258,7 +262,7 @@
           },
           "ReturnedRowCount": {
             "backendName": "returnedRowCount",
-            "description_en": "Returned only when Type is EOF. The total number of result rows actually returned in this SSE stream",
+            "description_en": "This field is returned only when Type is EOF. The total number of result rows actually returned in this SSE stream",
             "description_zh": "仅在 Type 为 EOF 时返回。本次 SSE 流实际返回的结果总行数",
             "example": "100",
             "format": "int64",
@@ -267,7 +271,7 @@
           },
           "Sequence": {
             "backendName": "sequence",
-            "description_en": "The sequence number of the RECORD event, starting from 1 and incrementing. This field indicates the event order and does not represent the result row offset",
+            "description_en": "The sequence number of the RECORD event, which increments from 1. This field indicates the event sequence, not the result row offset",
             "description_zh": "RECORD 事件的顺序号，从 1 开始递增。该字段表示事件顺序，不表示结果行偏移量",
             "example": "1",
             "format": "int64",
@@ -276,7 +280,7 @@
           },
           "Type": {
             "backendName": "type",
-            "description_en": "The SSE event type. RECORD carries a batch of query results. EOF indicates that the query has completed. ERROR indicates that the query ended with an exception",
+            "description_en": "The Server-Sent Events (SSE) event type. RECORD carries a batch of query results. EOF indicates that the query is completely finished. ERROR indicates that the query ends abnormally",
             "description_zh": "SSE 事件类型。RECORD 携带一批查询结果；EOF 表示查询完整结束；ERROR 表示查询异常结束",
             "example": "RECORD",
             "type": "string",
