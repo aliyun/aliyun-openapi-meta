@@ -3,7 +3,7 @@
   "cmd_full_name": "agentcore update-workspace",
   "cmd_name": "update-workspace",
   "deprecated": false,
-  "description_en": "Updates the name or network configuration of a workspace. Only workspaces in the Initialized state can be updated. The Status, TenantId, and RegionId fields are maintained by the server and cannot be modified through this operation",
+  "description_en": "Updates the name or network configuration of a workspace. Only workspaces in the Initialized state can be updated. Status, TenantId, and RegionId are maintained by the server and cannot be modified through this operation",
   "description_zh": "更新工作空间名称或网络配置。只有状态为 Initialized 的工作空间允许更新。Status、TenantId 和 RegionId 由服务端维护，不允许通过本接口修改",
   "kebab_example": "aliyun agentcore update-workspace --workspace-id ws-123456 --region cn-hangzhou",
   "method": "PATCH|PUT",
@@ -26,7 +26,6 @@
       "example": "ws-123456",
       "help_en": "The workspace ID",
       "help_zh": "工作空间 ID",
-      "importance_score": 1.0,
       "location": "path",
       "name": "workspace_id",
       "options": [
@@ -40,7 +39,7 @@
       "fields": [
         {
           "example": "production-agents-v2",
-          "help_en": "The updated name of the workspace",
+          "help_en": "The updated workspace name",
           "help_zh": "更新后的工作空间名称",
           "name": "name",
           "options": [
@@ -54,7 +53,19 @@
           "fields": [
             {
               "example": "true",
-              "help_en": "Specifies whether to allow public outbound access from the platform. If this parameter is not specified, the original value is retained. Disabling this feature asynchronously cascades to disable the public network access for agents. Re-enabling this feature does not automatically restore the agent switch. This parameter only controls whether the latest versions of managed and custom agents use the public outbound endpoint of the platform. It does not control fixed historical versions, model or MCP proxy endpoints, or the public outbound endpoint of the user VPC",
+              "help_en": "Specifies whether to enable private ingress. A VPC must be bound when this feature is enabled. If this parameter is not specified, the original value is retained",
+              "help_zh": "是否开启私网入向。开启时需绑定 VPC，未传时保留原值",
+              "name": "private_ingress_enabled",
+              "options": [
+                "--private-ingress-enabled"
+              ],
+              "raw_name": "privateIngressEnabled",
+              "required": false,
+              "type": "bool"
+            },
+            {
+              "example": "true",
+              "help_en": "Specifies whether to allow public egress access from the platform. If this parameter is not specified, the original value is retained. Disabling this feature asynchronously cascades to disable the public network switch for agents. Re-enabling this feature does not automatically restore the agent switch. This parameter only controls whether the latest versions of managed and custom agents use the public egress of the platform. It does not control fixed historical versions, model or MCP proxy egress, or the public egress of the user VPC",
               "help_zh": "未传时保留原值。关闭将异步级联关闭 Agent 公网开关；重新开启不自动恢复 Agent 开关。仅控制托管及自定义 Agent 最新版本使用平台公网出口；不控制固定历史版本、模型/MCP 代理出口和用户 VPC 自身公网出口",
               "name": "public_egress_enabled",
               "options": [
@@ -66,7 +77,7 @@
             },
             {
               "example": "true",
-              "help_en": "Specifies whether to allow public inbound access. If this parameter is not specified, the original value is retained. This parameter can be modified together with PublicEgressEnabled and takes effect asynchronously through a unified task. After this feature is disabled, the public inbound endpoints of all agent endpoints in the workspace are closed. After this feature is re-enabled, the original public inbound endpoints are restored. INNER_DIRECT and user VPC inbound endpoints are not affected. Collaboration and Element Web endpoints are not controlled by this parameter. If this parameter is set to false, the workspace VPC must be enabled. The validation is based on the merged network configuration of the existing configuration and the current request. If the existing VPC configuration remains enabled, you can set publicIngressEnabled to false without repeatedly submitting the VPC configuration",
+              "help_en": "Specifies whether to allow public ingress access. If this parameter is not specified, the original value is retained. This parameter can be modified together with PublicEgressEnabled in the same request and takes effect asynchronously through a unified task. After this feature is disabled, the public ingress for all agent endpoints in the workspace is closed. After it is re-enabled, the original public ingress is restored. INNER_DIRECT and user VPC ingress are not affected. Collaboration and Element Web ingress are not controlled by this parameter. When this parameter is set to false, the workspace VPC must be enabled. Validation is performed based on the merged network configuration of the existing configuration and the current request. If the existing VPC configuration remains enabled, you can submit only publicIngressEnabled=false without repeatedly submitting the VPC configuration",
               "help_zh": "未传时保留原值。可与 PublicEgressEnabled 同次修改，通过统一任务异步生效。关闭后工作空间内所有 Agent Endpoint 的公网入口关闭，重新开启后恢复原公网入口；INNER_DIRECT 和用户 VPC 入口不受影响，协作及 Element Web 入口不在控制范围内。设置为 false 时，工作空间 VPC 必须已启用。按已有配置与本次请求合并后的网络配置校验；已有 VPC 配置保持启用时，可只提交 publicIngressEnabled=false，无需重复提交 VPC 配置",
               "name": "public_ingress_enabled",
               "options": [
@@ -94,7 +105,7 @@
                   "element": {
                     "type": "string"
                   },
-                  "help_en": "The list of vSwitch IDs. When VPC networking is enabled, the list must contain at least one vSwitch, and all vSwitches must belong to the VPC specified by VpcId",
+                  "help_en": "The list of vSwitch IDs. When VPC networking is enabled, at least one vSwitch must be included, and all vSwitches must belong to the VPC specified by VpcId",
                   "help_zh": "交换机 ID 列表，开启 VPC 网络时至少包含一个交换机，且所有交换机必须属于 VpcId 指定的 VPC",
                   "name": "vswitchids",
                   "options": [
@@ -117,7 +128,7 @@
                   "type": "string"
                 }
               ],
-              "help_en": "The VPC network configuration of the user",
+              "help_en": "The user VPC network configuration",
               "help_zh": "用户 VPC 网络配置",
               "name": "vpc",
               "options": [
@@ -128,7 +139,7 @@
               "type": "object"
             }
           ],
-          "help_en": "The updated network configuration of the workspace",
+          "help_en": "The updated workspace network configuration",
           "help_zh": "更新后的工作空间网络配置",
           "name": "network_configuration",
           "options": [
@@ -139,9 +150,8 @@
           "type": "object"
         }
       ],
-      "help_en": "The request body for updating a workspace",
+      "help_en": "The update workspace request body",
       "help_zh": "更新工作空间请求体",
-      "importance_score": 1.0,
       "location": "formData",
       "name": "body",
       "options": [
@@ -156,7 +166,6 @@
       "example": "workspace-update-20260805-001",
       "help_en": "The client idempotency token",
       "help_zh": "客户端幂等标识",
-      "importance_score": 1.0,
       "location": "query",
       "name": "client_token",
       "options": [
@@ -194,7 +203,7 @@
             "properties": {
               "authorizationStatus": {
                 "backendName": "authorizationStatus",
-                "description_en": "The authorization status of OSS storage",
+                "description_en": "The OSS storage authorization status",
                 "description_zh": "OSS 存储授权状态",
                 "enum": [
                   "NOT_REQUIRED",
@@ -234,6 +243,15 @@
                 "description_en": "The workspace network configuration",
                 "description_zh": "工作空间网络配置",
                 "properties": {
+                  "privateIngressEnabled": {
+                    "backendName": "privateIngressEnabled",
+                    "description_en": "The configuration value of the private ingress switch",
+                    "description_zh": "私网入向开关的配置值",
+                    "example": "true",
+                    "title_en": "是否开启私网入口访问",
+                    "title_zh": "是否开启私网入口访问",
+                    "type": "boolean"
+                  },
                   "publicEgressEnabled": {
                     "backendName": "publicEgressEnabled",
                     "description_en": "Returns the target configuration value. Updating indicates that the change is still in progress, and UpdateFailed indicates that the current change failed. This parameter only controls whether the latest versions of managed and custom agents use the public egress of the platform. It does not control fixed historical versions, model or MCP proxy egress, or the public egress of the user VPC",
@@ -245,7 +263,7 @@
                   },
                   "publicIngressEnabled": {
                     "backendName": "publicIngressEnabled",
-                    "description_en": "Returns the target configuration value. Updating indicates that the change is in progress, and UpdateFailed indicates that the change failed. When disabled, the public ingress for all agent endpoints in the workspace is closed, and the original public ingress is restored when re-enabled. INNER_DIRECT and user VPC ingress are not affected. Collaboration and Element Web ingress are not controlled by this parameter",
+                    "description_en": "Returns the target configuration value. Updating indicates that the change is in progress, and UpdateFailed indicates that the change failed. After this parameter is disabled, the public ingress of all agent endpoints in the workspace is disabled. After it is re-enabled, the original public ingress is restored. INNER_DIRECT and user VPC ingress are not affected. Collaboration and Element Web ingress are not controlled by this parameter",
                     "description_zh": "返回配置目标值；Updating 表示变更中，UpdateFailed 表示变更失败。关闭后工作空间内所有 Agent Endpoint 的公网入口关闭，重新开启后恢复原公网入口；INNER_DIRECT 和用户 VPC 入口不受影响，协作及 Element Web 入口不在控制范围内",
                     "example": "true",
                     "title_en": "是否允许公网入访问",
@@ -254,7 +272,7 @@
                   },
                   "vpc": {
                     "backendName": "vpc",
-                    "description_en": "The VPC network configuration of the user",
+                    "description_en": "The user VPC network configuration",
                     "description_zh": "用户 VPC 网络配置",
                     "properties": {
                       "enabled": {
@@ -302,7 +320,7 @@
               },
               "regionId": {
                 "backendName": "regionId",
-                "description_en": "The ID of the region where the workspace resides",
+                "description_en": "The region ID of the workspace",
                 "description_zh": "工作空间所在的地域 ID",
                 "example": "cn-hangzhou",
                 "title_en": "工作空间所在的地域 ID",
