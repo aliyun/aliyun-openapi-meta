@@ -49,7 +49,8 @@
       "element": {
         "type": "string"
       },
-      "help_en": "The environment type of the queue",
+      "example": "[\"dev\"]",
+      "help_en": "The queue environment types",
       "help_zh": "队列环境类型",
       "location": "body",
       "name": "environments",
@@ -65,7 +66,8 @@
       "element": {
         "type": "string"
       },
-      "help_en": "The list of GPU instance types",
+      "example": "[\"ecs.gn7i-c16g1.4xlarge\"]",
+      "help_en": "The list of GPU models",
       "help_zh": "gpu机型列表",
       "location": "body",
       "name": "gpu_spec",
@@ -92,10 +94,11 @@
       "type": "string"
     },
     {
+      "example": "{\"cu\":20,\"maxCu\":50,\"exclusive\":true,\"minCu\":10}",
       "fields": [
         {
           "example": "1000",
-          "help_en": "The maximum resource limit for the workspace queue",
+          "help_en": "The upper limit of resources for the workspace queue",
           "help_zh": "工作空间队列资源上限",
           "name": "cu",
           "options": [
@@ -104,6 +107,18 @@
           "raw_name": "cu",
           "required": false,
           "type": "int"
+        },
+        {
+          "example": "true",
+          "help_en": "Specifies whether the CPU subqueue is declared as exclusive. If set to true, the queue reserves minCu CUs (requires 1 ≤ minCu ≤ cu or maxCu; missing or out-of-bounds values are rejected by the backend with a 400 error), and the corresponding quota is deducted from the minimum quota of the workspace root. If set to false or not provided, the minimum quota of the queue is always 0, which is consistent with the historical semantics since version 1.23.0. Only CPU subqueues participate in this semantics: parent_queue and GPU queues ignore this field, and the minCu value passed for non-exclusive queues is treated as 0. This value is stored in the database as user intent (workspace_queue.exclusive), and the actual reserved amount is carried by minResource.cpu. The exclusive flag delivered to the scheduling side is only allowed to appear on the workspace root quota. It is derived by the backend based on whether there are direct CPU subqueues declared as exclusive, and is not delivered along with the subqueues",
+          "help_zh": "CPU 子队列是否声明独占。true 时该队列预留 minCu 个 CU（要求 1 ≤ minCu ≤ cu/maxCu，缺失或越界由后端以 400 拒绝），并从工作空间根配额的 min 里占掉相应额度；false 或不传时该队列 min 恒为 0，与 1.23.0 起的历史语义一致。仅 CPU 子队列参与该语义：parent_queue 与 GPU 队列忽略该字段，非独占时传入的 minCu 按 0 处理。该值作为用户意图落库（workspace_queue.exclusive），真实预留量由 minResource.cpu 承载；下发到调度侧的独占标记只允许出现在工作空间根配额上，由后端按「是否存在声明独占的直接 CPU 子队列」派生，不随子队列下发",
+          "name": "exclusive",
+          "options": [
+            "--exclusive"
+          ],
+          "raw_name": "exclusive",
+          "required": false,
+          "type": "bool"
         },
         {
           "example": "100",
@@ -139,6 +154,18 @@
             "--max-cu"
           ],
           "raw_name": "maxCu",
+          "required": false,
+          "type": "int"
+        },
+        {
+          "example": "10",
+          "help_en": "The reserved amount (minimum CUs) for an exclusive queue. The cu and maxCu parameters still represent the upper limit. This parameter is valid only when exclusive is set to true, and must meet the condition 1 ≤ minCu ≤ cu or maxCu. If exclusive is not set to true, this value is ignored and treated as 0. The minimum quota for non-exclusive queues is always 0",
+          "help_zh": "独占队列的预留量（min cu）；cu/maxCu 仍表达上限。仅 exclusive=true 时有意义，且必须 1 ≤ minCu ≤ cu/maxCu；exclusive 非 true 时该值被忽略（按 0 处理），非独占队列 min 恒为 0",
+          "name": "min_cu",
+          "options": [
+            "--min-cu"
+          ],
+          "raw_name": "minCu",
           "required": false,
           "type": "int"
         }
@@ -187,7 +214,6 @@
       "example": "cn-hangzhou",
       "help_en": "The region ID",
       "help_zh": "区域ID",
-      "importance_score": 1.0,
       "location": "query",
       "name": "region_id",
       "options": [
@@ -203,8 +229,10 @@
   "protocol": "HTTP|HTTPS",
   "responses": {
     "200": {
+      "description_en": "返回数据",
+      "description_zh": "返回数据",
       "schema": {
-        "description_en": "The response data",
+        "description_en": "The returned data",
         "description_zh": "返回数据",
         "properties": {
           "RequestId": {
