@@ -53,7 +53,7 @@
     },
     {
       "example": "f8f44dc6cf369a017d56b7197eb4fb5ac4bbb6b09a92b9b41999541fxxxxxxxx",
-      "help_en": "The conflict snapshot hash, which is used to prevent concurrent dirty overwrites when you confirm to overwrite. You can obtain this value by first setting dryRun to true and extracting it from the response.\n\nYou do not need to specify this parameter in the following scenarios: no conflicts exist; you only perform a dry run by setting dryRun to true; or you do not confirm overwriting by setting overwrite to false.\n\nIf you set dryRun to false and overwrite to true but do not specify this parameter or the parameter expires and does not match, the backend returns accepted=false along with a new conflict preview. In this case, you must perform a dry run again to confirm the new conflicts",
+      "help_en": "The conflict snapshot hash, used to prevent concurrent dirty overwrites when confirming an overwrite. You can obtain this value by first executing a dry run with dryRun=true and extracting it from the returned data.\n\nYou do not need to specify this parameter in the following scenarios: no conflicts exist, you are only performing a dry run with dryRun=true, or overwrite=false, meaning you do not confirm the overwrite.\n\nIf dryRun=false and overwrite=true but this parameter is not provided or has expired and does not match, the backend returns accepted=false along with a new conflict preview. You must perform a dry run again to confirm the new conflicts",
       "help_zh": "冲突快照哈希，用于“确认覆盖时防并发脏覆盖”。通过先执行dryRun=true在返回数据提取。\n\n当以下情况不需要填写：没有冲突；只是dryRun=true预检；overwrite=false，即不确认覆盖。\n\n当当dryRun = false且overwrite=true时不带改参数或者该参数过期不匹配，后端会返回：accepted=false并带新的冲突预览，需要重新执行dryrun确认新的冲突",
       "location": "body",
       "name": "conflict_hash",
@@ -70,8 +70,9 @@
         "type": "string"
       },
       "example": "group1,group2",
-      "help_en": "The IDs of the consumer groups to which the rule is bound. This parameter is used when subjectType is set to consumer_group and cannot be specified together with consumerIds",
+      "help_en": "The list of consumer group IDs to which the rule is bound",
       "help_zh": "绑定规则的消费者组ID列表",
+      "importance_score": 0.5,
       "location": "body",
       "name": "consumer_group_ids",
       "options": [
@@ -87,9 +88,8 @@
         "type": "string"
       },
       "example": "1001,1002,1003",
-      "help_en": "The IDs of the consumers to which the rule is bound. You can specify up to 1,000 consumers in a single request",
+      "help_en": "The list of consumer IDs to which the rule is bound. You can specify up to 1,000 consumers in a single request",
       "help_zh": "绑定规则的消费者ID列表。单次最多可操作 1000 个消费者",
-      "importance_score": 1.0,
       "location": "body",
       "name": "consumer_ids",
       "options": [
@@ -102,9 +102,9 @@
     },
     {
       "example": "false",
-      "help_en": "Specifies whether to perform only a dry run without saving or delivering the actual configuration. This is used to check whether conflicting rules exist on the bound consumption subjects. A single consumption subject cannot be configured with two natural period quotas of the same period. For example, a consumption subject that already has a natural day quota cannot be added with another natural day quota rule",
+      "help_en": "Specifies whether to perform only a dry run without saving the configuration to the database or delivering it. This is used to check whether conflicting rules exist on the bound consumption subjects. A single consumption subject cannot be configured with two natural period quotas of the same period. For example, you cannot add another natural day quota rule to a consumption subject that already has a natural day quota",
       "help_zh": "是否仅预检（预检不下发实际配置），用于检查绑定的消费主体上是否存在冲突的规则（同一消费主体不能配置两个相同周期的自然周期配额，例如已有自然日配额的消费主体不能再新增一个自然日配额规则）",
-      "importance_score": 0.5,
+      "importance_score": 1.0,
       "location": "body",
       "name": "dry_run",
       "options": [
@@ -119,7 +119,7 @@
       "example": "false",
       "help_en": "Specifies whether to allow overwriting when a conflict occurs. If overwriting is allowed, the conflicting subjects (consumers or consumer groups) are unbound from the old rule and bound to the new rule",
       "help_zh": "冲突时是否允许覆盖。注意如果选择允许覆盖，冲突主体（消费者或消费者组）会从旧规则解绑并绑定到新规则",
-      "importance_score": 0.5,
+      "importance_score": 1.0,
       "location": "body",
       "name": "overwrite",
       "options": [
@@ -132,8 +132,9 @@
     },
     {
       "example": "10",
-      "help_en": "The period multiplier in days. This parameter is required for custom period rules and applies when windowAlignment is set to epoch. Valid values: 1 to 106751. Do not set this parameter for natural periods",
+      "help_en": "The period multiplier. This parameter applies to custom period rules",
       "help_zh": "周期倍数。该参数针对自定义周期规则",
+      "importance_score": 0.5,
       "location": "body",
       "name": "period_multiplier",
       "options": [
@@ -151,7 +152,7 @@
         "month"
       ],
       "example": "week",
-      "help_en": "The period type. For natural periods, valid values are day, week, and month. For custom periods, only day is supported",
+      "help_en": "The period type. For a natural period, valid values are day, week, and month. For a custom period, only day is supported",
       "help_zh": "周期类型。自然周期支持按日、周、月统计，取值为 day、week 或 month；自定义周期仅支持按日统计，固定取值为 day",
       "importance_score": 1.0,
       "location": "body",
@@ -170,7 +171,7 @@
         "credit"
       ],
       "example": "token",
-      "help_en": "The quota dimension or limit type. Valid values: token, credit",
+      "help_en": "The quota dimension or limit type. Valid values: token and credit",
       "help_zh": "配额维度/限制类型，目前支持token、credit",
       "importance_score": 1.0,
       "location": "body",
@@ -219,8 +220,9 @@
         "consumer_group"
       ],
       "example": "consumer_group",
-      "help_en": "The subject type of the rule. Valid values: consumer, consumer_group. Default value: consumer",
+      "help_en": "The subject type of the rule. Valid values: consumer and consumer_group. Default value: consumer",
       "help_zh": "规则主体类型。consumer代表消费者；consumer_group代表消费者组。不传时默认为consumer",
+      "importance_score": 0.5,
       "location": "body",
       "name": "subject_type",
       "options": [
@@ -233,9 +235,9 @@
     },
     {
       "example": "UTC+8",
-      "help_en": "The time zone for the natural period in UTC+x format",
+      "help_en": "The time zone for the natural period, in UTC+x format",
       "help_zh": "自然周期对应的时区(UTC+x格式)",
-      "importance_score": 0.8,
+      "importance_score": 0.5,
       "location": "body",
       "name": "timezone",
       "options": [
@@ -248,9 +250,9 @@
     },
     {
       "example": "calendar",
-      "help_en": "The reset period type. A natural period starts from the beginning of a natural day, week, or month. A custom period starts when the rule is delivered. Valid values: calendar, epoch",
+      "help_en": "The reset period type. A value of calendar indicates a natural period, which takes effect from the start of a natural day, month, or week. A value of epoch indicates a custom period, which takes effect when the rule is delivered",
       "help_zh": "重置周期类型。支持自然周期（windowAlignment=calendar）和自定义周期（windowAlignment=epoch）",
-      "importance_score": 0.9,
+      "importance_score": 1.0,
       "location": "body",
       "name": "window_alignment",
       "options": [
@@ -288,7 +290,7 @@
             "properties": {
               "accepted": {
                 "backendName": "accepted",
-                "description_en": "Indicates whether the semantics of the write request are accepted by the system. When dryRun is set to true, a value of true indicates only that the dry run is accepted, not that the data is saved. If a formal write request returns false, it indicates that the data is not saved due to conflicts. In this case, check conflictPreview. A value of false typically occurs in retryable scenarios such as unconfirmed conflict overwrites",
+                "description_en": "Indicates whether the semantics of this write request can be accepted by the system. A value of false typically occurs in retryable scenarios, such as when a conflict is not confirmed for overwriting. When dryRun=true, a value of true only indicates that the dry run is accepted, not that the data is saved. When a formal write returns false, it indicates that the data is not saved due to a conflict, and you should check the conflictPreview",
                 "description_zh": "本次写请求语义是否可被系统接收，false 常见于冲突未确认覆盖等可重试场景",
                 "example": "true",
                 "title_en": "是否接受请求。dryRun=true时仅表示预检已受理，不表示已保存；正式写入返回false时表示因冲突未保存，应检查conflictPreview。",
@@ -315,13 +317,13 @@
                     "description_zh": "冲突的主体（消费者或消费者组）列表",
                     "itemName": "items",
                     "items": {
-                      "description_en": "The details of the conflicting subject (consumer or consumer group)",
+                      "description_en": "The details of a conflicting subject (consumer or consumer group)",
                       "description_zh": "冲突的主体（消费者或消费者组）详情",
                       "properties": {
                         "conflictPeriodType": {
                           "backendName": "conflictPeriodType",
                           "deprecated": true,
-                          "description_en": "The period type of the existing conflicting rule on the consumption subject. This is a legacy field. Use periodType in the actual response instead. This field is not guaranteed to be returned. A value of day, week, or month indicates that the period of the existing conflicting rule is day, week, or month",
+                          "description_en": "The period type of the existing conflicting rule on the consumption subject. This is a legacy field. Use periodType in the actual response instead. This field is not guaranteed to be returned. A value of day, week, or month indicates that the period of the existing conflicting rule on the consumption subject is day, week, or month, respectively",
                           "description_zh": "消费主体上已有冲突规则的周期类型。conflictPeriodType  = \"day\"/\"week\"/\"month\"分别表示消费主体已有冲突规则的周期为日/周/月",
                           "example": "week",
                           "title_en": "历史声明字段，请使用实际响应中的periodType；本字段不保证返回。",
@@ -330,7 +332,7 @@
                         },
                         "conflictType": {
                           "backendName": "conflictType",
-                          "description_en": "The type of the existing conflicting rule on the consumption subject. A value of calendar indicates that the existing conflicting rule uses a natural period. A value of epoch indicates that the existing conflicting rule uses a custom period",
+                          "description_en": "The type of the existing conflicting rule on the consumption subject. A value of calendar indicates that the existing conflicting rule on the consumption subject is a natural period. A value of epoch indicates that the existing conflicting rule is a custom period",
                           "description_zh": "消费主体上已有冲突规则的类型。conflictType  = \"calendar\"表示消费主体已有冲突规则为自然周期；conflictType = \"epoch\"表示已有冲突规则为自定义周期",
                           "example": "calendar",
                           "title_en": "消费者上已有冲突规则的类型。conflictType  = \"calendar\"表示消费者已有冲突规则为自然周期；conflictType = \"epoch\"表示已有冲突规则为自定义周期。",
@@ -353,7 +355,7 @@
                         },
                         "periodType": {
                           "backendName": "periodType",
-                          "description_en": "The period type of the existing conflicting rule. Valid values: day, week, and month",
+                          "description_en": "The period type of the existing conflicting rule. Valid values: day, week, and month, which represent day, week, and month respectively",
                           "description_zh": "已有冲突规则的周期类型，day、week、month分别表示日、周、月",
                           "example": "day",
                           "title_en": "已有冲突规则的周期类型，day、week、month分别表示日、周、月。",
@@ -380,7 +382,7 @@
                         },
                         "subjectType": {
                           "backendName": "subjectType",
-                          "description_en": "The type of the conflicting subject. Valid values: consumer, consumer_group",
+                          "description_en": "The type of the conflicting subject. Valid values: consumer and consumer_group",
                           "description_zh": "冲突主体类型，取值为consumer或consumer_group",
                           "example": "consumer",
                           "title_en": "冲突主体类型，取值为consumer或consumer_group。",

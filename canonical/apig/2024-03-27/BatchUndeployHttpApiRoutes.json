@@ -3,8 +3,8 @@
   "cmd_full_name": "apig batch-undeploy-http-api-routes",
   "cmd_name": "batch-undeploy-http-api-routes",
   "deprecated": false,
-  "description_en": "批量下线HttpApi的路由",
-  "description_zh": "批量下线HttpApi的路由",
+  "description_en": "Takes routes offline in batches under a specified HTTP API while retaining route definitions. By default, the request is processed asynchronously. You can also process the request synchronously to wait for the offline result of each route",
+  "description_zh": "在指定 HTTP API 下批量下线路由，保留路由定义。默认异步受理，也可同步等待每条路由的下线结果",
   "kebab_example": "",
   "method": "POST",
   "multi_version": false,
@@ -28,9 +28,9 @@
   },
   "parameters": [
     {
-      "help_en": "The httpApiId",
-      "help_zh": "The httpApiId",
-      "importance_score": 1.0,
+      "example": "api-cqoub6tlhtgv****",
+      "help_en": "The ID of the HTTP API to which the routes belong. You can call ListHttpApis to query the ID",
+      "help_zh": "路由所属的 HTTP API ID。可通过 ListHttpApis 查询",
       "location": "path",
       "name": "http_api_id",
       "options": [
@@ -41,9 +41,9 @@
       "type": "string"
     },
     {
-      "help_en": "The async",
-      "help_zh": "The async",
-      "importance_score": 1.0,
+      "example": "true",
+      "help_en": "Specifies whether to take routes offline asynchronously. Default value: true. If you set this parameter to true, the acceptance result is returned. If you set this parameter to false, the system waits for the batch processing to complete",
+      "help_zh": "是否异步下线。默认为 true，返回本次受理结果。设为 false 时等待本批处理结束",
       "location": "body",
       "name": "async",
       "options": [
@@ -58,9 +58,9 @@
       "element": {
         "type": "string"
       },
-      "help_en": "The routeIds",
-      "help_zh": "The routeIds",
-      "importance_score": 1.0,
+      "example": "[\"hr-cr82undlhtgr01****\",\"hr-cr82undlhtgr02****\"]",
+      "help_en": "The list of route IDs to take offline. You can call ListHttpApiRoutes to query the IDs. If undeployAll is set to false or not specified, you must specify at least one route ID that belongs to the HTTP API. Duplicate IDs are processed only once",
+      "help_zh": "要下线的路由 ID 列表，可通过 ListHttpApiRoutes 查询。undeployAll 为 false 或未传时，至少填写一个属于该 HTTP API 的路由 ID。重复的 ID 只处理一次",
       "location": "body",
       "name": "route_ids",
       "options": [
@@ -72,8 +72,9 @@
       "type": "array"
     },
     {
-      "help_en": "The undeployAll",
-      "help_zh": "The undeployAll",
+      "example": "false",
+      "help_en": "Specifies whether to take all routes under the HTTP API offline. Default value: false. If you set this parameter to false, routes are selected based on routeIds. If you set this parameter to true, all routes are processed even if routeIds is specified",
+      "help_zh": "是否将该 HTTP API 下的全部路由作为下线目标。默认为 false，按 routeIds 选择。设为 true 时，即使传入 routeIds，也按全部路由处理",
       "location": "body",
       "name": "undeploy_all",
       "options": [
@@ -91,51 +92,87 @@
   "responses": {
     "200": {
       "schema": {
+        "description_en": "The response to the batch offline request. It includes the request ID, request status code, and route-specific results",
+        "description_zh": "批量下线请求的响应，包含请求 ID、请求状态码及逐路由结果",
+        "example": "{\"requestId\":\"3A164B87-7D8E-4C42-A818-110000000001\",\"code\":\"Ok\",\"data\":{\"results\":{\"hr-cr82undlhtgr01****\":{\"routeId\":\"hr-cr82undlhtgr01****\",\"status\":\"Pending\"},\"hr-cr82undlhtgr02****\":{\"routeId\":\"hr-cr82undlhtgr02****\",\"status\":\"Skipped\",\"skipReason\":\"route is NotDeployed based on the deploy status read in this batch, no undeploy action is required\"}},\"skippedCount\":1}}",
         "properties": {
           "code": {
             "backendName": "code",
+            "description_en": "The request status code. A value of Ok indicates that the request is successful. For the processing result of each route, see data.results",
+            "description_zh": "请求状态码。Ok 表示请求成功，每条路由的处理结果请查看 data.results",
+            "example": "Ok",
             "type": "string"
           },
           "data": {
             "backendName": "data",
+            "description_en": "The offline results and statistics of the routes in the current batch",
+            "description_zh": "本批路由的下线结果及数量统计",
+            "example": "{\"results\":{\"hr-cr82undlhtgr01****\":{\"routeId\":\"hr-cr82undlhtgr01****\",\"status\":\"Pending\"},\"hr-cr82undlhtgr02****\":{\"routeId\":\"hr-cr82undlhtgr02****\",\"status\":\"Skipped\",\"skipReason\":\"route is NotDeployed based on the deploy status read in this batch, no undeploy action is required\"}},\"skippedCount\":1}",
             "properties": {
               "failedCount": {
                 "backendName": "failedCount",
+                "description_en": "The number of routes that fail to be taken offline. This parameter is returned only in synchronous mode and is omitted in asynchronous mode",
+                "description_zh": "下线失败的路由数。仅在同步模式下返回，异步模式省略",
+                "example": "0",
                 "format": "int32",
                 "type": "integer"
               },
               "results": {
                 "additionalProperties": {
+                  "description_en": "The offline result corresponding to the route ID",
+                  "description_zh": "该路由 ID 对应的下线结果",
+                  "example": "{\"routeId\":\"hr-cr82undlhtgr01****\",\"status\":\"Pending\"}",
                   "properties": {
                     "errorMessage": {
                       "backendName": "errorMessage",
+                      "description_en": "The reason why the route fails to be taken offline or is rejected before acceptance. This parameter is returned when status is Failed or Rejected",
+                      "description_zh": "该路由下线失败或受理前被拒绝的原因，在 status 为 Failed 或 Rejected 时返回",
+                      "example": "ErrorType: Conflict, ErrorCode: UndeployRouteForbidden, Message: the route  orders is not allowed to undeploy when it's status is Deploying., Params: [orders Deploying]",
                       "type": "string"
                     },
                     "routeId": {
                       "backendName": "routeId",
+                      "description_en": "The route ID corresponding to the result. The value is the same as the key in results",
+                      "description_zh": "本条结果对应的路由 ID，与 results 中的键一致",
+                      "example": "hr-cr82undlhtgr01****",
                       "type": "string"
                     },
                     "skipReason": {
                       "backendName": "skipReason",
+                      "description_en": "The reason why the route is skipped. This parameter is returned only when status is Skipped",
+                      "description_zh": "跳过该路由的原因，仅在 status 为 Skipped 时返回",
+                      "example": "route is NotDeployed based on the deploy status read in this batch, no undeploy action is required",
                       "type": "string"
                     },
                     "status": {
                       "backendName": "status",
+                      "description_en": "The offline result of the route. In asynchronous mode, a value of Pending indicates that the request is accepted, and Rejected indicates that the request is rejected before acceptance. In synchronous mode, Succeeded indicates that the route is successfully taken offline, and Failed indicates that the route fails to be taken offline. In both modes, Skipped may be returned, which indicates that the route is already in the unpublished state and does not need to be taken offline",
+                      "description_zh": "该路由本次下线的结果。异步模式下，Pending 表示已受理，Rejected 表示受理前被拒绝。同步模式下，Succeeded 表示下线成功，Failed 表示下线失败。两种模式均可能返回 Skipped，表示路由已处于未发布状态，无需下线",
+                      "example": "Pending",
                       "type": "string"
                     }
                   },
                   "type": "object"
                 },
                 "backendName": "results",
+                "description_en": "The offline results returned by route ID. Each key corresponds to a target route",
+                "description_zh": "按路由 ID 返回的下线结果。每个键对应一条目标路由",
+                "example": "{\"hr-cr82undlhtgr01****\":{\"routeId\":\"hr-cr82undlhtgr01****\",\"status\":\"Pending\"},\"hr-cr82undlhtgr02****\":{\"routeId\":\"hr-cr82undlhtgr02****\",\"status\":\"Skipped\",\"skipReason\":\"route is NotDeployed based on the deploy status read in this batch, no undeploy action is required\"}}",
                 "type": "object"
               },
               "skippedCount": {
                 "backendName": "skippedCount",
+                "description_en": "The number of routes whose status is Skipped. This parameter is returned in both synchronous and asynchronous modes. Skipped routes are counted separately",
+                "description_zh": "状态为 Skipped 的路由数，同步和异步模式均返回。跳过的路由单独计数",
+                "example": "1",
                 "format": "int32",
                 "type": "integer"
               },
               "successCount": {
                 "backendName": "successCount",
+                "description_en": "The number of routes that are successfully taken offline. This parameter is returned only in synchronous mode and is omitted in asynchronous mode",
+                "description_zh": "下线成功的路由数。仅在同步模式下返回，异步模式省略",
+                "example": "1",
                 "format": "int32",
                 "type": "integer"
               }
@@ -144,10 +181,16 @@
           },
           "message": {
             "backendName": "message",
+            "description_en": "The error message returned when the request fails. For the cause of failure of a single route, see the errorMessage of the corresponding result",
+            "description_zh": "请求失败时返回的错误信息。单条路由的失败原因请查看对应结果的 errorMessage",
+            "example": "the route one or more requested routes is not found.",
             "type": "string"
           },
           "requestId": {
             "backendName": "requestId",
+            "description_en": "The unique identifier of the request. You can use the ID to troubleshoot issues",
+            "description_zh": "本次请求的唯一标识，可用于排查调用问题",
+            "example": "3A164B87-7D8E-4C42-A818-110000000001",
             "title_en": "Id of the request",
             "title_zh": "Id of the request",
             "type": "string"
@@ -162,6 +205,8 @@
   "timeout_ms": 62000,
   "v1_body_parameters": [
     {
+      "help_en": "The request body for the batch offline operation. It is used to select the routes to take offline",
+      "help_zh": "批量下线请求体，用于选择要下线的路由",
       "name": "body",
       "param_style": "json",
       "position": "body",
@@ -171,6 +216,8 @@
   ],
   "v1_parameters": [
     {
+      "help_en": "The request body for the batch offline operation. It is used to select the routes to take offline",
+      "help_zh": "批量下线请求体，用于选择要下线的路由",
       "name": "body",
       "param_style": "json",
       "position": "body",
@@ -178,7 +225,8 @@
       "type": "string"
     },
     {
-      "importance_score": 1.0,
+      "help_en": "The ID of the HTTP API to which the routes belong. You can call ListHttpApis to query the ID",
+      "help_zh": "路由所属的 HTTP API ID。可通过 ListHttpApis 查询",
       "name": "httpApiId",
       "position": "path",
       "required": false,
