@@ -3,7 +3,7 @@
   "cmd_full_name": "ims add-fingerprint-to-oidc-provider",
   "cmd_name": "add-fingerprint-to-oidc-provider",
   "deprecated": false,
-  "description_en": "Adds a fingerprint to an OpenID Connect (OIDC) identity provider (IdP)",
+  "description_en": "Adds a verification fingerprint to an OIDC IdP",
   "description_zh": "调用AddFingerprintToOIDCProvider为OIDC身份提供商添加验证指纹",
   "kebab_example": "aliyun ims add-fingerprint-to-oidc-provider --oidc-provider-name TestOIDCProvider --fingerprint '902ef2deeb3c5b13ea4c3d5193629309e231****' --region cn-hangzhou",
   "method": "GET|POST",
@@ -38,7 +38,7 @@
     {
       "doc_required": true,
       "example": "902ef2deeb3c5b13ea4c3d5193629309e231****",
-      "help_en": "The fingerprint of the HTTPS CA certificate.\n\nThe fingerprint can contain letters and digits.\n\nThe fingerprint can be up to 128 characters in length",
+      "help_en": "The verification fingerprint of the HTTPS CA certificate.\n\nFormat: Only letters and digits are allowed.\n\nLength: Up to 128 characters",
       "help_zh": "HTTPS CA证书的验证指纹。\n\n格式：允许英文字母和数字。\n\n长度：最大128个字符",
       "importance_score": 1.0,
       "location": "query",
@@ -57,7 +57,7 @@
   "responses": {
     "200": {
       "schema": {
-        "description_en": "The response parameters",
+        "description_en": "The response",
         "description_zh": "返回结果",
         "properties": {
           "OIDCProvider": {
@@ -67,7 +67,7 @@
             "properties": {
               "Arn": {
                 "backendName": "arn",
-                "description_en": "The Alibaba Cloud Resource Name (ARN) of the OIDC IdP",
+                "description_en": "The ARN of the OIDC IdP",
                 "description_zh": "OIDC身份提供商的ARN",
                 "example": "acs:ram::177242285274****:oidc-provider/OIDCProvider",
                 "mappingResourcePropertyName": "$.Arn",
@@ -75,7 +75,7 @@
               },
               "ClientIds": {
                 "backendName": "clientIds",
-                "description_en": "The ID of the client. If multiple client IDs are returned, the client IDs are separated by commas (,)",
+                "description_en": "The client IDs. Multiple client IDs are separated by commas (,)",
                 "description_zh": "客户端ID。多个之间用半角逗号（,）分隔",
                 "example": "498469743454717****",
                 "mappingResourcePropertyName": "$.ClientIds[*]",
@@ -83,10 +83,17 @@
               },
               "CreateDate": {
                 "backendName": "createDate",
-                "description_en": "The time when the OIDC IdP was created. The time is displayed in UTC",
+                "description_en": "The creation time in UTC",
                 "description_zh": "创建时间（UTC时间）",
                 "example": "2021-11-11T06:56:03Z",
                 "mappingResourcePropertyName": "$.CreateTime",
+                "type": "string"
+              },
+              "CustomConditionClaims": {
+                "backendName": "customConditionClaims",
+                "description_en": "The custom claims specified as conditions for the RAM access policy during subsequent role assumption. The value is a JSON array. Each element contains the Name (claim name) and Format (claim format. Valid values: string and array) fields. A maximum of 10 claims can be specified, and claim names must be unique.\n\nClaim name: Letters, digits, and special characters such as periods (.), underscores (_), and hyphens (-) are allowed. Maximum length: 128 characters. The following reserved names are not supported: iss, aud, sub, exp, iat, nbf, and nonce.\n\nClaim format: string or array",
+                "description_zh": "指定自定义Claims作为后续角色扮演时的RAM权限策略条件，JSON 数组格式，每个元素包含 Name（Claim 名称）和 Format（Claim 形态，取值：string、array）两个字段。最多 10 个声明，名称不能重复。\n\nClaim 名称：允许英文字母、数字、特殊字符 ._-，长度：最大 128 个字符。不支持以下保留名称：iss、aud、sub、exp、iat、nbf、nonce。\n\nClaim 形态：允许字符串（string）、字符串数组（array）",
+                "example": "[{\"Name\":\"groups\",\"Format\":\"array\"},{\"Name\":\"department\",\"Format\":\"string\"}]",
                 "type": "string"
               },
               "Description": {
@@ -99,7 +106,7 @@
               },
               "Fingerprints": {
                 "backendName": "fingerprints",
-                "description_en": "The fingerprint of the HTTPS certificate. If multiple fingerprints are returned, the fingerprints are separated by commas (,)",
+                "description_en": "The verification fingerprints of the HTTPS CA certificate. Multiple fingerprints are separated by commas (,)",
                 "description_zh": "HTTPS CA证书的验证指纹。多个之间用半角逗号（,）分隔",
                 "example": "502ef2deeb3c5b13ea4c3d5193629309e231****,902ef2deeb3c5b13ea4c3d5193629309e231****",
                 "mappingResourcePropertyName": "$.Fingerprints[*]",
@@ -107,21 +114,21 @@
               },
               "GmtCreate": {
                 "backendName": "gmtCreate",
-                "description_en": "The timestamp when the OIDC IdP was created",
+                "description_en": "The creation time in UNIX timestamp format",
                 "description_zh": "创建时间（时间戳）",
                 "example": "1636613763000",
                 "type": "string"
               },
               "GmtModified": {
                 "backendName": "gmtModified",
-                "description_en": "The timestamp when the OIDC IdP was modified",
+                "description_en": "The update time in UNIX timestamp format",
                 "description_zh": "修改时间（时间戳）",
                 "example": "1636706309000",
                 "type": "string"
               },
               "IssuanceLimitTime": {
                 "backendName": "issuanceLimitTime",
-                "description_en": "The earliest time when an external IdP can issue an ID token. If the value of the iat field in the ID token is later than the current time, the request is rejected. Unit: hours. Valid values: 1 to 168",
+                "description_en": "The earliest issuance time allowed for an ID token issued by an external IdP. If the difference between the current time and the value of the iat field in the ID token is greater than this value, the request is rejected.\nUnit: hours. Valid values: 1 to 168",
                 "description_zh": "允许外部IdP颁发ID Token的最早签发时间。ID Token中的iat字段如果距离当前时间大于这个值则请求会被拒绝。\n单位：小时。取值范围：1~168",
                 "example": "12",
                 "format": "int64",
@@ -130,7 +137,7 @@
               },
               "IssuerUrl": {
                 "backendName": "issuerUrl",
-                "description_en": "The URL of the issuer",
+                "description_en": "The issuer URL of the OIDC IdP",
                 "description_zh": "OIDC身份提供商的颁发者URL",
                 "example": "https://xxxxxx.example.com",
                 "mappingResourcePropertyName": "$.IssuerUrl",
@@ -146,7 +153,7 @@
               },
               "UpdateDate": {
                 "backendName": "updateDate",
-                "description_en": "The time when the OIDC IdP was modified. The time is displayed in UTC",
+                "description_en": "The update time in UTC",
                 "description_zh": "修改时间（UTC时间）",
                 "example": "2021-11-12T08:38:29Z",
                 "mappingResourcePropertyName": "$.UpdateTime",

@@ -3,7 +3,7 @@
   "cmd_full_name": "ims remove-client-id-from-oidc-provider",
   "cmd_name": "remove-client-id-from-oidc-provider",
   "deprecated": false,
-  "description_en": "Invokes RemoveClientIdFromOIDCProvider to remove a specified client ID from an OIDC IdP",
+  "description_en": "Removes a specified client ID from an OIDC IdP",
   "description_zh": "调用RemoveClientIdFromOIDCProvider移除OIDC身份提供商中的指定客户端ID",
   "kebab_example": "aliyun ims remove-client-id-from-oidc-provider --oidc-provider-name TestOIDCProvider --client-id '498469743454717****' --region cn-hangzhou",
   "method": "GET|POST",
@@ -23,7 +23,7 @@
     {
       "doc_required": true,
       "example": "TestOIDCProvider",
-      "help_en": "The name of the OIDC IdP that exists and is bound to the target `ClientId`. If the OIDC IdP has not been created or the client ID has not been bound, you can first call `CreateOIDCProvider` by setting `ClientIds` or call `AddClientIdToOIDCProvider`",
+      "help_en": "The name of the existing OIDC IdP to which the target `ClientId` is bound. If the OIDC IdP is not created or the client ID is not bound, call `CreateOIDCProvider` and set `ClientIds`, or call `AddClientIdToOIDCProvider`",
       "help_zh": "已存在且已绑定目标 `ClientId` 的 OIDC 身份提供商名称。如果尚未创建或绑定，可先调用 `CreateOIDCProvider`（设置 `ClientIds`）或 `AddClientIdToOIDCProvider`",
       "importance_score": 1.0,
       "location": "query",
@@ -38,7 +38,7 @@
     {
       "doc_required": true,
       "example": "498469743454717****",
-      "help_en": "The specified client ID.\n\nFormat: The client ID can contain letters, digits, and the following special characters: `.-_:/`. It cannot start with a special character.\n\nLength: The client ID can be up to 128 characters in length.\n\nThe `ClientId` must be bound to the OIDC IdP specified by `OIDCProviderName`. If it is not bound, you can first call `CreateOIDCProvider` by setting `ClientIds` or call `AddClientIdToOIDCProvider` to bind it",
+      "help_en": "The specified client ID.\n\nFormat: The value can contain letters, digits, and the following special characters: `.-_:/`. It cannot start with a special character.\n\nLength: The value can be up to 128 characters in length.\n\nThe `ClientId` must be bound to the OIDC IdP specified by `OIDCProviderName`. If the client ID is not bound, call `CreateOIDCProvider` and set `ClientIds`, or call `AddClientIdToOIDCProvider` to bind the client ID",
       "help_zh": "指定的客户端ID。\n\n格式：允许英文字母、数字、特殊字符`.-_:/`，不能以特殊字符`.-_:/`开头。\n\n长度：最大128个字符。\n\n该`ClientId`必须已绑定到`OIDCProviderName`指定的OIDC身份提供商。如果尚未绑定，可先调用`CreateOIDCProvider`（设置`ClientIds`）或`AddClientIdToOIDCProvider`完成绑定",
       "importance_score": 1.0,
       "location": "query",
@@ -57,7 +57,7 @@
   "responses": {
     "200": {
       "schema": {
-        "description_en": "The response",
+        "description_en": "The response result",
         "description_zh": "返回结果",
         "properties": {
           "OIDCProvider": {
@@ -89,6 +89,13 @@
                 "mappingResourcePropertyName": "$.CreateTime",
                 "type": "string"
               },
+              "CustomConditionClaims": {
+                "backendName": "customConditionClaims",
+                "description_en": "The custom claims specified as conditions for the RAM access policy during subsequent role assumption. The value is a JSON array. Each element contains the Name (claim name) and Format (claim format, valid values: string and array) fields. You can specify up to 10 claims, and the claim names must be unique.\n\nClaim name: The name can contain letters, digits, and the following special characters: `._-`. The name can be up to 128 characters in length. The following reserved names are not supported: iss, aud, sub, exp, iat, nbf, and nonce.\n\nClaim format: The format can be a string (string) or a string array (array)",
+                "description_zh": "指定自定义Claims作为后续角色扮演时的RAM权限策略条件，JSON 数组格式，每个元素包含 Name（Claim 名称）和 Format（Claim 形态，取值：string、array）两个字段。最多 10 个声明，名称不能重复。\n\nClaim 名称：允许英文字母、数字、特殊字符 ._-，长度：最大 128 个字符。不支持以下保留名称：iss、aud、sub、exp、iat、nbf、nonce。\n\nClaim 形态：允许字符串（string）、字符串数组（array）",
+                "example": "[{\"Name\":\"groups\",\"Format\":\"array\"},{\"Name\":\"department\",\"Format\":\"string\"}]",
+                "type": "string"
+              },
               "Description": {
                 "backendName": "description",
                 "description_en": "The description of the OIDC IdP",
@@ -107,21 +114,21 @@
               },
               "GmtCreate": {
                 "backendName": "gmtCreate",
-                "description_en": "The creation time as a UNIX timestamp",
+                "description_en": "The creation timestamp",
                 "description_zh": "创建时间（时间戳）",
                 "example": "1636613763000",
                 "type": "string"
               },
               "GmtModified": {
                 "backendName": "gmtModified",
-                "description_en": "The update time as a UNIX timestamp",
+                "description_en": "The update timestamp",
                 "description_zh": "修改时间（时间戳）",
                 "example": "1636706309000",
                 "type": "string"
               },
               "IssuanceLimitTime": {
                 "backendName": "issuanceLimitTime",
-                "description_en": "The earliest issuance time allowed for the external IdP to issue an ID token. If the time difference between the `iat` field in the ID token and the current time is greater than this value, the request is rejected.\nUnit: hours. Valid values: 1 to 168",
+                "description_en": "The earliest issuance time allowed for an external IdP to issue an ID token. If the time difference between the `iat` field in the ID token and the current time is greater than this value, the request is rejected.\nUnit: hours. Valid values: 1 to 168",
                 "description_zh": "允许外部IdP颁发ID Token的最早签发时间。ID Token中的iat字段如果距离当前时间大于这个值则请求会被拒绝。\n单位：小时。取值范围：1~168",
                 "example": "12",
                 "format": "int64",
