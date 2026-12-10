@@ -3,7 +3,7 @@
   "cmd_full_name": "hbr describe-udm-snapshots",
   "cmd_name": "describe-udm-snapshots",
   "deprecated": false,
-  "description_en": "Queries the snapshots of full backups",
+  "description_en": "Queries full-machine backup snapshots",
   "description_zh": "查询整机备份快照",
   "kebab_example": "aliyun hbr describe-udm-snapshots --source-type UDM_ECS --start-time 1642057551 --end-time 1643092168 --udm-region-id cn-hangzhou --region cn-hangzhou",
   "method": "GET|POST",
@@ -25,7 +25,7 @@
     {
       "doc_required": true,
       "example": "UDM_ECS",
-      "help_en": "The type of the data source. Valid values:\n\nUDM_ECS: ECS instance backup\n\nUDM_ECS_DISK: a disk backup subtask of an ECS instance backup\n\nUDM_DISK: disk backup",
+      "help_en": "The data source type. Valid values:\n\nUDM_ECS: Full-machine backup.\nUDM_ECS_DISK: Cloud disk subtask for full-machine backup.\nUDM_DISK: Cloud disk backup",
       "help_zh": "数据源类型，取值范围：\n\nUDM_ECS：整机备份\nUDM_ECS_DISK：整机备份云盘子任务\nUDM_DISK：云盘备份",
       "importance_score": 1.0,
       "location": "query",
@@ -40,7 +40,7 @@
     {
       "doc_required": true,
       "example": "1642057551",
-      "help_en": "The beginning of the time range to query. This value is a UNIX timestamp in seconds",
+      "help_en": "The start time of the query. The value is a UNIX timestamp in seconds",
       "help_zh": "查询开始时间。UNIX格式时间戳，单位为秒",
       "importance_score": 1.0,
       "location": "query",
@@ -55,7 +55,7 @@
     {
       "doc_required": true,
       "example": "1643092168",
-      "help_en": "The end of the time range to query. This value is a UNIX timestamp in seconds",
+      "help_en": "The end time of the query. The value is a UNIX timestamp in seconds",
       "help_zh": "查询截止时间。UNIX格式时间戳，单位为秒",
       "importance_score": 1.0,
       "location": "query",
@@ -70,7 +70,7 @@
     {
       "doc_required": true,
       "example": "cn-hangzhou",
-      "help_en": "The region ID of the ECS instance",
+      "help_en": "The region ID of the instance",
       "help_zh": "整机所在地域ID",
       "importance_score": 1.0,
       "location": "query",
@@ -85,9 +85,9 @@
     {
       "doc_required": true,
       "example": "i-bp18x2k7sw925ir7ofh8",
-      "help_en": "The ID of the ECS instance",
+      "help_en": "The ECS instance ID",
       "help_zh": "ECS实例ID",
-      "importance_score": 1.0,
+      "importance_score": 0.982456140351,
       "location": "query",
       "name": "instance_id",
       "options": [
@@ -99,7 +99,7 @@
     },
     {
       "example": "d-bp1560750pclffpzxy70",
-      "help_en": "The ID of the disk",
+      "help_en": "The ID of the cloud disk",
       "help_zh": "云盘ID",
       "location": "query",
       "name": "disk_id",
@@ -114,7 +114,7 @@
       "example": "job-*********************",
       "help_en": "The ID of the backup job",
       "help_zh": "备份任务ID",
-      "importance_score": 0.016806722689,
+      "importance_score": 0.035087719298,
       "location": "query",
       "name": "job_id",
       "options": [
@@ -125,8 +125,9 @@
       "type": "string"
     },
     {
-      "help_en": "The list of snapshot IDs",
-      "help_zh": "快照列表",
+      "example": "[\"s-0xi5wj5*****v3j3bh2gj5\",\"s-0xi5wj5*****v3j3bh2gj6\"]",
+      "help_en": "The list of snapshot IDs. The actual effective type of this parameter is a list of strings. Pass the value in JSON array format, such as [\"s-xxx1\",\"s-xxx2\"]. Passing the value in object format returns a BadRequest error. Prioritize using JobId or InstanceId to filter and query snapshots",
+      "help_zh": "快照 ID 列表。该参数实际生效类型为字符串列表，请以 JSON 数组格式传入，例如 [\"s-xxx1\",\"s-xxx2\"]；按对象格式传入将返回 BadRequest 错误。建议优先使用 JobId 或 InstanceId 过滤查询快照",
       "location": "formData",
       "name": "snapshot_ids",
       "options": [
@@ -150,7 +151,7 @@
         "properties": {
           "Code": {
             "backendName": "code",
-            "description_en": "The HTTP status code. A value of 200 indicates that the request was successful",
+            "description_en": "The return code. A value of 200 indicates success",
             "description_zh": "返回码，200表示成功",
             "example": "200",
             "type": "string",
@@ -158,7 +159,7 @@
           },
           "Message": {
             "backendName": "message",
-            "description_en": "The message that is returned. If the request was successful, successful is returned. If the request failed, an error message is returned",
+            "description_en": "The description of the return message. A value of successful is returned for a successful request, and an error message is returned for a failed request",
             "description_zh": "返回信息描述，成功一般返回successful，错误时会返回相应错误信息",
             "example": "successful",
             "type": "string",
@@ -166,7 +167,7 @@
           },
           "RequestId": {
             "backendName": "requestId",
-            "description_en": "The request ID",
+            "description_en": "The ID of the request",
             "description_zh": "请求ID",
             "example": "51CDEECB-7001-51CC-94AC-2A0F2A4B71D2",
             "type": "string",
@@ -174,11 +175,11 @@
           },
           "Snapshots": {
             "backendName": "snapshots",
-            "description_en": "The details of the snapshots",
+            "description_en": "The collection of snapshot details",
             "description_zh": "快照详情集合",
             "itemName": "Snapshot",
             "items": {
-              "description_en": "The details of the snapshots",
+              "description_en": "The collection of snapshot details",
               "description_zh": "快照详情集合",
               "properties": {
                 "ActualBytes": {
@@ -192,28 +193,28 @@
                 },
                 "AdvancedRetentionType": {
                   "backendName": "advancedRetentionType",
-                  "description_en": "The special retention type. This parameter is valid only for special retention backups. Valid values:\n\nWEEKLY: weekly special retention backup\n\nMONTHLY: monthly special retention backup\n\nYEARLY: yearly special retention backup",
+                  "description_en": "The special retention type. This parameter is valid only for special retention backups. Valid values:\nWEEKLY: Weekly special retention backup.\nMONTHLY: Monthly special retention backup.\nYEARLY: Yearly special retention backup",
                   "description_zh": "特殊保留类型，仅对特殊保留备份有效：\nWEEKLY：周特殊保留备份\nMONTHLY：月特殊保留备份\nYEARLY：年特殊保留备份",
                   "example": "WEEKLY",
                   "type": "string"
                 },
                 "ArchiveErrorMessage": {
                   "backendName": "archiveErrorMessage",
-                  "description_en": "The error message that is returned if the archiving fails",
+                  "description_en": "The archive error message",
                   "description_zh": "归档错误信息",
                   "example": "InternalError",
                   "type": "string"
                 },
                 "ArchiveStatus": {
                   "backendName": "archiveStatus",
-                  "description_en": "The archiving status",
+                  "description_en": "The archive status",
                   "description_zh": "归档状态",
                   "example": "ARCHIVED",
                   "type": "string"
                 },
                 "ArchiveTriggerTime": {
                   "backendName": "archiveTriggerTime",
-                  "description_en": "The time when the archiving was triggered",
+                  "description_en": "The archive trigger time",
                   "description_zh": "归档触发时间",
                   "example": "1763373304",
                   "format": "int64",
@@ -221,7 +222,7 @@
                 },
                 "BackupType": {
                   "backendName": "backupType",
-                  "description_en": "The backup type. The value COMPLETE indicates a full backup",
+                  "description_en": "The backup type. A value of COMPLETE indicates a full backup",
                   "description_zh": "备份类型。取值为COMPLETE，表示全量备份",
                   "example": "COMPLETE",
                   "nullToEmpty": true,
@@ -240,7 +241,7 @@
                 },
                 "CanBeDeleted": {
                   "backendName": "canBeDeleted",
-                  "description_en": "Indicates whether the disk backup point can be deleted. This parameter is valid only if SourceType is set to UDM_ECS_DISK",
+                  "description_en": "Indicates whether the cloud disk backup point can be deleted. This parameter is valid only when SourceType is set to UDM_ECS_DISK",
                   "description_zh": "云盘备份点是否允许删除。仅当SourceType=UDM_ECS_DISK时有效",
                   "example": "false",
                   "nullToEmpty": true,
@@ -249,7 +250,7 @@
                 },
                 "CompleteTime": {
                   "backendName": "completeTime",
-                  "description_en": "The time when the backup snapshot was completed. This value is a UNIX timestamp in seconds",
+                  "description_en": "The completion time of the backup snapshot. The value is a UNIX timestamp in seconds",
                   "description_zh": "备份快照完成时间。UNIX时间，单位为秒",
                   "example": "1646895666",
                   "format": "int64",
@@ -269,7 +270,7 @@
                 },
                 "CreatedTime": {
                   "backendName": "createdTime",
-                  "description_en": "The time when the backup snapshot was created. This value is a UNIX timestamp in seconds",
+                  "description_en": "The creation time of the backup snapshot. The value is a UNIX timestamp in seconds",
                   "description_zh": "备份快照的创建时间。UNIX时间，单位为秒",
                   "example": "1642496679",
                   "format": "int64",
@@ -279,7 +280,7 @@
                 },
                 "Detail": {
                   "backendName": "detail",
-                  "description_en": "The details of the snapshot",
+                  "description_en": "The snapshot details",
                   "description_zh": "快照详情",
                   "nullToEmpty": false,
                   "properties": {
@@ -293,7 +294,7 @@
                     },
                     "ContainOsDisk": {
                       "backendName": "containOsDisk",
-                      "description_en": "Indicates whether the system disk is included",
+                      "description_en": "Indicates whether the system cloud disk is included",
                       "description_zh": "是否包含系统盘",
                       "example": "true",
                       "type": "boolean",
@@ -301,14 +302,14 @@
                     },
                     "DiskCategory": {
                       "backendName": "diskCategory",
-                      "description_en": "The type of the source disk",
+                      "description_en": "The source disk type",
                       "description_zh": "源磁盘类型",
                       "example": "cloud_essd",
                       "type": "string"
                     },
                     "DiskDevName": {
                       "backendName": "diskDevName",
-                      "description_en": "The name of the disk device",
+                      "description_en": "The name of the disk",
                       "description_zh": "磁盘名称",
                       "example": "/dev/xvdb",
                       "type": "string",
@@ -316,7 +317,7 @@
                     },
                     "DiskHbrSnapshotIdWithDeviceMap": {
                       "backendName": "diskHbrSnapshotIdWithDeviceMap",
-                      "description_en": "The mapping between devices and backup point IDs",
+                      "description_en": "The mapping between devices and restore point IDs",
                       "description_zh": "设备与恢复点ID映射关系",
                       "example": "{\n    \"/dev/xvdb\":\"s-0000u7y6wm3v1e7hxh5a\",\t\t\t\t\t \n    \"/dev/xvda\":\"s-0004bl6yr5pt89jjsv5a\"\n}",
                       "type": "object",
@@ -324,12 +325,12 @@
                     },
                     "DiskIdList": {
                       "backendName": "diskIdList",
-                      "description_en": "The list of disk IDs that are included in the backup point",
+                      "description_en": "The list of cloud disk IDs backed up by the restore point",
                       "description_zh": "恢复点备份的云盘ID列表",
                       "itemName": "DiskId",
                       "items": {
                         "backendName": "diskIdList",
-                        "description_en": "The ID of a disk that is included in the backup point",
+                        "description_en": "The ID of the cloud disk backed up by the restore point",
                         "description_zh": "恢复点备份的云盘ID",
                         "example": "d-bp1e6427vhd320hifvs",
                         "type": "string",
@@ -340,7 +341,7 @@
                     },
                     "DowngradeReason": {
                       "backendName": "downgradeReason",
-                      "description_en": "The reason for the downgrade",
+                      "description_en": "The reason for downgrade",
                       "description_zh": "降级原因",
                       "example": "HBR.NoRamRoleBound",
                       "type": "string",
@@ -355,7 +356,7 @@
                     },
                     "InstanceIdWithDiskIdListMap": {
                       "backendName": "instanceIdWithDiskIdListMap",
-                      "description_en": "The mapping between instance IDs and disk IDs",
+                      "description_en": "The mapping between instance IDs and cloud disk IDs",
                       "description_zh": "实例ID与云盘ID映射关系",
                       "example": "{\n    \"i-bp1dlp0keohh7ids4uo6\":\"d-bp1e6427vhd320hifvs\",\t\t\t\t\t \n    \"i-bp1dlp0keohh7ids4uo6\":\"d-bp1e6427vhd320hifvd\"\n}",
                       "type": "object",
@@ -371,26 +372,26 @@
                     },
                     "InstanceType": {
                       "backendName": "instanceType",
-                      "description_en": "The instance type of the source instance",
+                      "description_en": "The source instance type",
                       "description_zh": "源实例规格",
                       "example": "ecs.c6.xlarge",
                       "type": "string"
                     },
                     "InstantAccess": {
                       "backendName": "instantAccess",
-                      "description_en": "Indicates whether the backup is created for the instant clone feature",
+                      "description_en": "Indicates whether the backup is created by the instant clone feature",
                       "description_zh": "是否为即刻克隆功能创建的备份",
                       "example": "false",
                       "type": "boolean"
                     },
                     "NativeSnapshotIdList": {
                       "backendName": "nativeSnapshotIdList",
-                      "description_en": "The list of native snapshot IDs. The native snapshot IDs in this list have a one-to-one correspondence with the disk IDs in the DiskIdList",
+                      "description_en": "The list of snapshot IDs, which correspond one-to-one with DiskIdList",
                       "description_zh": "快照ID列表，与DiskIdList一一对应",
                       "itemName": "NativeSnapshotId",
                       "items": {
                         "backendName": "nativeSnapshotIdList",
-                        "description_en": "The ID of the native snapshot",
+                        "description_en": "The ID of the snapshot",
                         "description_zh": "快照ID",
                         "example": "s-0004bl6yr5pt89jjsv5a",
                         "type": "string",
@@ -401,7 +402,7 @@
                     },
                     "OsDiskId": {
                       "backendName": "osDiskId",
-                      "description_en": "The ID of the system disk",
+                      "description_en": "The ID of the system cloud disk",
                       "description_zh": "系统盘ID",
                       "example": "d-bp1e6427vhd320hifvc",
                       "type": "string",
@@ -425,7 +426,7 @@
                     },
                     "OsType": {
                       "backendName": "osType",
-                      "description_en": "The type of the operating system. Valid values: linux, windows",
+                      "description_en": "The operating system type, such as Linux or Windows",
                       "description_zh": "操作系统类型，linux或windows",
                       "example": "windows",
                       "nullToEmpty": false,
@@ -441,7 +442,7 @@
                     },
                     "Platform": {
                       "backendName": "platform",
-                      "description_en": "The operating system",
+                      "description_en": "The system platform",
                       "description_zh": "系统平台",
                       "example": "CentOS",
                       "nullToEmpty": false,
@@ -457,7 +458,7 @@
                     },
                     "SystemDisk": {
                       "backendName": "systemDisk",
-                      "description_en": "Indicates whether the disk is a system disk",
+                      "description_en": "Indicates whether the disk is a system cloud disk",
                       "description_zh": "是否为系统盘",
                       "example": "true",
                       "type": "boolean",
@@ -477,7 +478,7 @@
                 },
                 "DiskId": {
                   "backendName": "diskId",
-                  "description_en": "The ID of the disk. The disk can be a cloud disk or a local disk",
+                  "description_en": "The ID of the cloud disk or local disk",
                   "description_zh": "云盘或本地盘ID",
                   "example": "d-2ze86h5fga5rfwxxa8ef",
                   "nullToEmpty": false,
@@ -486,7 +487,7 @@
                 },
                 "ExpireTime": {
                   "backendName": "expireTime",
-                  "description_en": "The time when the backup expires",
+                  "description_en": "The expiration time of the backup",
                   "description_zh": "备份过期时间",
                   "example": "1640334062",
                   "format": "int64",
@@ -494,7 +495,7 @@
                 },
                 "InstanceId": {
                   "backendName": "instanceId",
-                  "description_en": "The ID of the ECS instance",
+                  "description_en": "The ECS instance ID",
                   "description_zh": "ECS实例ID",
                   "example": "i-bp1f0pe78dxizrsdcgxd",
                   "nullToEmpty": false,
@@ -512,7 +513,7 @@
                 },
                 "NativeSnapshotId": {
                   "backendName": "nativaSnapshotId",
-                  "description_en": "The ID of the native snapshot",
+                  "description_en": "The ID of the snapshot",
                   "description_zh": "快照ID",
                   "example": "s-00047mg17p26x*****b",
                   "nullToEmpty": false,
@@ -521,7 +522,7 @@
                 },
                 "NativeSnapshotInfo": {
                   "backendName": "nativeSnapshotInfo",
-                  "description_en": "The information about the native snapshot",
+                  "description_en": "The snapshot information",
                   "description_zh": "快照信息",
                   "example": "{\n\t\t\t\t\t\"sourceDiskId\":\"d-bp17misjuy636t82v7b0\",\n\t\t\t\t\t\"lastModifiedTime\":\"2022-03-09T11:35:12Z\",\n\t\t\t\t\t\"snapshotSN\":\"64588-429372675-857161235\",\n\t\t\t\t\t\"snapshotId\":\"s-bp1fbtwv3e6xr6wpe9e0\",\n\t\t\t\t\t\"creationTime\":\"2022-03-09T11:31:12Z\",\n\t\t\t\t\t\"snapshotType\":\"user\",\n\t\t\t\t\t\"usage\":\"none\",\n\t\t\t\t\t\"description\":\"\",\n\t\t\t\t\t\"sourceStorageType\":\"disk\",\n\t\t\t\t\t\"tags\":[\n\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\"tagValue\":\"job-0007e0wqjl0imbrtkmnm\",\n\t\t\t\t\t\t\t\"tagKey\":\"HBR JobId\"\n\t\t\t\t\t\t}\n\t\t\t\t\t],\n\t\t\t\t\t\"productCode\":\"\",\n\t\t\t\t\t\"encrypted\":false,\n\t\t\t\t\t\"sourceDiskType\":\"system\",\n\t\t\t\t\t\"retentionDays\":30,\n\t\t\t\t\t\"snapshotName\":\"Created-from-HBR-job:job-0007e0wqjl0imbrtkmnm\",\n\t\t\t\t\t\"kMSKeyId\":\"\",\n\t\t\t\t\t\"progress\":\"100%\",\n\t\t\t\t\t\"category\":\"standard\",\n\t\t\t\t\t\"sourceDiskSize\":\"20\",\n\t\t\t\t\t\"status\":\"accomplished\"\n\t\t\t\t}",
                   "nullToEmpty": false,
@@ -548,7 +549,7 @@
                 },
                 "RealSnapshotTime": {
                   "backendName": "realSnapshotTime",
-                  "description_en": "The timestamp of the snapshot. This value is a UNIX timestamp in seconds",
+                  "description_en": "The timestamp of the snapshot. The value is a UNIX timestamp in seconds",
                   "description_zh": "快照时间戳。UNIX时间，单位为秒",
                   "example": "1642496679",
                   "format": "int64",
@@ -558,7 +559,7 @@
                 },
                 "Retention": {
                   "backendName": "retention",
-                  "description_en": "The retention period of the snapshot in days",
+                  "description_en": "The retention period of the snapshot. Unit: days",
                   "description_zh": "快照保留时间，单位为天",
                   "example": "7",
                   "format": "int64",
@@ -586,7 +587,7 @@
                 },
                 "SourceType": {
                   "backendName": "sourceType",
-                  "description_en": "The type of the data source. Valid values:\n\nUDM_ECS: ECS instance backup\n\nUDM_ECS_DISK: a disk backup subtask of an ECS instance backup\n\nUDM_DISK: disk backup",
+                  "description_en": "The data source type. Valid values:\n\nUDM_ECS: Full-machine backup.\nUDM_ECS_DISK: Cloud disk subtask for full-machine backup.\nUDM_DISK: Cloud disk backup",
                   "description_zh": "数据源类型，取值范围：\n\nUDM_ECS：整机备份\nUDM_ECS_DISK：整机备份云盘子任务\nUDM_DISK：云盘备份",
                   "example": "UDM_ECS",
                   "nullToEmpty": true,
@@ -595,7 +596,7 @@
                 },
                 "StartTime": {
                   "backendName": "startTime",
-                  "description_en": "The time when the snapshot was started. This value is a UNIX timestamp in seconds",
+                  "description_en": "The start time of the snapshot. The value is a UNIX timestamp in seconds",
                   "description_zh": "快照开始时间。UNIX时间，单位为秒",
                   "example": "1554347313",
                   "format": "int64",
@@ -605,7 +606,7 @@
                 },
                 "Status": {
                   "backendName": "status",
-                  "description_en": "The status of the backup snapshot. Valid values:\n\nCOMPLETE: The backup is successful.\n\nPARTIAL_COMPLETE: The backup is partially successful.\n\nFAILED: The backup failed",
+                  "description_en": "The status of the backup snapshot job. Valid values:\n\nCOMPLETE: Successful.\nPARTIAL_COMPLETE: Partially successful.\nFAILED: Failed",
                   "description_zh": "备份快照任务的状态。取值范围：\n\nCOMPLETE：成功\nPARTIAL_COMPLETE：部分成功\nFAILED：失败",
                   "example": "COMPLETE",
                   "nullToEmpty": true,
@@ -614,7 +615,7 @@
                 },
                 "UpdatedTime": {
                   "backendName": "updatedTime",
-                  "description_en": "The time when the backup snapshot was updated. This value is a UNIX timestamp in seconds",
+                  "description_en": "The update time of the backup snapshot. The value is a UNIX timestamp in seconds",
                   "description_zh": "备份快照的更新时间。UNIX时间，单位为秒",
                   "example": "1642496679",
                   "format": "int64",
@@ -631,7 +632,7 @@
           },
           "Success": {
             "backendName": "success",
-            "description_en": "Indicates whether the request was successful.\n\ntrue: The request was successful.\n\nfalse: The request failed",
+            "description_en": "Indicates whether the request is successful. Valid values:\n\ntrue: Successful.\nfalse: Failed",
             "description_zh": "请求是否成功。\n\ntrue：成功\nfalse：失败",
             "example": "true",
             "type": "boolean",
