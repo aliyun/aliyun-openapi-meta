@@ -3,7 +3,7 @@
   "cmd_full_name": "agentcore create-agent-im-channel",
   "cmd_name": "create-agent-im-channel",
   "deprecated": false,
-  "description_en": "Creates an instant messaging (IM) channel for a specified agent and binds a publicly accessible ServiceEndpoint",
+  "description_en": "Creates an IM channel for a specified agent and binds it to a publicly accessible service endpoint",
   "description_zh": "为指定智能体创建 IM 渠道，并绑定可公开访问的 ServiceEndpoint",
   "kebab_example": "aliyun agentcore create-agent-im-channel --workspace-id ws-1 --agent-id agent-1 --region cn-hangzhou",
   "method": "POST",
@@ -26,7 +26,6 @@
       "example": "ws-1",
       "help_en": "The workspace ID",
       "help_zh": "工作空间 ID",
-      "importance_score": 1.0,
       "location": "path",
       "name": "workspace_id",
       "options": [
@@ -40,7 +39,6 @@
       "example": "agent-1",
       "help_en": "The agent ID",
       "help_zh": "智能体 ID",
-      "importance_score": 1.0,
       "location": "path",
       "name": "agent_id",
       "options": [
@@ -105,7 +103,7 @@
           "type": "string"
         },
         {
-          "help_en": "The channel credential. All fields must be provided and their values must be non-empty strings. DingTalk uses clientID and clientSecret, Lark uses appId and appSecret, and WeCom uses botId and secret",
+          "help_en": "The channel credentials. You must pass all credential fields and ensure that the field values are non-empty strings. For DingTalk, use clientID and clientSecret. For Lark, use appId and appSecret. For WeCom, use botId and secret",
           "help_zh": "渠道凭据，必须全量传入且字段值为非空字符串。钉钉使用 clientID 和 clientSecret，飞书使用 appId 和 appSecret，企业微信使用 botId 和 secret",
           "name": "credential",
           "options": [
@@ -130,8 +128,24 @@
           "type": "bool"
         },
         {
+          "enum": [
+            "AG_UI",
+            "OPENAI_CHAT_COMPLETIONS"
+          ],
+          "example": "OPENAI_CHAT_COMPLETIONS",
+          "help_en": "Optional. For high-code agents, you can specify the protocol supported by the selected service endpoint. If you do not specify this parameter, the system automatically selects a protocol. If both protocols are supported, AG-UI is preferred",
+          "help_zh": "可选。高代码智能体可指定所选服务端点支持的协议。不传时自动选择，若同时支持两种协议则优先使用 AG-UI",
+          "name": "protocol_type",
+          "options": [
+            "--protocol-type"
+          ],
+          "raw_name": "protocolType",
+          "required": false,
+          "type": "string"
+        },
+        {
           "example": "se-1",
-          "help_en": "The ID of the bound ServiceEndpoint. The endpoint must belong to the specified agent and its current version, and must be ready and have a public address",
+          "help_en": "The ID of the bound service endpoint. The endpoint must belong to the specified agent and its current version, be in the ready state, and have a public address",
           "help_zh": "绑定的 ServiceEndpoint ID。该端点必须属于指定智能体及其当前版本，并已就绪且具有公网地址",
           "name": "service_endpoint_id",
           "options": [
@@ -144,7 +158,6 @@
       ],
       "help_en": "The request body",
       "help_zh": "请求体",
-      "importance_score": 1.0,
       "location": "formData",
       "name": "body",
       "options": [
@@ -187,7 +200,7 @@
           },
           "data": {
             "backendName": "data",
-            "description_en": "The IM channel information after creation",
+            "description_en": "The information about the created IM channel",
             "description_zh": "创建后的 IM 渠道信息",
             "properties": {
               "agentId": {
@@ -195,6 +208,21 @@
                 "description_en": "The agent ID",
                 "description_zh": "智能体 ID",
                 "example": "agent-1",
+                "type": "string"
+              },
+              "appliedProtocolType": {
+                "backendName": "appliedProtocolType",
+                "description_en": "The protocol configured for the channel in AppFlow. The value is null if no connection flow is configured",
+                "description_zh": "渠道已配置到 AppFlow 的协议。尚未配置连接流时为 null",
+                "enum": [
+                  "AG_UI",
+                  "OPENAI_CHAT_COMPLETIONS"
+                ],
+                "example": "OPENAI_CHAT_COMPLETIONS",
+                "nullable": true,
+                "readOnly": true,
+                "title_en": "渠道实际使用的协议",
+                "title_zh": "渠道实际使用的协议",
                 "type": "string"
               },
               "channelConfig": {
@@ -245,7 +273,7 @@
               },
               "credentialSummary": {
                 "backendName": "credentialSummary",
-                "description_en": "The channel credential summary. Only non-sensitive fields and the names of configured secret fields are returned. Secret values are not returned",
+                "description_en": "The summary of the channel credentials. Only non-sensitive fields and the names of configured secret fields are returned. Secret values are not returned",
                 "description_zh": "渠道凭据摘要，仅返回非敏感字段和已配置的 Secret 字段名，不返回 Secret 值",
                 "properties": {
                   "configuredSecretFields": {
@@ -253,7 +281,7 @@
                     "description_en": "The list of configured secret field names. Secret values are not included",
                     "description_zh": "已配置的 Secret 字段名列表，不包含 Secret 值",
                     "items": {
-                      "description_en": "The configured secret field name",
+                      "description_en": "The name of a configured secret field",
                       "description_zh": "已配置的 Secret 字段名",
                       "example": "clientSecret",
                       "type": "string"
@@ -262,7 +290,7 @@
                   },
                   "nonSecretFields": {
                     "additionalProperties": {
-                      "description_en": "The non-sensitive credential field values",
+                      "description_en": "The values of the non-sensitive credential fields",
                       "description_zh": "非敏感凭据字段值",
                       "example": "ding-app-id",
                       "type": "string"
@@ -283,7 +311,7 @@
               },
               "endpointUrl": {
                 "backendName": "endpointUrl",
-                "description_en": "The public network access URL of the attached ServiceEndpoint",
+                "description_en": "The public network access URL of the attached service endpoint",
                 "description_zh": "绑定的 ServiceEndpoint 公网访问地址",
                 "example": "https://agent.example.com",
                 "type": "string"
@@ -297,14 +325,14 @@
               },
               "serviceEndpointId": {
                 "backendName": "serviceEndpointId",
-                "description_en": "The ID of the bound ServiceEndpoint. The endpoint must belong to the specified agent and its current version, and must be ready and have a public address",
+                "description_en": "The ID of the bound service endpoint. The endpoint must belong to the specified agent and its current version, be in the ready state, and have a public address",
                 "description_zh": "绑定的 ServiceEndpoint ID。该端点必须属于指定智能体及其当前版本，并已就绪且具有公网地址",
                 "example": "se-1",
                 "type": "string"
               },
               "status": {
                 "backendName": "status",
-                "description_en": "The IM channel status. Valid values: CREATING (Creating), READY (Ready), UPDATING (Updating), FAILED (Failed), DELETING (Deleting), and DELETE_FAILED (Deletion failed)",
+                "description_en": "The IM channel status. Valid values: CREATING (Creating), READY (Ready), UPDATING (Updating), FAILED (Failed), DELETING (Deleting), and DELETE_FAILED (Delete failed)",
                 "description_zh": "IM 渠道状态。枚举值：CREATING（创建中）、READY（就绪）、UPDATING（更新中）、FAILED（失败）、DELETING（删除中）、DELETE_FAILED（删除失败）",
                 "enum": [
                   "CREATING",
@@ -359,7 +387,7 @@
           },
           "message": {
             "backendName": "message",
-            "description_en": "The request processing result message",
+            "description_en": "The message about the request processing result",
             "description_zh": "请求处理结果消息",
             "example": "success",
             "type": "string"
