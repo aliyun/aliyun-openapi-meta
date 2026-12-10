@@ -2,7 +2,7 @@
   "cmd_full_name": "appstream-center list-model-provider-llm-codes",
   "cmd_name": "list-model-provider-llm-codes",
   "deprecated": false,
-  "description_en": "Queries the list of available LLM model codes for a specified model provider. Supports filtering by LLM code, model brand, recommended tier, and recommendation status, and returns model information such as the model name, description, release time, features, inference modality, pricing, credit multiplier, and risk type",
+  "description_en": "Queries a list of available LLM model codes for a specified model provider. Supports filtering by LLM code, model brand, recommendation level, and recommendation status, and returns model information such as the model name, description, release time, features, inference modality, pricing, credit multiplier, and risk type",
   "description_zh": "查询指定模型提供商下可用的 LLM 模型编码列表，支持按 LLM 编码、模型品牌、推荐档位、是否推荐等条件筛选，并返回模型名称、描述、发布时间、特性、推理模态、价格、积分倍率、风险类型等模型信息",
   "kebab_example": "aliyun appstream-center list-model-provider-llm-codes --provider-name moonshot --provider-template-id pt-xxx-001 --api-version 2021-09-01 --region cn-hangzhou",
   "method": "POST",
@@ -35,7 +35,7 @@
     },
     {
       "example": "pt-xxx-001",
-      "help_en": "The ID of the provider template",
+      "help_en": "The ID of the provider template. This parameter is optional when you query the wuying-plan model pool. If you need to use saved provider credentials, specify the corresponding template ID",
       "help_zh": "提供商模板 ID",
       "importance_score": 1.0,
       "location": "query",
@@ -44,12 +44,12 @@
         "--provider-template-id"
       ],
       "raw_name": "ProviderTemplateId",
-      "required": true,
+      "required": false,
       "type": "string"
     },
     {
       "example": "qwen3-max",
-      "help_en": "The LLM code for fuzzy match filtering",
+      "help_en": "The LLM code used for fuzzy match filtering",
       "help_zh": "LLM 编码，用于模糊匹配筛选",
       "location": "query",
       "name": "llm_code",
@@ -64,9 +64,9 @@
       "element": {
         "type": "string"
       },
-      "help_en": "The list of model brands as a JSON array string. Supports multi-select filtering. Models matching any of the specified brands are returned",
+      "help_en": "The list of model brands. This parameter is a JSON array string. Supports multi-select filtering. Models that match any of the specified brands are returned",
       "help_zh": "模型品牌列表（JSON 数组字符串），多选筛选，命中任一即返回",
-      "importance_score": 0.142857142857,
+      "importance_score": 0.5,
       "location": "query",
       "name": "model_brands",
       "options": [
@@ -82,7 +82,7 @@
         "type": "string"
       },
       "example": "[\"Standard\",\"Advanced\"]",
-      "help_en": "The list of recommended tiers. This parameter takes effect only for wuying-plan. Models matching any of the selected tiers and meeting other filter conditions such as region and brand are returned. If this parameter is not specified or an empty array is passed, models are not filtered by tier",
+      "help_en": "The list of recommendation levels. This parameter takes effect only for wuying-plan. Models that match any of the specified levels and meet other filter conditions such as region and brand are returned. If this parameter is not specified or an empty array is passed, models are not filtered by level",
       "help_zh": "推荐档位列表，仅对 wuying-plan 生效。命中任意一个所选档位，并与地域、品牌等其他筛选条件取交集；不传或空数组不按档位筛选",
       "location": "query",
       "name": "recommended_levels",
@@ -95,7 +95,24 @@
       "type": "array"
     },
     {
-      "help_en": "Specifies whether to filter models by recommendation status. If this parameter is not specified, models are not filtered by recommendation status",
+      "element": {
+        "type": "string"
+      },
+      "example": "[\"reasoning\",\"video-generation\"]",
+      "help_en": "The list of Wuying model catalog capabilities. This parameter takes effect only for wuying-plan and supports multi-select. Valid values: text-generation, reasoning, vision-understanding, image-generation, video-generation, and realtime-text-to-speech. Models that match any of the specified capabilities and meet other filter conditions are returned. If this parameter is not specified or an empty array is passed, models are not filtered by capability. If an invalid code is specified, the InvalidParameter.ValueInvalid error is returned",
+      "help_zh": "无影模型目录能力多选，仅 wuying-plan 生效。可选 text-generation、reasoning、vision-understanding、image-generation、video-generation、realtime-text-to-speech。命中任意一项，与其他筛选条件取交集；不传或空数组时不过滤。非法编码返回 InvalidParameter.ValueInvalid",
+      "location": "query",
+      "name": "capabilities",
+      "options": [
+        "--capabilities"
+      ],
+      "param_style": "repeatList",
+      "raw_name": "Capabilities",
+      "required": false,
+      "type": "array"
+    },
+    {
+      "help_en": "Specifies whether to filter recommended models. If this parameter is not specified, no filtering is applied based on recommendation status",
       "help_zh": "是否推荐模型过滤，不传则不过滤",
       "location": "query",
       "name": "recommended",
@@ -112,7 +129,6 @@
       "help_zh": "每页数量，不传默认 1000，上限 1000",
       "importance_score": 1.0,
       "location": "query",
-      "maximum": "1000",
       "name": "page_size",
       "options": [
         "--page-size"
@@ -137,9 +153,9 @@
     },
     {
       "example": "en-US",
-      "help_en": "The display language for models. Valid values: zh-CN (Simplified Chinese), en-US (English), ja-JP (Japanese), and zh-TW (Traditional Chinese). Default value: zh-CN. Currently, zh-TW returns Simplified Chinese, and ja-JP returns English. If the text is not recorded in Model Studio or the English text is missing, the original source text is retained without automatic translation",
+      "help_en": "The display language for models. Valid values: zh-CN (Simplified Chinese), en-US (English), ja-JP (Japanese), and zh-TW (Traditional Chinese). Default value: zh-CN. Currently, zh-TW returns Simplified Chinese, and ja-JP returns English. If a model is not included in Model Studio or the English text is missing, the original source text is retained without automatic translation",
       "help_zh": "模型展示语言。取值：zh-CN（简体中文）、en-US（英文）、ja-JP（日语）、zh-TW（繁体中文）。未传默认 zh-CN；当前 zh-TW 返回简体中文，ja-JP 返回英文。百炼未收录或英文文案缺失时保留原来源文案，不自动翻译",
-      "importance_score": 0.571428571429,
+      "importance_score": 1.0,
       "location": "query",
       "name": "language",
       "options": [
@@ -161,16 +177,33 @@
         "properties": {
           "Data": {
             "backendName": "data",
-            "description_en": "The paginated data object that contains the list of LLM information",
+            "description_en": "The paginated data object that contains a list of LLM information",
             "description_zh": "分页数据对象，包含模型 LLM 信息列表",
             "properties": {
               "LlmInfoList": {
                 "backendName": "llmInfoList",
-                "description_en": "The list of LLM information",
+                "description_en": "The LLM information list",
                 "description_zh": "LLM 信息列表",
                 "itemName": "LlmInfoList",
                 "items": {
                   "properties": {
+                    "Capabilities": {
+                      "backendName": "capabilities",
+                      "description_en": "The catalog capability codes matched by the model. This parameter is returned only for wuying-plan. An empty array is returned if no capabilities are matched",
+                      "description_zh": "模型命中的全部目录能力编码，仅 wuying-plan 返回。无匹配能力时返回空数组",
+                      "itemName": "Capability",
+                      "items": {
+                        "description_en": "The catalog capability code supported by the model",
+                        "description_zh": "模型支持的目录能力编码",
+                        "example": "text-generation",
+                        "title_en": "模型支持的目录能力编码。",
+                        "title_zh": "模型支持的目录能力编码。",
+                        "type": "string"
+                      },
+                      "title_en": "模型命中的全部目录能力编码，仅 wuying-plan 返回。无匹配能力时返回空数组。",
+                      "title_zh": "模型命中的全部目录能力编码，仅 wuying-plan 返回。无匹配能力时返回空数组。",
+                      "type": "array"
+                    },
                     "CreditMultiplier": {
                       "backendName": "creditMultiplier",
                       "description_en": "The credit consumption multiplier. An empty value indicates that the model does not participate in credit billing",
@@ -179,7 +212,7 @@
                       "properties": {
                         "Max": {
                           "backendName": "max",
-                          "description_en": "The upper limit of the multiplier. An empty value indicates no upper limit. For example, if the minimum multiplier is 1 and the maximum multiplier is empty, it is displayed as starting from 1x",
+                          "description_en": "The upper limit of the multiplier. An empty value indicates no upper limit. For example, if the minimum value is 1 and the maximum value is empty, it is displayed as starting from 1x",
                           "description_zh": "倍率上限。为空表示无上限，如 Min=1、Max 为空展示为 1x 起",
                           "example": "2",
                           "format": "float",
@@ -189,7 +222,7 @@
                         },
                         "Min": {
                           "backendName": "min",
-                          "description_en": "The lower limit of the multiplier. When this value is equal to the maximum multiplier, it represents a fixed multiplier. For example, if both the minimum and maximum multipliers are 2, it is displayed as 2x",
+                          "description_en": "The lower limit of the multiplier. If this value is equal to the maximum value, it is a fixed multiplier. For example, if both the minimum and maximum values are 2, it is displayed as 2x",
                           "description_zh": "倍率下限。与 Max 相等时为固定倍率，如 Min=Max=2 展示为 2x",
                           "example": "2",
                           "format": "float",
@@ -286,13 +319,13 @@
                     },
                     "ModelInfo": {
                       "additionalProperties": {
-                        "description_en": "The value of the model information key-value pair. The key is the name of the information item, such as context window size or maximum input/output tokens, and the value is the corresponding number or character string",
+                        "description_en": "The value of the model information key-value pair. The key is the name of the information item, such as the context window size or the maximum number of input/output tokens, and the value is the corresponding number or character string",
                         "description_zh": "模型信息键值对的值，键为信息项名称（如上下文窗口大小、最大输入/输出 tokens），值为对应的数值或字符串",
                         "example": "131072",
                         "type": "any"
                       },
                       "backendName": "modelInfo",
-                      "description_en": "The model information, such as context window size and maximum input/output tokens",
+                      "description_en": "The model information, such as the context window size and the maximum number of input/output tokens",
                       "description_zh": "模型信息（上下文窗口大小、最大输入/输出 tokens 等）",
                       "example": "{\"contextWindow\":1000000,\"maxInputTokens\":991808,\"maxReasoningTokens\":262144,\"reasoningMaxInputTokens\":983616,\"maxOutputTokens\":131072,\"reasoningMaxOutputTokens\":131072}",
                       "title_en": "模型信息（上下文窗口大小、最大输入/输出 tokens 等）",
@@ -396,7 +429,7 @@
                     },
                     "Recommended": {
                       "backendName": "recommended",
-                      "description_en": "Specifies whether the model is recommended. This is a tri-state parameter. A value of true indicates that the model is recommended for display. A value of false indicates that the model is explicitly not recommended. A value of null indicates that the parameter is not applicable, such as for non-Bailian models or unannotated models",
+                      "description_en": "Indicates whether the model is recommended. This is a tri-state parameter. Valid values: true (recommended for display), false (explicitly not recommended), and null (not applicable, such as non-Bailian or unannotated models)",
                       "description_zh": "是否为推荐模型（三态）：true=推荐展示；false=明确非推荐；null=不适用（非 bailian 或未标注）",
                       "title_en": "是否为推荐模型（三态）：true=推荐展示；false=明确非推荐；null=不适用（非 bailian 或未标注）。",
                       "title_zh": "是否为推荐模型（三态）：true=推荐展示；false=明确非推荐；null=不适用（非 bailian 或未标注）。",
@@ -407,8 +440,8 @@
                       "description_en": "The model risk type. This parameter is returned only when includeRiskInfo is set to true",
                       "description_zh": "模型风险类型（仅 includeRiskInfo=true 时返回）",
                       "example": "Normal",
-                      "title_en": "模型风险类型（仅 includeRiskInfo=true 时返回）",
-                      "title_zh": "模型风险类型（仅 includeRiskInfo=true 时返回）",
+                      "title_en": "模型风险类型",
+                      "title_zh": "模型风险类型",
                       "type": "string"
                     }
                   },
@@ -443,7 +476,7 @@
           },
           "RequestId": {
             "backendName": "requestId",
-            "description_en": "The request ID, which is used to uniquely identify the request",
+            "description_en": "The unique ID of the request",
             "description_zh": "请求ID，用于标识请求的唯一 ID",
             "example": "XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX",
             "title_en": "请求ID，用于标识请求的唯一 ID",
