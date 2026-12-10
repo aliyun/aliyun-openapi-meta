@@ -3,7 +3,7 @@
   "cmd_full_name": "r-kvstore add-sharding-node",
   "cmd_name": "add-sharding-node",
   "deprecated": false,
-  "description_en": "Adds data shard nodes to a cluster instance. This operation is supported only for cloud-native cluster instances",
+  "description_en": "Adds data shard nodes to a cluster instance. This operation is supported only by cloud-native instances in cluster architecture",
   "description_zh": "为集群实例添加数据分片节点，本接口仅支持集群架构云原生版实例",
   "kebab_example": "aliyun r-kvstore add-sharding-node --instance-id 'r-bp1zxszhcgatnx****' --region cn-hangzhou",
   "method": "GET|POST",
@@ -37,7 +37,7 @@
     },
     {
       "example": "2",
-      "help_en": "The number of shards to add. Default value: 1.\nThe total number of shards in an instance must be at least 2. The maximum number of shards that can be added in a single operation is 64, and the maximum total number of shards for an instance is 256. Make sure that the number of shards does not exceed these limits",
+      "help_en": "The number of shards to add. Default value: 1.\nThe instance must have at least 2 shards in total. You can add up to 64 shards in a single operation, and the maximum total number of shards for an instance is 256. Make sure that the number of shards does not exceed this limit",
       "help_zh": "需要添加分片数量，默认值为1。\n实例总分片数最少为2个，单次操作的分片数上限为64，实例总分片数上限为256，请确保分片数不超过此限制",
       "importance_score": 1.0,
       "location": "query",
@@ -53,7 +53,7 @@
     },
     {
       "example": "false",
-      "help_en": "Specifies whether to enable automatic payment. Valid values:\ntrue: Automatic payment. Make sure that your account has sufficient balance.\nfalse: Manual payment. You must manually renew the instance in the console. For more information, see https://help.aliyun.com/document_detail/26352.html.\n\nDefault value: true",
+      "help_en": "Specifies whether to enable automatic payment. Valid values:\ntrue: enables automatic payment. Make sure that your account has sufficient balance.\nfalse: disables automatic payment. You must manually renew the instance in the console. For more information, see https://help.aliyun.com/document_detail/26352.html.\n\nDefault value: true",
       "help_zh": "是否自动付款，取值：\ntrue：自动付款，请确保账号有足够的余额。\nfalse：手动付款，您需要通过控制台手动续费，详情请参见https://help.aliyun.com/document_detail/26352.html。\n\n默认值为true",
       "location": "query",
       "name": "auto_pay",
@@ -79,7 +79,7 @@
     },
     {
       "example": "000000000",
-      "help_en": "The additional parameter for business information",
+      "help_en": "The additional business information",
       "help_zh": "附加参数，业务信息",
       "location": "query",
       "name": "business_info",
@@ -105,7 +105,7 @@
     },
     {
       "example": "false",
-      "help_en": "Specifies whether to enable forced transition. Valid values:\nfalse (default): Before the Upgrade/Downgrade, the system checks the current kernel minor engine version of the instance. If the Milvus version is too low, an error is reported. You must upgrade the minor engine version and retry.\ntrue: Skips the check and directly executes the Upgrade/Downgrade operation",
+      "help_en": "Specifies whether to force the upgrade or downgrade. Valid values:\nfalse (default): Before the upgrade or downgrade, the system checks the current minor kernel version of the instance. If the kernel version is too low, an error is reported. You must upgrade the minor kernel version and retry.\ntrue: Skips the checks and directly executes the upgrade or downgrade operation",
       "help_zh": "是否开启强制传输，取值：\nfalse（默认）：在变配前，系统会检查实例当前的内核小版本，若内核版本过低则会报错，您需要升级内核小版本后重试。\ntrue：跳过检查项，直接执行变配操作",
       "location": "query",
       "name": "force_trans",
@@ -120,6 +120,7 @@
       "example": "vsw-bp1e7clcw529l773d****",
       "help_en": "The ID of a different vSwitch in the same VPC. The new data shards are created in the specified vSwitch.\nIf you do not specify this parameter, the new data shards are created in the original vSwitch by default",
       "help_zh": "支持指定同VPC下的不同交换机ID，新的数据分片将创建在指定的交换机下。\n若不填，则默认创建在原来的交换机中",
+      "importance_score": 1.0,
       "location": "query",
       "name": "vswitch_id",
       "options": [
@@ -131,7 +132,7 @@
     },
     {
       "example": "Immediately",
-      "help_en": "The time when data migration starts when you add shards to a cluster instance. Valid values:\n0 or Immediately: The operation is immediately executed. This is the default value.\n1 or MaintainTime: The operation is executed during the maintenance window.\n\nYou can call the https://help.aliyun.com/document_detail/473775.html operation to modify the maintenance window of the instance",
+      "help_en": "The time when data migration starts when you add shards to a cluster instance. Valid values:\n0 or Immediately: executes the operation immediately. This is the default value.\n1 or MaintainTime: executes the operation during the maintenance window.\n\nYou can call the https://help.aliyun.com/document_detail/473775.html operation to modify the maintenance window of the instance",
       "help_zh": "集群实例加分片时，迁移数据开始时间，取值：\n0 或 Immediately：立即执行，默认值。\n1 或 MaintainTime：在可维护时间段执行。\n\n您可以调用https://help.aliyun.com/document_detail/473775.html修改实例的可维护时间段",
       "location": "query",
       "name": "effective_time",
@@ -141,6 +142,36 @@
       "raw_name": "EffectiveTime",
       "required": false,
       "type": "string"
+    },
+    {
+      "enum": [
+        "AlignMax",
+        "Custom"
+      ],
+      "example": "Custom",
+      "help_en": "The bandwidth mode for the new shards. Valid values:\nAlignMax: aligns with the maximum configured bandwidth of existing data shards.\nCustom: uses a custom bandwidth.\n\nIf you do not specify this parameter, the default process is used",
+      "help_zh": "AlignMax：对齐存量数据分片的最大配置带宽；\nCustom：自定义。\n\n两字段均不传时走原流程",
+      "location": "query",
+      "name": "shard_bandwidth_mode",
+      "options": [
+        "--shard-bandwidth-mode"
+      ],
+      "raw_name": "ShardBandwidthMode",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "example": "128",
+      "help_en": "The target total bandwidth of each new shard. Unit: MB/s. This parameter is required when Custom is specified. When AlignMax is specified, this parameter can be omitted and is calculated by the server. If both are specified, this parameter is used as the expected value. If it is inconsistent with the latest calculation result, a prompt is displayed asking you to refresh and try again",
+      "help_zh": "每个新增分片的目标总带宽，单位 MB/s。传 Custom 时此参数必填；AlignMax 时此参数可省略，由服务端计算。如同时传入，则作为期望值，与最新计算结果不一致时提示刷新重试",
+      "location": "query",
+      "name": "shard_bandwidth",
+      "options": [
+        "--shard-bandwidth"
+      ],
+      "raw_name": "ShardBandwidth",
+      "required": false,
+      "type": "int"
     }
   ],
   "pathPattern": "",
