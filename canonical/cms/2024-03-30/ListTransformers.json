@@ -1,0 +1,433 @@
+{
+  "cmd_full_name": "cms list-transformers",
+  "cmd_name": "list-transformers",
+  "components": {
+    "schemas": {
+      "FilterSetting": {
+        "description_en": "The filter configuration",
+        "description_zh": "过滤配置",
+        "properties": {
+          "conditions": {
+            "backendName": "conditions",
+            "description_en": "The subscription conditions",
+            "description_zh": "订阅条件",
+            "items": {
+              "description_en": "The individual condition",
+              "description_zh": "单个条件",
+              "properties": {
+                "field": {
+                  "backendName": "field",
+                  "description_en": "The JSON path of the event field, which supports dot notation for nested fields",
+                  "description_zh": "事件字段的 JSON 路径，支持点号嵌套",
+                  "example": "labels.alertname\t",
+                  "title": "字段",
+                  "type": "string"
+                },
+                "op": {
+                  "backendName": "op",
+                  "description_en": "The comparison operator",
+                  "description_zh": "比较符",
+                  "enumValueTitles": {
+                    "CONTAIN": "CONTAIN",
+                    "EQ": "EQ",
+                    "IN": "IN"
+                  },
+                  "example": "EQ",
+                  "title": "比较符",
+                  "type": "string"
+                },
+                "value": {
+                  "backendName": "value",
+                  "description_en": "The matching value. Separate multiple values with commas when the operator is IN or NOT_IN",
+                  "description_zh": "匹配值，IN/NOT_IN 时逗号分隔多个值",
+                  "example": "CRITICAL",
+                  "title": "值",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 100,
+            "title": "订阅条件",
+            "type": "array"
+          },
+          "expression": {
+            "backendName": "expression",
+            "description_en": "The expression. Specify either expression or relation. If expression is not empty, it takes precedence and relation is ignored. If expression is empty or not specified, relation (AND or OR) is used to perform a simple logical AND or OR operation on all conditions. The condition number corresponds to the index of the conditions array, starting from 1. Each condition evaluates whether a single event field matches based on field (the event field path, which supports dot notation for nested fields such as resource.tags.pod), op (the operator, such as CONTAIN, EQ, or IN), and value (the matching value)",
+            "description_zh": "expression 和 relation 二选一使用。如果 expression 非空，它优先生效，relation 被忽略；如果 expression 为空或不传，则用 relation（AND 或 OR）对所有条件做简单全量与/或运算。条件编号对应 conditions 数组的下标（从 1 开始），每个条件通过 field（事件字段路径，支持点号嵌套如 resource.tags.pod）、op（操作符，如 CONTAIN、EQ、IN 等）、value（匹配值）来评估单个事件字段是否匹配",
+            "example": "1 and 2 or 3",
+            "title": "表达式",
+            "type": "string"
+          },
+          "relation": {
+            "backendName": "relation",
+            "description_en": "The logical relationship between conditions. This parameter takes effect when expression is empty",
+            "description_zh": "条件间逻辑关系。expression 为空时生效",
+            "enumValueTitles": {
+              "AND": "AND",
+              "OR": "OR"
+            },
+            "example": "AND",
+            "title": "条件间关系",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TransformAction": {
+        "description_en": "The transform configuration",
+        "description_zh": "转换配置",
+        "properties": {
+          "filterSetting": {
+            "$ref": "#/components/schemas/FilterSetting",
+            "backendName": "filterSetting",
+            "description_en": "The filter configuration",
+            "description_zh": "筛选配置"
+          },
+          "labelKey": {
+            "backendName": "labelKey",
+            "description_en": "The label name",
+            "description_zh": "标签名",
+            "example": "labelkey1",
+            "type": "string"
+          },
+          "mapping": {
+            "additionalProperties": {
+              "description_en": "The severity level mapping configuration",
+              "description_zh": "严重级别Mapping配置",
+              "example": "{\"warning\":\"WARNING\"}",
+              "type": "string"
+            },
+            "backendName": "mapping",
+            "description_en": "The mapping configuration",
+            "description_zh": "Mapping配置",
+            "example": "{\"warning\":\"WARNING\"}",
+            "type": "object"
+          },
+          "regExp": {
+            "backendName": "regExp",
+            "description_en": "The regular expression",
+            "description_zh": "正则表达式",
+            "example": "(.*):(.*)",
+            "type": "string"
+          },
+          "source": {
+            "backendName": "source",
+            "description_en": "The reference path",
+            "description_zh": "引用路径",
+            "example": "data.subject",
+            "type": "string"
+          },
+          "target": {
+            "backendName": "target",
+            "description_en": "The target location",
+            "description_zh": "目标位置",
+            "example": "SUBJECT",
+            "type": "string"
+          },
+          "type": {
+            "backendName": "type",
+            "description_en": "The transform type",
+            "description_zh": "转换类型",
+            "example": "SET_FIELD",
+            "type": "string"
+          },
+          "value": {
+            "backendName": "value",
+            "description_en": "The set value",
+            "description_zh": "设置的值",
+            "example": "value1",
+            "type": "string"
+          },
+          "variable": {
+            "backendName": "variable",
+            "description_en": "The variable name",
+            "description_zh": "变量名",
+            "example": "var1",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TransformerForView": {
+        "description_en": "The data transformer",
+        "description_zh": "数据转换器",
+        "properties": {
+          "actions": {
+            "backendName": "actions",
+            "description_en": "The transform operations",
+            "description_zh": "转换操作",
+            "items": {
+              "$ref": "#/components/schemas/TransformAction",
+              "description_en": "The processing action",
+              "description_zh": "处理行动"
+            },
+            "title": "转换操作",
+            "type": "array"
+          },
+          "createTime": {
+            "backendName": "createTime",
+            "description_en": "The creation time",
+            "description_zh": "创建时间",
+            "example": "2025-03-11T08:21:58Z",
+            "title": "创建时间",
+            "type": "string"
+          },
+          "description": {
+            "backendName": "description",
+            "description_en": "The description",
+            "description_zh": "描述",
+            "example": "workspace test",
+            "title": "描述",
+            "type": "string"
+          },
+          "enable": {
+            "backendName": "enabled",
+            "description_en": "Indicates whether it is enabled",
+            "description_zh": "是否启用",
+            "example": "false",
+            "title": "是否启用",
+            "type": "boolean"
+          },
+          "filterSetting": {
+            "$ref": "#/components/schemas/FilterSetting",
+            "backendName": "filterSetting",
+            "description_en": "The filter settings",
+            "description_zh": "筛选设置"
+          },
+          "quitAfterMatch": {
+            "backendName": "quitAfterMatch",
+            "description_en": "Indicates whether to exit after match processing",
+            "description_zh": "匹配处理后退出",
+            "example": "false",
+            "title": "匹配处理后退出",
+            "type": "boolean"
+          },
+          "sortId": {
+            "backendName": "sortId",
+            "description_en": "The sort order",
+            "description_zh": "排序数",
+            "example": "1",
+            "format": "int32",
+            "title": "排序数",
+            "type": "integer"
+          },
+          "transformerId": {
+            "backendName": "transformerId",
+            "description_en": "transformer Id",
+            "description_zh": "transformer Id",
+            "example": "1123123123123",
+            "title": "transformer Id",
+            "type": "string"
+          },
+          "transformerName": {
+            "backendName": "transformerName",
+            "description_en": "The name",
+            "description_zh": "名称",
+            "example": "测试处理流",
+            "required": true,
+            "title": "名称",
+            "type": "string"
+          },
+          "updateTime": {
+            "backendName": "updateTime",
+            "description_en": "The update time",
+            "description_zh": "更新时间",
+            "example": "2025-01-16T02:27:01Z",
+            "title": "更新时间",
+            "type": "string"
+          },
+          "userId": {
+            "backendName": "userId",
+            "description_en": "The user ID",
+            "description_zh": "用户id",
+            "example": "123123123**",
+            "title": "用户id",
+            "type": "string"
+          },
+          "workspace": {
+            "backendName": "workspace",
+            "description_en": "workspace",
+            "description_zh": "workspace",
+            "example": "workspace-test",
+            "title": "workspace",
+            "type": "string"
+          }
+        },
+        "title": "A short description of struct",
+        "type": "object"
+      }
+    }
+  },
+  "deprecated": false,
+  "description_en": "Queries event transformers",
+  "description_zh": "查询事件处理流",
+  "kebab_example": "",
+  "method": "GET",
+  "multi_version": true,
+  "name": "ListTransformers",
+  "operation": {
+    "action": "ListTransformers",
+    "api_style": "ROA",
+    "api_version": "2024-03-30",
+    "method": "GET",
+    "operation_type": "read",
+    "protocol": "HTTPS",
+    "system_operation_type": "list",
+    "url": "/transformers"
+  },
+  "parameters": [
+    {
+      "example": "测试处理流",
+      "help_en": "The name of the event transformer",
+      "help_zh": "处理流名称",
+      "location": "query",
+      "name": "transformer_name",
+      "options": [
+        "--transformer-name"
+      ],
+      "raw_name": "transformerName",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "example": "1123123123123",
+      "help_en": "The ID of the event transformer",
+      "help_zh": "事件处理流ID",
+      "location": "query",
+      "name": "transformer_id",
+      "options": [
+        "--transformer-id"
+      ],
+      "raw_name": "transformerId",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "example": "false",
+      "help_en": "Specifies whether the event transformer is enabled",
+      "help_zh": "是否启用",
+      "location": "query",
+      "name": "enable",
+      "options": [
+        "--enable"
+      ],
+      "raw_name": "enable",
+      "required": false,
+      "type": "bool"
+    },
+    {
+      "example": "workspace-test",
+      "help_en": "The name of the workspace",
+      "help_zh": "工作空间名称",
+      "location": "query",
+      "name": "workspace",
+      "options": [
+        "--workspace"
+      ],
+      "raw_name": "workspace",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "example": "OCAQV0pBqldexv7EidbIZw==",
+      "help_en": "The pagination token",
+      "help_zh": "分页 Token",
+      "location": "query",
+      "name": "next_token",
+      "options": [
+        "--next-token"
+      ],
+      "raw_name": "nextToken",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "example": "10",
+      "help_en": "The maximum number of results per page",
+      "help_zh": "分页大小",
+      "location": "query",
+      "name": "max_results",
+      "options": [
+        "--max-results"
+      ],
+      "raw_name": "maxResults",
+      "required": false,
+      "type": "int"
+    },
+    {
+      "example": "asc",
+      "help_en": "The sort order of the returned versions. Valid values:\nasc: Ascending order. \ndesc: Descending order",
+      "help_zh": "返回的版本排序方向。\nasc 正序 \ndesc 倒序",
+      "location": "query",
+      "name": "direction",
+      "options": [
+        "--direction"
+      ],
+      "raw_name": "direction",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "example": "id",
+      "help_en": "The field by which to sort the results",
+      "help_zh": "排序字段",
+      "location": "query",
+      "name": "order_by",
+      "options": [
+        "--order-by"
+      ],
+      "raw_name": "orderBy",
+      "required": false,
+      "type": "string"
+    }
+  ],
+  "pathPattern": "/transformers",
+  "product_code": "Cms",
+  "protocol": "HTTPS",
+  "responses": {
+    "200": {
+      "schema": {
+        "properties": {
+          "maxResults": {
+            "backendName": "maxResults",
+            "description_en": "The maximum number of results per page",
+            "description_zh": "分页大小",
+            "example": "10",
+            "format": "int32",
+            "type": "integer"
+          },
+          "nextToken": {
+            "backendName": "nextToken",
+            "description_en": "The pagination token",
+            "description_zh": "分页 Token",
+            "example": "OCAQV0pBqldexv7EidbIZw==",
+            "type": "string"
+          },
+          "requestId": {
+            "backendName": "requestId",
+            "description_en": "Id of the request",
+            "description_zh": "Id of the request",
+            "example": "111111-222-333-1111-33333",
+            "title_en": "Id of the request",
+            "title_zh": "Id of the request",
+            "type": "string"
+          },
+          "transformerList": {
+            "backendName": "dataList",
+            "description_en": "The list of event transformers",
+            "description_zh": "事件处理流列表",
+            "itemName": "数据节点",
+            "items": {
+              "$ref": "#/components/schemas/TransformerForView",
+              "description_en": "The event transformer object",
+              "description_zh": "事件处理流对象"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      }
+    }
+  }
+}
