@@ -3,7 +3,7 @@
   "cmd_full_name": "aideepsign embed-streaming-text-watermark",
   "cmd_name": "embed-streaming-text-watermark",
   "deprecated": false,
-  "description_en": "Embeds invisible watermarks into the text of streaming output frame by frame",
+  "description_en": "Embeds invisible watermarks into text in streaming output frame by frame",
   "description_zh": "对流式输出的文本逐帧嵌入不可见水印",
   "kebab_example": "aliyun aideepsign embed-streaming-text-watermark --content 5paH5q2j... --reasoning-content 5oCn6YeP... --prompt 6K+35L2c... --watermarked-content ... --watermarked-reasoning-content ... --content-committed-bytes 1024 --reasoning-committed-bytes 4096 --is-final false --reasoning-closed false --api-version 2026-05-11 --region cn-hangzhou",
   "method": "GET|POST",
@@ -22,7 +22,7 @@
   "parameters": [
     {
       "example": "5paH5q2j...",
-      "help_en": "The cumulative original content up to the current point, Base64-encoded. At least one of this parameter and `ReasoningContent` must be non-empty, and the total size after decoding must be less than or equal to 256 KiB",
+      "help_en": "The cumulative original body text up to the current point, encoded in Base64. At least one of this parameter and `ReasoningContent` must be non-empty. The total size of all decoded text must not exceed 256 KiB",
       "help_zh": "截至当前的累计正文原文，Base64；与 `ReasoningContent` 至少一个非空，合计 ≤256 KiB",
       "location": "query",
       "name": "content",
@@ -35,7 +35,7 @@
     },
     {
       "example": "5oCn6YeP...",
-      "help_en": "The cumulative original reasoning content up to the current point, Base64-encoded",
+      "help_en": "The cumulative original reasoning text up to the current point, encoded in Base64",
       "help_zh": "截至当前的累计思考过程原文，Base64",
       "location": "query",
       "name": "reasoning_content",
@@ -48,7 +48,7 @@
     },
     {
       "example": "6K+35L2c...",
-      "help_en": "The prompt, Base64-encoded, up to 64 KiB. The value must be identical to the first frame in every subsequent frame",
+      "help_en": "The prompt, encoded in Base64. The size must not exceed 64 KiB. The value must be identical to that of the first frame in every subsequent frame",
       "help_zh": "提示词，Base64 ≤64 KiB；每帧必须与首帧一致",
       "location": "query",
       "name": "prompt",
@@ -61,7 +61,7 @@
     },
     {
       "example": "...",
-      "help_en": "The cumulative watermarked content from the previous frame response. Pass this value back unchanged. Leave it empty for the first frame. The maximum size is 260 KiB",
+      "help_en": "The cumulative watermarked body text from the previous frame response. Pass this value back exactly as received. Leave it empty for the first frame. The size must not exceed 260 KiB",
       "help_zh": "上一帧响应的累计水印正文，原样带回；首帧传空。≤260 KiB",
       "location": "query",
       "name": "watermarked_content",
@@ -74,7 +74,7 @@
     },
     {
       "example": "...",
-      "help_en": "The cumulative watermarked reasoning text from the previous frame response. Pass this value back unchanged. Leave it empty for the first frame",
+      "help_en": "The cumulative watermarked reasoning text from the previous frame response. Pass this value back exactly as received. Leave it empty for the first frame",
       "help_zh": "上一帧响应的累计水印思考文本，原样带回；首帧传空",
       "location": "query",
       "name": "watermarked_reasoning_content",
@@ -87,7 +87,7 @@
     },
     {
       "example": "1024",
-      "help_en": "The content cursor from the previous frame response. Set this parameter to 0 for the first frame",
+      "help_en": "The body text cursor from the previous frame response. Set this parameter to 0 for the first frame",
       "help_zh": "上一帧响应的正文游标，首帧传 0",
       "location": "query",
       "name": "content_committed_bytes",
@@ -117,7 +117,7 @@
         "true"
       ],
       "example": "false",
-      "help_en": "Specifies whether this is the final frame. For the final frame, this parameter must be set to true so that the algorithm flushes and finalizes all buffered content",
+      "help_en": "Specifies whether the current frame is the final frame. Set this parameter to true for the final frame so that the algorithm finalizes and flushes all buffered content",
       "help_zh": "最后一帧必须为 true，算法将缓冲内容全部定稿冲出",
       "location": "query",
       "name": "is_final",
@@ -134,7 +134,7 @@
         "true"
       ],
       "example": "false",
-      "help_en": "The reasoning finalized flag from the previous frame response. Pass this value back unchanged in each frame. Set this parameter to false for the first frame",
+      "help_en": "Specifies whether the reasoning channel was finalized in the previous frame response. Pass this value back exactly as received in each frame. Set this parameter to false for the first frame",
       "help_zh": "上一帧响应的 reasoning 定稿标记，每帧原样带回；首帧 false",
       "location": "query",
       "name": "reasoning_closed",
@@ -164,7 +164,7 @@
           },
           "Content": {
             "backendName": "Content",
-            "description_en": "The cumulative watermarked content, Base64-encoded. Use it to completely replace the published text",
+            "description_en": "The cumulative watermarked body text, encoded in Base64. Use this text to completely replace the published text",
             "description_zh": "累计水印正文，Base64；整体替换已发布文本",
             "example": "...",
             "title_en": "累计水印输出（Base64）。整体替换已发布文本，切勿追加",
@@ -173,7 +173,7 @@
           },
           "ContentCommittedBytes": {
             "backendName": "ContentCommittedBytes",
-            "description_en": "The new content cursor. Pass this value back unchanged in the next frame",
+            "description_en": "The new body text cursor. Pass this value back exactly as received in the next frame",
             "description_zh": "新正文游标，下一帧原样带入",
             "example": "1024",
             "format": "int64",
@@ -197,7 +197,7 @@
           },
           "ReasoningClosed": {
             "backendName": "ReasoningClosed",
-            "description_en": "Indicates whether the reasoning channel is finalized. Pass this value back unchanged in the next frame",
+            "description_en": "Indicates whether the reasoning channel is finalized. Pass this value back exactly as received in the next frame",
             "description_zh": "reasoning 通道是否已定稿，下一帧原样带回",
             "enumValueTitles": {
               "false": "false",
@@ -210,7 +210,7 @@
           },
           "ReasoningCommittedBytes": {
             "backendName": "ReasoningCommittedBytes",
-            "description_en": "The new reasoning cursor. Pass this value back unchanged in the next frame",
+            "description_en": "The new reasoning cursor. Pass this value back exactly as received in the next frame",
             "description_zh": "新思考游标，下一帧原样带入",
             "example": "4096",
             "format": "int64",
@@ -220,7 +220,7 @@
           },
           "ReasoningContent": {
             "backendName": "ReasoningContent",
-            "description_en": "The cumulative watermarked reasoning text, Base64-encoded",
+            "description_en": "The cumulative watermarked reasoning text, encoded in Base64",
             "description_zh": "累计水印思考文本，Base64",
             "example": "...",
             "title_en": "累计 reasoning 水印输出（Base64）",
