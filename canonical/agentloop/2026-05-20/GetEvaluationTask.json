@@ -87,13 +87,13 @@
         "type": "object"
       },
       "Evaluator": {
-        "description_en": "The evaluator configuration in an evaluation task. Used to reference a previously created evaluator or to describe an inline evaluator for the current task",
+        "description_en": "The evaluator configuration in an evaluation task. It references an existing evaluator or describes the evaluator used in the current task inline",
         "description_zh": "评估任务中的评估器配置，用于引用已创建的评估器，或以内联方式描述本次任务使用的评估器",
         "example": "{\"evaluatorRef\":\"Builtin.agent_task_completion\",\"resultName\":\"agent_task_completion\",\"resultType\":\"score\",\"variableMapping\":{\"input\":\"trace.input\",\"output\":\"trace.output\",\"agent_trajectory\":\"trace.agent_trajectory\"}}",
         "properties": {
           "config": {
             "backendName": "config",
-            "description_en": "The runtime configuration of the evaluator. For inline LLM evaluators, this must include configurations such as prompt. When referencing an existing evaluator, this parameter is typically not required and should only be specified when runtime parameters such as version need to be set",
+            "description_en": "The runtime configuration of the evaluator. For inline LLM evaluators, configurations such as prompt must be included. This parameter is usually not specified when referencing an existing evaluator, unless runtime parameters such as the version need to be specified",
             "description_zh": "评估器运行配置。内联 LLM 评估器需要包含 prompt 等配置；引用已有评估器时通常不传，仅在需要指定版本等运行时参数时传入",
             "example": "{\"version\":\"1.0.0\"}",
             "title": "评估器配置（如prompt等）",
@@ -101,7 +101,7 @@
           },
           "evaluatorRef": {
             "backendName": "evaluatorRef",
-            "description_en": "The reference name of a registered evaluator. When specified, the evaluator definition is loaded by this reference with higher priority. Both built-in evaluators and custom evaluators are supported",
+            "description_en": "The reference name of a registered evaluator. If specified, the evaluator definition is loaded based on this reference first. Both built-in and custom evaluators are supported",
             "description_zh": "已注册评估器的引用名称。传入后优先按该引用加载评估器定义，支持内置评估器和自定义评估器",
             "example": "Builtin.agent_task_completion",
             "title": "评估器引用ID（引用已注册评估器时使用）",
@@ -109,7 +109,7 @@
           },
           "filters": {
             "backendName": "filters",
-            "description_en": "The evaluator-level data filter conditions. These take effect together with the task-level dataFilter.query",
+            "description_en": "The evaluator-level data filtering conditions. These conditions take effect together with the task-level dataFilter.query",
             "description_zh": "评估器级数据筛选条件，会与任务级 dataFilter.query 共同生效",
             "example": "{\"query\":\"serviceName='checkout-service'\"}",
             "title": "数据筛选条件",
@@ -117,7 +117,7 @@
           },
           "name": {
             "backendName": "name",
-            "description_en": "The evaluator name. Required for inline evaluators when evaluatorRef is not specified. The evaluatorRef or name must be unique within the same task",
+            "description_en": "The name of the evaluator. This parameter is required for inline evaluators when evaluatorRef is not specified. The evaluatorRef or name must be unique within the same task",
             "description_zh": "评估器名称。未传 evaluatorRef 的内联评估器场景必填；同一任务内 evaluatorRef 或 name 不能重复",
             "example": "agent_task_completion",
             "title": "评估器名称",
@@ -125,7 +125,7 @@
           },
           "resultName": {
             "backendName": "resultName",
-            "description_en": "The field name for the evaluation result. Required for inline evaluators. When referencing an existing evaluator, the metricName defined in the evaluator definition is used if this parameter is not specified",
+            "description_en": "The field name of the evaluation result. This parameter is required for inline evaluators. If not specified when referencing an existing evaluator, the metricName in the evaluator definition is used",
             "description_zh": "评估结果字段名。内联评估器场景必填；引用已有评估器时未传则使用评估器定义中的 metricName",
             "example": "agent_task_completion",
             "title": "评分名称",
@@ -133,7 +133,7 @@
           },
           "resultType": {
             "backendName": "resultType",
-            "description_en": "The evaluation result type. Required for inline evaluators. When referencing an existing evaluator, defaults to score if not specified",
+            "description_en": "The type of the evaluation result. This parameter is required for inline evaluators. If not specified when referencing an existing evaluator, the default value is score",
             "description_zh": "评估结果类型。内联评估器场景必填；引用已有评估器时未传默认为 score",
             "enumValueTitles": {
               "binary": "binary",
@@ -146,7 +146,7 @@
           },
           "type": {
             "backendName": "type",
-            "description_en": "The evaluator type. Defaults to LLM if not specified. Inline CODE evaluators are not currently supported. For the CODE type, reference a previously created evaluator by using evaluatorRef",
+            "description_en": "The type of the evaluator. Default value: LLM. Inline CODE evaluators are not supported. For the CODE type, reference an existing evaluator by using evaluatorRef",
             "description_zh": "评估器类型。未传时默认 LLM；内联 CODE 评估器当前不支持，CODE 类型请通过 evaluatorRef 引用已创建评估器",
             "enumValueTitles": {
               "AGENT": "AGENT",
@@ -159,12 +159,12 @@
           },
           "variableExtractorMapping": {
             "additionalProperties": {
-              "description_en": "The extraction rule for a single variable. The key is the evaluator variable name, and the value consists of three parts: the source field originField, the extraction method type, and the extraction expression expression. Trace variables managed by the engine, such as agent_trajectory, agent_trajectory_full, session_trajectory, tool_context, and rag_context, do not support extraction rule configuration",
+              "description_en": "The extraction rule of a single variable. The key is the evaluator variable name, and the value consists of the extracted field originField, the extraction method type, and the extraction expression expression. Extraction rules cannot be configured for trace variables managed by the engine, such as agent_trajectory, agent_trajectory_full, session_trajectory, tool_context, and rag_context",
               "description_zh": "单个变量的提取规则，键为评估器变量名，值由被提取字段 originField、提取方式 type 和提取表达式 expression 三部分组成。agent_trajectory、agent_trajectory_full、session_trajectory、tool_context、rag_context 等由引擎接管的轨迹变量不支持配置提取规则",
               "properties": {
                 "expression": {
                   "backendName": "expression",
-                  "description_en": "The extraction expression. Its meaning is determined by type. When type is jsonpath, specify a JSONPath expression. You can use either a relative path relative to originField (such as $.order.expected) or an absolute path from the root (such as $trace.output.order.expected). When type is regex, specify a regular expression. Note that backslashes must be escaped in JSON. The expression syntax is validated upon saving. For regular expressions, RE2 compatibility is additionally validated. Patterns such as lookahead assertions, lookbehind assertions, backreferences, named groups, atomic groups, and possessive quantifiers are rejected",
+                  "description_en": "The extraction expression. The meaning is determined by type. If type is jsonpath, enter a JSONPath. You can write a relative path relative to originField (such as $.order.expected) or an absolute path starting from the root (such as $trace.output.order.expected). If type is regex, enter a regular expression. Note that backslashes must be escaped in JSON. The expression syntax is verified when saving. For regular expressions, RE2 compatibility is additionally verified. Syntax such as lookaheads, lookbehinds, backreferences, named groups, atomic groups, and possessive quantifiers is rejected",
                   "description_zh": "提取表达式，含义由 type 决定。type=jsonpath 时填 JSONPath，既可写相对于 originField 的相对路径（$.order.expected），也可写从根开始的绝对路径（$trace.output.order.expected）；type=regex 时填正则表达式，注意 JSON 中反斜杠需转义。保存时会校验表达式语法，正则还会额外校验 RE2 兼容性，前后向断言、反向引用、命名组、原子组、占有量词等写法会被拒绝",
                   "example": "$.order.expected",
                   "title": "提取表达式",
@@ -172,7 +172,7 @@
                 },
                 "originField": {
                   "backendName": "originField",
-                  "description_en": "The evaluation data field from which content is extracted. The extraction expression is applied to the content of this field. Required when saving with the evaluation task. For the trial run API, this parameter can be omitted and the backend derives it from the expression. Multiple variables can share the same source field",
+                  "description_en": "The evaluation data field to be extracted. The extraction expression applies to the content of this field. This parameter is required when saving the evaluation task. It can be omitted in the test run API and is inferred by the backend from the expression. Multiple variables can share the same source field",
                   "description_zh": "被提取的评估数据字段，提取表达式作用于该字段的内容。随评估任务保存时必填（试跑接口可缺省，由后端从表达式推导）；多个变量可以共用同一个源字段",
                   "example": "trace.output",
                   "title": "被提取的评估数据字段",
@@ -180,7 +180,7 @@
                 },
                 "type": {
                   "backendName": "type",
-                  "description_en": "The extraction method. jsonpath extracts values from the JSON content of the field by using JSONPath. regex performs regular expression matching on the full text of the field. When capturing groups are present, the first capturing group is returned. When no capturing group is present, the entire match is returned",
+                  "description_en": "The extraction method. jsonpath indicates that values are retrieved from the JSON content of the field by using JSONPath. regex indicates that regular expression matching is performed on the full text of the field. If capturing groups are included, the first capturing group is retrieved. If no capturing groups are included, the entire matched segment is retrieved",
                   "description_zh": "提取方式。jsonpath 表示在字段的 JSON 内容上按 JSONPath 取值；regex 表示在字段的完整文本上按正则匹配，含捕获组时取第一个捕获组，不含捕获组时取整段匹配",
                   "example": "jsonpath",
                   "title": "提取方式：jsonpath / regex",
@@ -190,22 +190,36 @@
               "type": "object"
             },
             "backendName": "variableExtractorMapping",
-            "description_en": "The variable extraction rule mapping that maps evaluator variables to a portion of the content within an evaluation data field. This is applicable when the variable value is not the entire field but a subset of the field content. This parameter shares the same variable name key space as variableMapping. Each variable can use only one of the two. Duplicate configurations cause an error. When referencing an existing evaluator, the variable names must exist in the evaluator definition. Call ListTraceFieldExtractionsPreview to perform a trial run for validation before saving",
+            "description_en": "The mapping relationship of variable extraction rules, which maps evaluator variables to a portion of the evaluation data field content. This is applicable when the variable value is a small segment of the field content rather than the entire field. This parameter shares the same variable name key space with variableMapping. You can only choose one of them for the same variable. Duplicate configurations cause an error. When referencing an existing evaluator, the variable names must exist in the evaluator definition. You can call ListTraceFieldExtractionsPreview to run a test and verify the configuration before saving it",
             "description_zh": "变量提取规则映射关系，将评估器变量映射到评估数据字段内容中的一部分，适用于变量值不是整个字段、而是字段内容里的一小块的场景。与 variableMapping 共用同一变量名键空间，同一变量只能二选一，重复配置会报错；引用已有评估器时变量名必须存在于评估器定义中。可先调用 ListTraceFieldExtractionsPreview 试跑验证后再保存",
             "type": "object"
           },
           "variableMapping": {
             "additionalProperties": {
-              "description_en": "The value of a single variable mapping, indicating the evaluation data field path from which the evaluator variable reads",
+              "description_en": "The mapping value of a single variable, which indicates the path of the evaluation data field read by the evaluator variable",
               "description_zh": "单个变量映射值，表示该评估器变量读取的评估数据字段路径",
               "example": "trace.input",
               "type": "string"
             },
             "backendName": "variableMapping",
-            "description_en": "The variable mapping that maps evaluator variables to evaluation data fields. Required for LLM/AGENT inline evaluators. When referencing an existing evaluator, the variable names must exist in the evaluator definition",
+            "description_en": "The variable mapping relationship, which maps evaluator variables to evaluation data fields. This parameter is required for inline LLM or AGENT evaluators. When referencing an existing evaluator, the variable names must exist in the evaluator definition",
             "description_zh": "变量映射关系，将评估器变量映射到评估数据字段。LLM/AGENT 内联评估器必填，引用已有评估器时变量名必须存在于评估器定义中",
             "example": "{\"input\":\"trace.input\",\"output\":\"trace.output\",\"agent_trajectory\":\"trace.agent_trajectory\"}",
             "title": "变量映射",
+            "type": "object"
+          },
+          "variableValueMapping": {
+            "additionalProperties": {
+              "description_en": "The fixed string value of a single evaluator variable. The mapping key is the variable name, such as check_items. For multioptions variables, enter a JSON array string consisting of the values of the selected options, such as `[\"PIC-01\",\"DLG-02\"]`. After receiving this string, the evaluator parses it as a JSON array",
+              "description_zh": "单个评估器变量的固定字符串值，映射键为变量名，例如 check_items。对于 multioptions 变量，填写所选选项 value 组成的 JSON 数组字符串，例如 `[\"PIC-01\",\"DLG-02\"]`；评估器接收该字符串后按 JSON 数组解析",
+              "example": "[\"PIC-01\",\"DLG-02\"]",
+              "type": "string"
+            },
+            "backendName": "variableValueMapping",
+            "description_en": "The fixed literal mapping of evaluator variables. The key is the variable name declared in the variables of the evaluator configuration, and the value is the string passed directly to the evaluator. For multi-select variables, encode the values of the selected options as a JSON array string, such as `{\"check_items\":\"[\\\"PIC-01\\\",\\\"DLG-02\\\"]\"}`",
+            "description_zh": "评估器变量的固定字面量映射。键为评估器配置 variables 中声明的变量名，值为直接传递给评估器的字符串。多选变量应将所选选项的 value 编码为 JSON 数组字符串，例如 `{\"check_items\":\"[\\\"PIC-01\\\",\\\"DLG-02\\\"]\"}`",
+            "example": "{\"check_items\":\"[\\\"PIC-01\\\",\\\"DLG-02\\\"]\"}",
+            "title": "变量字面量取值映射",
             "type": "object"
           }
         },
