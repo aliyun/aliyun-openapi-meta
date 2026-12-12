@@ -3,9 +3,9 @@
   "cmd_full_name": "eds-aic backup-android-instance",
   "cmd_name": "backup-android-instance",
   "deprecated": false,
-  "description_en": "Creates a full backup of a cloud phone instance, including installed applications and properties",
+  "description_en": "Backs up an entire cloud phone instance, including installed applications and properties",
   "description_zh": "对云手机实例进行整机备份，包括已安装的应用、属性等",
-  "kebab_example": "aliyun eds-aic backup-android-instance --android-instance-id-list '[\"aic-ig2bdpk374l12****\"]' --upload-endpoint oss-cn-hangzhou-internal.aliyuncs.com --backup-file-path 'oss://cloudphone-saved-bucket-cn-hangzhou-****/backupDir/acp-ig2bdpk374l12****_2024052014****.ab' --api-version 2023-09-30 --region cn-hangzhou",
+  "kebab_example": "aliyun eds-aic backup-android-instance --android-instance-id-list '[\"aic-ig2bdpk374l12****\"]' --upload-endpoint oss-cn-hangzhou-internal.aliyuncs.com --backup-file-path 'oss://cloudphone-saved-bucket-cn-hangzhou-****/backupDir/acp-ig2bdpk374l12****_2024052014****.ab' --region cn-hangzhou",
   "method": "GET|POST",
   "multi_version": false,
   "name": "BackupAndroidInstance",
@@ -26,6 +26,7 @@
       },
       "help_en": "The list of instance IDs",
       "help_zh": "实例ID列表",
+      "importance_score": 1.0,
       "location": "query",
       "name": "android_instance_id_list",
       "options": [
@@ -38,8 +39,9 @@
     },
     {
       "example": "this is a backup android instance",
-      "help_en": "The description of the full backup",
+      "help_en": "The description of the full instance backup",
       "help_zh": "整机备份描述",
+      "importance_score": 1.0,
       "location": "query",
       "name": "description",
       "options": [
@@ -53,6 +55,7 @@
       "example": "oss-cn-hangzhou-internal.aliyuncs.com",
       "help_en": "The backup region",
       "help_zh": "备份地域",
+      "importance_score": 1.0,
       "location": "query",
       "name": "upload_endpoint",
       "options": [
@@ -66,6 +69,7 @@
       "example": "oss://cloudphone-saved-bucket-cn-hangzhou-****/backupDir/acp-ig2bdpk374l12****_2024052014****.ab",
       "help_en": "The upload URL of the backup file",
       "help_zh": "备份文件的上传地址",
+      "importance_score": 1.0,
       "location": "query",
       "name": "backup_file_path",
       "options": [
@@ -92,7 +96,7 @@
       "element": {
         "type": "string"
       },
-      "help_en": "The list of application package names to exclude from the full backup. For matched applications, only APK collection is skipped, and user data is backed up as usual. If this parameter is not specified, no applications are excluded",
+      "help_en": "The list of excluded application package names for full instance backup. Matched applications skip APK collection while user data is backed up as usual. If this parameter is not specified, no applications are excluded",
       "help_zh": "整机备份排除的应用包名名单:命中的应用只跳过其 APK 采集、用户数据照常备份;不传即不排除",
       "location": "query",
       "name": "exclude_app_list",
@@ -103,6 +107,20 @@
       "raw_name": "ExcludeAppList",
       "required": false,
       "type": "array"
+    },
+    {
+      "example": "PARTIAL_FILE",
+      "help_en": "The full instance backup mode. This parameter is optional and specifies the backup method used for the full instance backup. Different methods have different instance version requirements. PARTIAL_FILE (default): if not specified, the system selects the method based on existing policies. FULL_FILE: full instance backup, which requires an image version later than 26.04 and Android 12, 14, or 17. FILE_SYSTEM: block-level file system image backup, which fully retains file system data to resolve application compatibility issues and requires an image version of 26.09 or later and Android 12 or 14. If the corresponding version requirements are not met, the default method is used. This parameter takes effect only for full instance backups of VM instances",
+      "help_zh": "整机备份链路模式(可选): 指定整机备份采用的备份方式,不同方式对实例版本要求不同。PARTIAL_FILE(默认): 不指定,系统按现有策略选择。FULL_FILE: 全量整机备份,要求镜像版本 > 26.04、Android 系统版本为 12/14/17。FILE_SYSTEM: 块级文件系统镜像备份(完整保留文件系统数据,解决部分 App 兼容问题),要求镜像版本 >= 26.09、Android 系统版本为 12/14。不满足对应版本要求时按默认方式处理。仅对 VM 实例整机备份生效",
+      "importance_score": 1.0,
+      "location": "query",
+      "name": "backup_type",
+      "options": [
+        "--backup-type"
+      ],
+      "raw_name": "BackupType",
+      "required": false,
+      "type": "string"
     }
   ],
   "pathPattern": "",
@@ -124,23 +142,23 @@
           },
           "Data": {
             "backendName": "data",
-            "description_en": "The returned result object",
+            "description_en": "The result object",
             "description_zh": "返回结果对象",
             "itemName": "BackupFileTaskList",
             "items": {
-              "description_en": "The returned result object",
+              "description_en": "The result object",
               "description_zh": "返回结果对象",
               "properties": {
                 "AndroidInstanceId": {
                   "backendName": "androidInstanceId",
-                  "description_en": "The cloud phone instance ID",
+                  "description_en": "The instance ID of the cloud phone",
                   "description_zh": "云手机实例ID",
                   "example": "acp-34pqe4r0kd9kn****",
                   "type": "string"
                 },
                 "BackupFileId": {
                   "backendName": "backupFileId",
-                  "description_en": "The backup file ID",
+                  "description_en": "The ID of the backup file",
                   "description_zh": "备份文件ID",
                   "example": "bf-b0qbg3pbpjkn7****",
                   "type": "string"
@@ -154,7 +172,7 @@
                 },
                 "TaskId": {
                   "backendName": "taskId",
-                  "description_en": "The task ID",
+                  "description_en": "The ID of the task",
                   "description_zh": "任务ID",
                   "example": "t-bp67acfmxazb4p****",
                   "type": "string"
@@ -166,14 +184,14 @@
           },
           "RequestId": {
             "backendName": "requestId",
-            "description_en": "The request ID",
+            "description_en": "The ID of the request",
             "description_zh": "请求ID",
             "example": "440D7342-5FC2-5E7C-B2DB-D0B4EAC2BDF1",
             "type": "string"
           },
           "TaskId": {
             "backendName": "taskId",
-            "description_en": "The task ID",
+            "description_en": "The ID of the task",
             "description_zh": "任务ID",
             "example": "t-14xwibw7pyrjd****",
             "type": "string"
