@@ -3,7 +3,7 @@
   "cmd_full_name": "csas get-device-online-heatmap",
   "cmd_name": "get-device-online-heatmap",
   "deprecated": false,
-  "description_en": "Queries the online time distribution of a specified terminal device on a specified date, aggregated by minute",
+  "description_en": "Queries the minute-level online time distribution for a specified endpoint device on a specified date",
   "description_zh": "查询指定终端设备在指定日期内按分钟统计的在线时段分布",
   "kebab_example": "aliyun csas get-device-online-heatmap --dev-tag '2987b3e0-8108-2f99-4d18-3b4f1c1****' --sase-user-id 'su_e8f218fb171edd167c2ad917d21f53148bdefc510ca1f3c3cc0249d3643d****' --date 20260809 --region cn-hangzhou",
   "method": "GET|POST",
@@ -22,7 +22,7 @@
   "parameters": [
     {
       "example": "2987b3e0-8108-2f99-4d18-3b4f1c1****",
-      "help_en": "The terminal device ID",
+      "help_en": "The ID of the endpoint device",
       "help_zh": "终端设备ID",
       "importance_score": 1.0,
       "location": "query",
@@ -36,9 +36,9 @@
     },
     {
       "example": "su_e8f218fb171edd167c2ad917d21f53148bdefc510ca1f3c3cc0249d3643d****",
-      "help_en": "The user ID. You can obtain this value from the following operations:\n[ListUserDevices](~~ListUserDevices~~): Lists user terminal devices.\n[GetUserDevice](~~GetUserDevice~~): Queries the details of a user terminal device",
+      "help_en": "The ID of the user. You can obtain the value from the following API operations:\n[ListUserDevices](~~ListUserDevices~~): Queries user endpoint devices in batches.\n[GetUserDevice](~~GetUserDevice~~): Queries the details of a user endpoint device",
       "help_zh": "用户ID。取值来源：\n[ListUserDevices](~~ListUserDevices~~)：批量查询用户终端设备。\n[GetUserDevice](~~GetUserDevice~~)：查询用户终端设备详情",
-      "importance_score": 1.0,
+      "importance_score": 0.99939795304,
       "location": "query",
       "name": "sase_user_id",
       "options": [
@@ -50,7 +50,7 @@
     },
     {
       "example": "20260809",
-      "help_en": "The date to query, in the format yyyyMMdd with a fixed length of 8 characters. Online data is retained for only 8 days. Dates beyond the retention period return an empty list",
+      "help_en": "The date to query. The format is yyyyMMdd, and the length is fixed at 8 characters. Online data is retained for only 8 days. An empty list is returned for dates beyond the retention period",
       "help_zh": "待查询的日期，格式为yyyyMMdd，长度固定为8个字符。在线数据仅保留8天，超出保留期的日期将返回空列表",
       "location": "query",
       "name": "date",
@@ -71,17 +71,144 @@
         "description_en": "Schema of Response",
         "description_zh": "Schema of Response",
         "properties": {
+          "DeviceOnlineDetails": {
+            "backendName": "data.deviceOnlineDetails",
+            "description_en": "The minute-level heartbeat details of the user endpoint device, sorted in ascending order by minute timestamp. A maximum of one record is retained per minute for the same device. Some online minutes may only have heatmap ticks without heartbeat details. An empty array is returned if no heartbeat details exist within the query range",
+            "description_zh": "用户终端设备的分钟心跳明细，按分钟时间戳升序排列。同一设备每分钟最多保留一条记录。部分在线分钟可能只有热力图刻度，没有心跳明细。查询范围内没有心跳明细时返回空数组",
+            "itemName": "deviceOnlineDetails",
+            "items": {
+              "properties": {
+                "AppStatus": {
+                  "backendName": "appStatus",
+                  "description_en": "The status of the endpoint client. Valid values:\nOnline: The client is online.\nOffline: The client is offline.\nThe online tick for the device in the heatmap may still be present when a device heartbeat is received",
+                  "description_zh": "终端客户端状态。取值：\nOnline：客户端在线。\nOffline：客户端离线。\n接收到设备心跳时，热力图的设备在线刻度仍可存在",
+                  "example": "Online",
+                  "type": "string"
+                },
+                "AppVersion": {
+                  "backendName": "appVersion",
+                  "description_en": "The version number of the SASE endpoint client",
+                  "description_zh": "办公安全平台终端客户端的版本号",
+                  "example": "4.8.0",
+                  "type": "string"
+                },
+                "AutoLoginStatus": {
+                  "backendName": "autoLoginStatus",
+                  "description_en": "The status of the client auto-login feature. Valid values:\nEnabled: In effect.\nDisabled: Not in effect.\nUnprovisioned: Not provisioned",
+                  "description_zh": "客户端免登功能状态。取值：\nEnabled：生效中。\nDisabled：未生效。\nUnprovisioned：未开通",
+                  "example": "Disabled",
+                  "type": "string"
+                },
+                "DevTag": {
+                  "backendName": "devTag",
+                  "description_en": "The ID of the user endpoint device associated with the heartbeat for the minute",
+                  "description_zh": "该分钟心跳所关联的用户终端设备 ID",
+                  "example": "2987b3e0-8108-2f99-4d18-3b4f1c1****",
+                  "type": "string"
+                },
+                "DevType": {
+                  "backendName": "devType",
+                  "description_en": "The operating system type of the user endpoint device",
+                  "description_zh": "用户终端设备的系统类型",
+                  "example": "windows",
+                  "type": "string"
+                },
+                "DlpStatus": {
+                  "backendName": "dlpStatus",
+                  "description_en": "The status of the data loss prevention (DLP) feature. Valid values:\nEnabled: In effect.\nDisabled: Not in effect.\nUnprovisioned: Not provisioned.\nUnauthorized: Not authorized",
+                  "description_zh": "办公数据保护功能状态。取值：\nEnabled：生效中。\nDisabled：未生效。\nUnprovisioned：未开通。\nUnauthorized：未授权",
+                  "example": "Enabled",
+                  "type": "string"
+                },
+                "EdrStatus": {
+                  "backendName": "edrStatus",
+                  "description_en": "The status of the anti-intrusion feature. Valid values:\nEnabled: In effect.\nDisabled: Not in effect. This value is also returned when the online status of endpoint protection cannot be obtained",
+                  "description_zh": "反入侵功能状态。取值：\nEnabled：生效中。\nDisabled：未生效。无法获取终端防护在线状态时也返回该值",
+                  "example": "Disabled",
+                  "type": "string"
+                },
+                "Hostname": {
+                  "backendName": "hostname",
+                  "description_en": "The hostname of the user endpoint device",
+                  "description_zh": "用户终端设备的主机名",
+                  "example": "DESKTOP-01",
+                  "type": "string"
+                },
+                "IaStatus": {
+                  "backendName": "iaStatus",
+                  "description_en": "The status of the Internet access feature. Valid values:\nEnabled: In effect.\nDisabled: Not in effect.\nUnprovisioned: Not provisioned",
+                  "description_zh": "互联网访问功能状态。取值：\nEnabled：生效中。\nDisabled：未生效。\nUnprovisioned：未开通",
+                  "example": "Disabled",
+                  "type": "string"
+                },
+                "MinuteTs": {
+                  "backendName": "minute_ts",
+                  "description_en": "The UNIX millisecond timestamp of the start of the minute. Online records are grouped into the query date based on UTC+8",
+                  "description_zh": "该分钟起点的 Unix 毫秒时间戳。在线记录按北京时间（UTC+8）归入查询日期",
+                  "example": "1786239000000",
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "NacStatus": {
+                  "backendName": "nacStatus",
+                  "description_en": "The status of the network access control (NAC) feature. Valid values:\nEnabled: In effect.\nDisabled: Not in effect.\nUnprovisioned: Not provisioned",
+                  "description_zh": "网络准入功能状态。取值：\nEnabled：生效中。\nDisabled：未生效。\nUnprovisioned：未开通",
+                  "example": "Enabled",
+                  "type": "string"
+                },
+                "PaStatus": {
+                  "backendName": "paStatus",
+                  "description_en": "The status of the private network access feature. Valid values:\nEnabled: In effect.\nDisabled: Not in effect.\nUnprovisioned: Not provisioned",
+                  "description_zh": "内网访问功能状态。取值：\nEnabled：生效中。\nDisabled：未生效。\nUnprovisioned：未开通",
+                  "example": "Enabled",
+                  "type": "string"
+                },
+                "SaseUserId": {
+                  "backendName": "saseUserId",
+                  "description_en": "The ID of the SASE user associated with the heartbeat for the minute",
+                  "description_zh": "该分钟心跳所关联的办公安全平台用户 ID",
+                  "example": "su_e8f218fb171edd167c2ad917d21f53148bdefc510ca1f3c3cc0249d3643d****",
+                  "type": "string"
+                },
+                "UsedCpu": {
+                  "backendName": "used_cpu",
+                  "description_en": "The CPU utilization, represented as a decimal from 0 to 1, with up to four decimal places. For example, 0.1429 indicates 14.29%. No value is available if no valid proportion is collected",
+                  "description_zh": "CPU 使用率，以 0 到 1 的小数表示，最多保留四位小数。例如 0.1429 表示 14.29%。未采集到有效占比时无可用数值",
+                  "example": "0.1429",
+                  "format": "double",
+                  "type": "number"
+                },
+                "UsedMemory": {
+                  "backendName": "used_memory",
+                  "description_en": "The memory utilization, represented as a decimal from 0 to 1, with up to four decimal places. For example, 0.5313 indicates 53.13%. No value is available if no valid proportion is collected",
+                  "description_zh": "内存使用率，以 0 到 1 的小数表示，最多保留四位小数。例如 0.5313 表示 53.13%。未采集到有效占比时无可用数值",
+                  "example": "0.5313",
+                  "format": "double",
+                  "type": "number"
+                },
+                "Username": {
+                  "backendName": "username",
+                  "description_en": "The username associated with the heartbeat for the minute",
+                  "description_zh": "该分钟心跳所关联的用户名称",
+                  "example": "王先生",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
           "DeviceOnlineHeatmap": {
             "backendName": "data.deviceOnlineHeatmap",
-            "description_en": "The online time distribution",
+            "description_en": "The distribution of online periods",
             "description_zh": "在线时段分布",
             "itemName": "deviceOnlineHeatmap",
             "items": {
-              "description_en": "A minute-level online record that contains exactly 3 elements in the following order: hour, minute, and online status. For example, [9,30,1] indicates that the terminal device was online at 09:30",
+              "description_en": "A minute-level online tick, which contains exactly three elements in the following order: hour, minute, and online status. For example, [9,30,1] indicates that the endpoint device was online at 09:30",
               "description_zh": "一个在线的分钟刻度，固定包含3个元素，依次为小时、分钟、在线状态。例如[9,30,1]表示09:30该终端设备在线",
               "itemName": "heatmap",
               "items": {
-                "description_en": "The scale value. The first element is the hour, with a value range of 0 to 23. The second element is the minute, with a value range of 0 to 59. The third element is the online status, which is fixed to 1, indicating online",
+                "description_en": "The scale value. The first element is the hour. Valid values: 0 to 23. The second element is the minute. Valid values: 0 to 59. The third element is the online status. The value is fixed to 1, which indicates online",
                 "description_zh": "刻度值。第1个元素为小时，取值范围：0~23。第2个元素为分钟，取值范围：0~59。第3个元素为在线状态，固定取值为1，表示在线",
                 "example": "9",
                 "format": "int64",
@@ -93,8 +220,8 @@
           },
           "RequestId": {
             "backendName": "requestId",
-            "description_en": "Id of the request",
-            "description_zh": "Id of the request",
+            "description_en": "The ID of the request",
+            "description_zh": "本次请求的 ID",
             "example": "D6707286-A50E-57B1-B2CF-EFAC59E850D8",
             "title_en": "Id of the request",
             "title_zh": "Id of the request",
