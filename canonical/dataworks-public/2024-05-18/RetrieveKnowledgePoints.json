@@ -3,7 +3,7 @@
   "cmd_full_name": "dataworks-public retrieve-knowledge-points",
   "cmd_name": "retrieve-knowledge-points",
   "deprecated": false,
-  "description_en": "Searches one or more authorized knowledge bases for knowledge points and returns summaries, relationship paths, and candidates for ambiguous references",
+  "description_en": "Searches one or more authorized knowledge bases and returns knowledge point summaries, relationship paths, and candidates for ambiguous matches",
   "description_zh": "在授权的一个或多个知识库中检索知识点，返回摘要、关系路径和歧义候选",
   "kebab_example": "aliyun dataworks-public retrieve-knowledge-points --query '销售额如何计算，来自哪些表？' --api-version 2024-05-18 --region cn-hangzhou",
   "method": "POST",
@@ -24,8 +24,8 @@
   "parameters": [
     {
       "example": "销售额如何计算，来自哪些表？",
-      "help_en": "The natural language question. The length cannot exceed 256 Unicode code points after leading and trailing whitespaces are removed",
-      "help_zh": "自然语言问题，去首尾空白后不超过256个Unicode码点",
+      "help_en": "The natural language question. After trimming leading and trailing whitespace, the question must be non-empty and contain no more than 256 Unicode code points",
+      "help_zh": "自然语言问题。去除首尾空白后不能为空，最多 256 个 Unicode 码点",
       "importance_score": 1.0,
       "location": "formData",
       "max_length": "4096",
@@ -41,7 +41,7 @@
       "element": {
         "type": "string"
       },
-      "help_en": "A list of 1 to 50 unique knowledge base IDs that restricts the search. If you omit this parameter, the operation discovers knowledge bases within the caller’s authorized scope. If you provide IDs, the operation checks access to each knowledge base and the entire request fails if the caller lacks access to any of them",
+      "help_en": "The list of knowledge base IDs to search. Specify 1 to 50 unique IDs. If omitted, the service discovers knowledge bases that the caller is authorized to access. If specified, the service checks access to each knowledge base. The entire request fails if the caller lacks access to any of them",
       "help_zh": "限定检索的知识库 ID 列表，1～50 个且不能重复。省略时在当前调用者授权范围内发现；显式指定的知识库逐一鉴权，任一无权限则整次请求失败",
       "importance_score": 1.0,
       "location": "formData",
@@ -55,8 +55,24 @@
       "type": "array"
     },
     {
+      "element": {
+        "type": "string"
+      },
+      "help_en": "The types of knowledge points to include in the search. Specify 1 to 3 distinct types: `GRAPH` (knowledge graph), `WIKI` (wiki page), or `KNOWLEDGE_CONTENT` (knowledge content). If omitted, no type filter is applied. If you specify `FocusObjects`, the list must include `GRAPH`. The service returns results for a selected type only if it finds relevant matches of that type",
+      "help_zh": "限定检索的知识点类型。可指定 1～3 个不重复的类型：GRAPH（图谱）、WIKI（Wiki 页面）、KNOWLEDGE_CONTENT（知识内容）。省略时不按类型过滤。指定 FocusObjects 时，类型列表必须包含 GRAPH。所选类型没有相关命中时，不会返回该类型的结果",
+      "location": "formData",
+      "name": "knowledge_point_types",
+      "options": [
+        "--knowledge-point-types"
+      ],
+      "param_style": "json",
+      "raw_name": "KnowledgePointTypes",
+      "required": false,
+      "type": "array"
+    },
+    {
       "example": "10",
-      "help_en": "The maximum number of hits across all knowledge bases. Default value: 10. Valid values: 1 to 50. This parameter does not specify the quota for each knowledge base or the page size",
+      "help_en": "The maximum number of hits across all knowledge bases combined. Default value: 10. Valid values: 1 to 50. This is not a quota per knowledge base, nor is it a page size",
       "help_zh": "所有知识库合并后的最多命中数量，默认 10，取值 1～50；不是每个知识库的配额，也不是翻页大小",
       "importance_score": 1.0,
       "location": "formData",
@@ -75,7 +91,7 @@
         "fields": [
           {
             "example": "node-sales",
-            "help_en": "The location ID of the knowledge point. Copy this value exactly as it appears in the search results and use it together with the corresponding KnowledgeBaseId and Type. Do not parse or convert this value",
+            "help_en": "The ID used to locate the knowledge point. Copy it exactly as shown in the search results and use it with the associated `KnowledgeBaseId` and `Type`. Do not parse or convert it",
             "help_zh": "知识点定位 ID。请从检索结果原样复制，并与所属 KnowledgeBaseId、Type 一起使用，不要自行解析或转换",
             "name": "id",
             "options": [
@@ -87,7 +103,7 @@
           },
           {
             "example": "12345678-1234-4234-8234-123456789abc",
-            "help_en": "The ID of the knowledge base to which the knowledge point belongs. This parameter is used together with Type and Id to locate the knowledge point",
+            "help_en": "The ID of the knowledge base that contains the knowledge point. Use it with `Type` and `Id` to locate the knowledge point",
             "help_zh": "知识点所属的知识库 ID。与 Type、Id 一起定位知识点",
             "name": "knowledge_base_id",
             "options": [
@@ -99,7 +115,7 @@
           },
           {
             "example": "GRAPH",
-            "help_en": "The read category of the knowledge point. Use GRAPH for the current focus objects and graph nodes",
+            "help_en": "The category used to read the knowledge point. Use `GRAPH` for current focus objects and graph nodes",
             "help_zh": "知识点读取类别。当前聚焦对象和图节点使用 GRAPH",
             "name": "type",
             "options": [
@@ -131,19 +147,19 @@
   "responses": {
     "200": {
       "schema": {
-        "description_en": "The successful response of the operation",
+        "description_en": "The response for a successful request",
         "description_zh": "接口成功响应",
         "properties": {
           "Code": {
             "backendName": "data.Code",
-            "description_en": "The business error code. This field may be omitted if the request succeeds. If the request fails, the common error response protocol applies",
+            "description_en": "The business error code. This field may be omitted on success. Failures follow the standard error response format",
             "description_zh": "业务错误代码。成功时可省略；失败遵循公共错误响应协议",
             "example": "InvalidParameter",
             "type": "string"
           },
           "Data": {
             "backendName": "data.Data",
-            "description_en": "The knowledge point summaries, relationship paths, ambiguity candidates, and warnings for the current search",
+            "description_en": "The knowledge point summaries, relationship paths, candidates for ambiguous matches, and warnings for this search",
             "description_zh": "本次检索的知识点摘要、关系路径、歧义候选和提示",
             "parseType": "struct",
             "properties": {
@@ -158,7 +174,7 @@
                   "properties": {
                     "Candidates": {
                       "backendName": "Candidates",
-                      "description_en": "The candidate graph nodes when ambiguity exists. Each candidate carries the KnowledgeBaseId, Type, and Id for reading details, which does not indicate that the user has confirmed the selection",
+                      "description_en": "Candidate graph nodes for an ambiguous match. For each candidate, use its `KnowledgeBaseId`, `Type`, and `Id` to read its details. The presence of a candidate does not indicate that the user selected it",
                       "description_zh": "存在歧义时的候选图节点。候选携带可读取详情的 KnowledgeBaseId、Type、Id，不表示用户已确认选择",
                       "itemName": "Candidates",
                       "items": {
@@ -167,14 +183,14 @@
                         "properties": {
                           "Id": {
                             "backendName": "Id",
-                            "description_en": "The location ID of the knowledge point. Copy this value exactly as it appears in the search results and use it together with the corresponding KnowledgeBaseId and Type. Do not parse or convert this value",
+                            "description_en": "The ID used to locate the knowledge point. Copy it exactly as shown in the search results and use it with the associated `KnowledgeBaseId` and `Type`. Do not parse or convert it",
                             "description_zh": "知识点定位 ID。请从检索结果原样复制，并与所属 KnowledgeBaseId、Type 一起使用，不要自行解析或转换",
                             "example": "node-sales",
                             "type": "string"
                           },
                           "KnowledgeBaseId": {
                             "backendName": "KnowledgeBaseId",
-                            "description_en": "The ID of the knowledge base to which the knowledge point belongs. This parameter is used together with Type and Id to locate the knowledge point",
+                            "description_en": "The ID of the knowledge base that contains the knowledge point. Use it with `Type` and `Id` to locate the knowledge point",
                             "description_zh": "知识点所属的知识库 ID。与 Type、Id 一起定位知识点",
                             "example": "12345678-1234-4234-8234-123456789abc",
                             "type": "string"
@@ -188,7 +204,7 @@
                           },
                           "Type": {
                             "backendName": "Type",
-                            "description_en": "The read category of the knowledge point. Use GRAPH for the current focus objects and graph nodes",
+                            "description_en": "The category used to read the knowledge point. Use `GRAPH` for current focus objects and graph nodes",
                             "description_zh": "知识点读取类别。当前聚焦对象和图节点使用 GRAPH",
                             "example": "GRAPH",
                             "type": "string"
@@ -202,7 +218,7 @@
                     },
                     "Mention": {
                       "backendName": "Mention",
-                      "description_en": "The name or description of the object whose referent is not yet determined in the query",
+                      "description_en": "The name or description in the query whose referenced object has yet to be identified",
                       "description_zh": "查询中尚未确定所指对象的名称或描述",
                       "example": "销售额",
                       "type": "string"
@@ -216,7 +232,7 @@
               },
               "Paths": {
                 "backendName": "Paths",
-                "description_en": "The relationship paths matched by the search. Path indexes do not correspond to indexes in the Results array. The paths may cover only a subset of relationships",
+                "description_en": "The relationship paths between objects matched by this search. Path indexes do not correspond to indexes in `Results`. The search may return only some of the relationships",
                 "description_zh": "本次检索匹配的对象关系路径，与 Results 不按数组下标配对；不承诺穷尽全部关系",
                 "itemName": "Paths",
                 "items": {
@@ -234,21 +250,21 @@
                         "properties": {
                           "FromId": {
                             "backendName": "FromId",
-                            "description_en": "The Id of the start node in the Nodes array of the same path",
+                            "description_en": "The `Id` of the start node in `Nodes` for this path",
                             "description_zh": "同一路径 Nodes 中起点节点的 Id",
                             "example": "node-sales",
                             "type": "string"
                           },
                           "RelationType": {
                             "backendName": "RelationType",
-                            "description_en": "The public relationship type directed from the start node to the end node. For example, CALCULATED_FROM indicates that the start node is calculated based on the end node. You cannot infer the complete formula based solely on the relationship type",
+                            "description_en": "The public relationship type directed from the source node to the destination node. For example, CALCULATED_FROM indicates that the source node is calculated based on the destination node. You cannot infer the complete formula solely based on the relationship type",
                             "description_zh": "从起点指向终点的公开关系类型。例如 CALCULATED_FROM 表示起点基于终点计算；不能仅凭类型推断完整公式",
                             "example": "CALCULATED_FROM",
                             "type": "string"
                           },
                           "ToId": {
                             "backendName": "ToId",
-                            "description_en": "The Id of the end node in the Nodes array of the same path",
+                            "description_en": "The `Id` of the end node in `Nodes` for this path",
                             "description_zh": "同一路径 Nodes 中终点节点的 Id",
                             "example": "node-orders",
                             "type": "string"
@@ -262,7 +278,7 @@
                     },
                     "Nodes": {
                       "backendName": "Nodes",
-                      "description_en": "The graph nodes in the relationship path. You can read the details of each node by using its KnowledgeBaseId, Type, and Id",
+                      "description_en": "The graph nodes in the current relationship path. You can retrieve the details of each node by using its KnowledgeBaseId, Type, and Id",
                       "description_zh": "本条关系路径中的图节点。每个节点可通过 KnowledgeBaseId、Type、Id 读取详情",
                       "itemName": "Nodes",
                       "items": {
@@ -271,14 +287,14 @@
                         "properties": {
                           "Id": {
                             "backendName": "Id",
-                            "description_en": "The location ID of the knowledge point. Copy this value exactly as it appears in the search results and use it together with the corresponding KnowledgeBaseId and Type. Do not parse or convert this value",
+                            "description_en": "The ID used to locate the knowledge point. Copy it exactly as shown in the search results and use it with the associated `KnowledgeBaseId` and `Type`. Do not parse or convert it",
                             "description_zh": "知识点定位 ID。请从检索结果原样复制，并与所属 KnowledgeBaseId、Type 一起使用，不要自行解析或转换",
                             "example": "node-sales",
                             "type": "string"
                           },
                           "KnowledgeBaseId": {
                             "backendName": "KnowledgeBaseId",
-                            "description_en": "The ID of the knowledge base to which the knowledge point belongs. This parameter is used together with Type and Id to locate the knowledge point",
+                            "description_en": "The ID of the knowledge base that contains the knowledge point. Use it with `Type` and `Id` to locate the knowledge point",
                             "description_zh": "知识点所属的知识库 ID。与 Type、Id 一起定位知识点",
                             "example": "12345678-1234-4234-8234-123456789abc",
                             "type": "string"
@@ -292,7 +308,7 @@
                           },
                           "Type": {
                             "backendName": "Type",
-                            "description_en": "The read category of the knowledge point. Use GRAPH for the current focus objects and graph nodes",
+                            "description_en": "The category used to read the knowledge point. Use `GRAPH` for current focus objects and graph nodes",
                             "description_zh": "知识点读取类别。当前聚焦对象和图节点使用 GRAPH",
                             "example": "GRAPH",
                             "type": "string"
@@ -313,7 +329,7 @@
               },
               "Results": {
                 "backendName": "Results",
-                "description_en": "Knowledge point summaries ranked by relevance across all knowledge bases. The total number of results does not exceed MaxResults. Results can include GRAPH, WIKI, and KNOWLEDGE_CONTENT",
+                "description_en": "Knowledge point summaries ranked by relevance across all knowledge bases. The total number of results does not exceed `MaxResults`. Results can include `GRAPH`, `WIKI`, and `KNOWLEDGE_CONTENT`",
                 "description_zh": "按统一相关性返回的知识点摘要，跨库总数不超过 MaxResults。可包含 GRAPH、WIKI 和 KNOWLEDGE_CONTENT",
                 "itemName": "Results",
                 "items": {
@@ -322,42 +338,42 @@
                   "properties": {
                     "Definition": {
                       "backendName": "Definition",
-                      "description_en": "已发布的指标业务定义；没有可靠定义时省略",
+                      "description_en": "The published business definition of the metric. This parameter is omitted if no reliable definition is available",
                       "description_zh": "已发布的指标业务定义；没有可靠定义时省略",
                       "example": "按退款单号去重计数。",
                       "type": "string"
                     },
                     "Expression": {
                       "backendName": "Expression",
-                      "description_en": "已发布、可确认的完整指标计算表达式；没有可靠公式时省略",
+                      "description_en": "The published and verifiable complete calculation expression of the metric. This parameter is omitted if no reliable formula is available",
                       "description_zh": "已发布、可确认的完整指标计算表达式；没有可靠公式时省略",
                       "example": "COUNT(DISTINCT refund_id)",
                       "type": "string"
                     },
                     "ExpressionDialect": {
                       "backendName": "ExpressionDialect",
-                      "description_en": "已发布定义明确标注的表达式方言；未标注时省略",
+                      "description_en": "The explicitly annotated expression dialect of the published definition. This parameter is omitted if no dialect is annotated",
                       "description_zh": "已发布定义明确标注的表达式方言；未标注时省略",
                       "example": "sql",
                       "type": "string"
                     },
                     "Id": {
                       "backendName": "Id",
-                      "description_en": "The location ID of the knowledge point. Copy this value exactly as it appears in the search results and use it together with the corresponding KnowledgeBaseId and Type. Do not parse or convert this value",
+                      "description_en": "The ID used to locate the knowledge point. Copy it exactly as shown in the search results and use it with the associated `KnowledgeBaseId` and `Type`. Do not parse or convert it",
                       "description_zh": "知识点定位 ID。请从检索结果原样复制，并与所属 KnowledgeBaseId、Type 一起使用，不要自行解析或转换",
                       "example": "node-sales",
                       "type": "string"
                     },
                     "KnowledgeBaseId": {
                       "backendName": "KnowledgeBaseId",
-                      "description_en": "The ID of the knowledge base to which the knowledge point belongs. This parameter is used together with Type and Id to locate the knowledge point",
+                      "description_en": "The ID of the knowledge base that contains the knowledge point. Use it with `Type` and `Id` to locate the knowledge point",
                       "description_zh": "知识点所属的知识库 ID。与 Type、Id 一起定位知识点",
                       "example": "12345678-1234-4234-8234-123456789abc",
                       "type": "string"
                     },
                     "Sources": {
                       "backendName": "Sources",
-                      "description_en": "The download information of the uploaded original documents explicitly associated with the current content. This parameter is omitted if no reliable source is available or if the caller lacks read permissions for the original files. The ability to retrieve knowledge points does not imply the permission to download the complete original files",
+                      "description_en": "The download information of the uploaded original documents explicitly associated with the current content. This parameter is omitted if no reliable source is available or if the caller lacks read permissions for the original files. The ability to retrieve a knowledge point does not imply the permission to download the complete original file",
                       "description_zh": "当前内容明确关联的上传原文档下载信息。无可靠来源或无原文件读取权限时省略；可检索知识点不代表可以下载完整原文件",
                       "itemName": "Sources",
                       "items": {
@@ -366,14 +382,14 @@
                         "properties": {
                           "DownloadUrl": {
                             "backendName": "DownloadUrl",
-                            "description_en": "The temporary HTTPS download URL of the original file. The URL is valid for 2 hours. This parameter is returned only when the source can be reliably located and the caller has read permissions for the original file. Do not forward the URL publicly or store it for a long time",
+                            "description_en": "The temporary HTTPS download URL of the original file, valid for 2 hours. This URL is returned only when the source can be reliably located and the caller has read permissions for the original file. Do not forward this URL publicly or store it for long-term use",
                             "description_zh": "原文件的 HTTPS 临时下载地址，有效期为 2 小时。仅在来源可可靠定位且调用者有原文件读取权限时返回；请勿公开转发或长期保存",
                             "example": "https://example.com/sales-policy.pdf",
                             "type": "string"
                           },
                           "ExpirationTime": {
                             "backendName": "ExpirationTime",
-                            "description_en": "The expiration time of the download URL. The value is a UNIX timestamp in milliseconds",
+                            "description_en": "The expiration time of the download URL, as a UNIX timestamp in milliseconds",
                             "description_zh": "下载地址的过期时间，Unix 毫秒时间戳",
                             "example": "1794376800000",
                             "format": "int64",
@@ -381,7 +397,7 @@
                           },
                           "FileName": {
                             "backendName": "FileName",
-                            "description_en": "The full file name of the original document used for building. This is not the name of the current knowledge point segment",
+                            "description_en": "The full file name of the original document used to build the knowledge base. This field does not give the name of the current knowledge point snippet",
                             "description_zh": "构建使用的完整原文档文件名，不是当前知识点片段名称",
                             "example": "销售制度.pdf",
                             "type": "string"
@@ -422,7 +438,7 @@
               },
               "Warnings": {
                 "backendName": "Warnings",
-                "description_en": "The truncation, scope limitation, or degradation warnings for the current call. Use Code for programmatic judgment. Message is for reading purposes only",
+                "description_en": "Warnings about truncation, scope restrictions, or degraded operation for this request. Use `Code` for programmatic checks. `Message` provides a human-readable explanation",
                 "description_zh": "本次调用的裁剪、范围受限或降级提示。根据 Code 判断，Message 仅用于阅读说明",
                 "itemName": "Warnings",
                 "items": {
@@ -438,7 +454,7 @@
                     },
                     "Message": {
                       "backendName": "Message",
-                      "description_en": "The sanitized readable description of the current warning. Use Code for programmatic judgment instead of relying on the text",
+                      "description_en": "A sanitized, human-readable explanation of the warning. Use `Code` for programmatic checks",
                       "description_zh": "当前提示的安全化可读说明。程序判断请使用 Code，不依赖文案",
                       "example": "部分内容超过长度限制，已裁剪。",
                       "type": "string"
@@ -454,14 +470,14 @@
           },
           "Message": {
             "backendName": "data.Message",
-            "description_en": "A human-readable description of the business error. This field may be omitted if the request succeeds. Provide the RequestId when troubleshooting failures",
+            "description_en": "The human-readable description of the business error. This field may be omitted on success. Include `RequestId` when troubleshooting a failure",
             "description_zh": "业务错误的可读说明，成功时可省略。失败定位时请同时提供 RequestId",
             "example": "The request parameters are invalid.",
             "type": "string"
           },
           "RequestId": {
             "backendName": "requestId",
-            "description_en": "The unique identifier of the request. You can use this ID to troubleshoot issues",
+            "description_en": "The unique identifier of the request, which can be used to troubleshoot issues",
             "description_zh": "本次请求的唯一标识，可用于定位问题",
             "example": "00000000-0000-4000-8000-000000000001",
             "title_en": "Id of the request",
