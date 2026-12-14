@@ -3,7 +3,7 @@
   "cmd_full_name": "agentcore create-workspace",
   "cmd_name": "create-workspace",
   "deprecated": false,
-  "description_en": "Creates an AgentCore workspace as a resource scope for organizing agents, models, MCP services, and collaboration configurations",
+  "description_en": "Create an AgentCore workspace as a resource scope for organizing agents, models, MCP servers, and collaboration configurations",
   "description_zh": "创建 AgentCore 工作空间，作为组织 Agent、模型、MCP 服务和协作配置的资源范围",
   "kebab_example": "aliyun agentcore create-workspace --biz-body '{\"networkConfiguration\":{\"publicEgressEnabled\":true,\"vpc\":{\"vpcId\":\"vpc-bp1234567890\",\"vSwitchIds\":[\"vsw-bp1234567890\"],\"enabled\":true},\"privateIngressEnabled\":true,\"publicIngressEnabled\":true},\"cmsWorkspace\":\"my-cms-workspace\",\"name\":\"production-agents\",\"storageType\":\"PRIVATE\",\"agentSpace\":\"my-agent-space\",\"scanPolicy\":\"{\\\"enabled\\\":false,\\\"minBlockRiskLevel\\\":\\\"medium\\\",\\\"maxSkipRatio\\\":0.8}\"}' --client-token workspace-create-20260805-001 --region cn-hangzhou",
   "method": "POST",
@@ -23,10 +23,36 @@
   },
   "parameters": [
     {
+      "example": "cn-hangzhou",
+      "help_en": "The region ID where the workspace is located",
+      "help_zh": "工作空间所在的地域 ID",
+      "location": "query",
+      "name": "region_id",
+      "options": [
+        "--biz-region-id"
+      ],
+      "raw_name": "regionId",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "example": "rg-acfm1234567890",
+      "help_en": "The resource group to which the workspace belongs. If omitted, the default resource group of the account is used",
+      "help_zh": "创建工作空间时指定所属资源组。省略时使用账号的默认资源组",
+      "location": "query",
+      "name": "resource_group_id",
+      "options": [
+        "--resource-group-id"
+      ],
+      "raw_name": "resourceGroupId",
+      "required": false,
+      "type": "string"
+    },
+    {
       "fields": [
         {
           "example": "my-agent-space",
-          "help_en": "If specified, the workspace is directly bound to this AgentSpace, and a new one is not created. The CMS workspace it belongs to is determined by the server reverse lookup result, and CmsWorkspace validation is not required. When the workspace is deleted, it is only unbound, and the AgentSpace is not deleted. The value must match the current account and region, and the reverse lookup must find the associated CMS workspace. Otherwise, InvalidParameter is returned",
+          "help_en": "If specified, the workspace will directly bind to this existing AgentSpace (instead of creating a new one), and its associated CMS workspace is determined by the server-side lookup result, so CmsWorkspace validation is not required in this case. When the workspace is deleted, only the binding is removed and this AgentSpace is not deleted. Must match the current account and region, and the associated CMS workspace must be resolvable via server-side lookup; otherwise, InvalidParameter is returned",
           "help_zh": "传入后工作空间将直接绑定该 AgentSpace（不再新建），其所属的 CMS 工作空间以服务端反查结果为准，此时无需校验 CmsWorkspace。工作空间删除时仅解除绑定，不会删除该 AgentSpace。必须与当前账号和地域匹配，且反查得到所属 CMS 工作空间，否则返回 InvalidParameter",
           "name": "agent_space",
           "options": [
@@ -38,7 +64,7 @@
         },
         {
           "example": "my-cms-workspace",
-          "help_en": "If specified, the workspace is bound to this CMS workspace, and the platform does not create a new one. When the workspace is deleted, it is only unbound, and the CMS workspace is not deleted. The value must match the current account and region. Otherwise, InvalidParameter is returned",
+          "help_en": "If specified, the workspace will bind to this existing CMS workspace and the platform will not create a new one; when the workspace is deleted, only the binding is removed and this CMS workspace is not deleted. Must match the current account and region; otherwise, InvalidParameter is returned",
           "help_zh": "传入后工作空间将绑定该 CMS 工作空间，平台不再新建；工作空间删除时仅解除绑定，不会删除该 CMS 工作空间。必须与当前账号和地域匹配，否则返回 InvalidParameter",
           "name": "cms_workspace",
           "options": [
@@ -64,7 +90,7 @@
           "fields": [
             {
               "example": "true",
-              "help_en": "Specifies whether to enable private ingress access. If enabled, a VPC must be bound. If not specified, the default value is false",
+              "help_en": "Whether to enable private network ingress. A VPC must be bound when enabled. Disabled by default when not specified",
               "help_zh": "是否开启私网入向。开启时需绑定 VPC，未传默认关闭",
               "name": "private_ingress_enabled",
               "options": [
@@ -76,7 +102,7 @@
             },
             {
               "example": "true",
-              "help_en": "Specifies whether to allow public egress access from the platform. If not specified, the default value is true. This parameter only controls whether the latest versions of managed and custom agents use the platform public egress. It does not control fixed historical versions, model or MCP proxy egress, or the public egress of the user VPC",
+              "help_en": "Enabled by default when not specified. Controls only the platform public network egress for the latest version of managed and custom agents; does not control pinned historical versions, model/MCP proxy egress, or the public network egress of the user's own VPC",
               "help_zh": "未传时默认开启。仅控制托管及自定义 Agent 最新版本使用平台公网出口；不控制固定历史版本、模型/MCP 代理出口和用户 VPC 自身公网出口",
               "name": "public_egress_enabled",
               "options": [
@@ -88,7 +114,7 @@
             },
             {
               "example": "true",
-              "help_en": "Specifies whether to allow public ingress access. If not specified, the default value is true. If set to false, the public ingress for all agent endpoints in the workspace is disabled. If set to true again, the original public ingress is restored. INNER_DIRECT and user VPC ingress are not affected. Collaboration and Element Web ingress are not controlled by this parameter. If set to false, the workspace VPC must be enabled",
+              "help_en": "Enabled by default when not specified. When disabled, all Agent Endpoint public network entries in the workspace are closed, and the original public network entries are restored when re-enabled; INNER_DIRECT and user VPC entries are not affected, and collaboration and Element Web entries are not within the scope of control. When set to false, the workspace VPC must be enabled",
               "help_zh": "未传时默认开启。关闭后工作空间内所有 Agent Endpoint 的公网入口关闭，重新开启后恢复原公网入口；INNER_DIRECT 和用户 VPC 入口不受影响，协作及 Element Web 入口不在控制范围内。设置为 false 时，工作空间 VPC 必须已启用",
               "name": "public_ingress_enabled",
               "options": [
@@ -102,7 +128,7 @@
               "fields": [
                 {
                   "example": "true",
-                  "help_en": "Specifies whether to enable the VPC network",
+                  "help_en": "Whether to enable the VPC network",
                   "help_zh": "是否开启 VPC 网络",
                   "name": "enabled",
                   "options": [
@@ -116,7 +142,7 @@
                   "element": {
                     "type": "string"
                   },
-                  "help_en": "The list of vSwitch IDs. When the VPC network is enabled, at least one vSwitch must be included, and all vSwitches must belong to the VPC specified by VpcId",
+                  "help_en": "The list of vSwitch IDs. At least one vSwitch is required when VPC network is enabled, and all vSwitches must belong to the VPC specified by VpcId",
                   "help_zh": "交换机 ID 列表，开启 VPC 网络时至少包含一个交换机，且所有交换机必须属于 VpcId 指定的 VPC",
                   "name": "vswitchids",
                   "options": [
@@ -128,7 +154,7 @@
                 },
                 {
                   "example": "vpc-bp1234567890",
-                  "help_en": "The ID of the user VPC",
+                  "help_en": "The user VPC ID",
                   "help_zh": "用户专有网络 ID",
                   "name": "vpc_id",
                   "options": [
@@ -162,7 +188,7 @@
         },
         {
           "example": "{\"enabled\":false,\"minBlockRiskLevel\":\"medium\",\"maxSkipRatio\":0.8}",
-          "help_en": "The optional JSON string of the workspace skill security scan policy. If omitted, the existing compatibility behavior is maintained",
+          "help_en": "An optional JSON string for the Workspace Skill security scan policy. When omitted, the existing legacy behavior is maintained",
           "help_zh": "可选的 Workspace Skill 安全扫描策略 JSON 字符串。省略时保持存量兼容行为",
           "name": "scan_policy",
           "options": [
@@ -178,7 +204,7 @@
             "PRIVATE"
           ],
           "example": "PRIVATE",
-          "help_en": "The workspace storage type. PLATFORM indicates platform-managed storage, and PRIVATE indicates user-owned private OSS storage",
+          "help_en": "The workspace storage type. PLATFORM indicates platform-managed storage, and PRIVATE indicates user private OSS storage",
           "help_zh": "工作空间存储类型。PLATFORM 表示平台托管存储，PRIVATE 表示用户私有 OSS 存储",
           "name": "storage_type",
           "options": [
@@ -206,6 +232,7 @@
       "example": "workspace-create-20260805-001",
       "help_en": "The client idempotency token",
       "help_zh": "客户端幂等标识",
+      "importance_score": 1.0,
       "location": "query",
       "name": "client_token",
       "options": [
@@ -224,7 +251,7 @@
       "description_en": "创建请求受理成功",
       "description_zh": "创建请求受理成功",
       "schema": {
-        "description_en": "The workspace creation response",
+        "description_en": "The response for creating a workspace",
         "description_zh": "创建工作空间响应",
         "properties": {
           "code": {
@@ -243,7 +270,7 @@
             "properties": {
               "aiRegistryNamespaceId": {
                 "backendName": "aiRegistryNamespaceId",
-                "description_en": "The AI Registry namespace ID. This parameter is returned after the associated resources are bound and may be empty during initialization",
+                "description_en": "The AI Registry namespace ID. Returned after related resources are bound; may be empty during initialization",
                 "description_zh": "AI Registry 命名空间 ID。相关资源绑定完成后返回，初始化期间可能为空",
                 "example": "namespace-0123456789abcdef",
                 "nullable": true,
@@ -272,7 +299,7 @@
               },
               "bucketName": {
                 "backendName": "bucketName",
-                "description_en": "The name of the private OSS bucket",
+                "description_en": "The private OSS bucket name",
                 "description_zh": "私有 OSS Bucket 名称",
                 "example": "bucket-001",
                 "title_en": "私有 OSS Bucket 名称",
@@ -281,7 +308,7 @@
               },
               "cmsWorkspaceId": {
                 "backendName": "cmsWorkspaceId",
-                "description_en": "The CloudMonitor workspace ID. This parameter is returned after the associated resources are bound and may be empty during initialization",
+                "description_en": "The Cloud Monitor workspace ID. Returned after related resources are bound; may be empty during initialization. When binding to an existing user CMS workspace, returns the CMS workspace name specified in the creation request",
                 "description_zh": "云监控工作空间 ID。相关资源绑定完成后返回，初始化期间可能为空",
                 "example": "cms-ws-0123456789abcdef",
                 "nullable": true,
@@ -291,7 +318,7 @@
               },
               "createTime": {
                 "backendName": "createTime",
-                "description_en": "The time when the workspace was created. The time is displayed in the ISO 8601 format",
+                "description_en": "The workspace creation time in ISO-8601 format",
                 "description_zh": "工作空间创建时间，使用 ISO-8601 格式",
                 "example": "2026-08-28T10:00:00+08:00",
                 "required": true,
@@ -301,7 +328,7 @@
               },
               "name": {
                 "backendName": "name",
-                "description_en": "The name of the workspace",
+                "description_en": "The workspace name",
                 "description_zh": "工作空间名称",
                 "example": "production-agents",
                 "title_en": "工作空间名称",
@@ -315,7 +342,7 @@
                 "properties": {
                   "privateIngressEnabled": {
                     "backendName": "privateIngressEnabled",
-                    "description_en": "The configuration value for the private network ingress switch",
+                    "description_en": "The configuration value of the private network ingress switch",
                     "description_zh": "私网入向开关的配置值",
                     "example": "true",
                     "title_en": "是否开启私网入口访问",
@@ -324,7 +351,7 @@
                   },
                   "publicEgressEnabled": {
                     "backendName": "publicEgressEnabled",
-                    "description_en": "Returns the target configuration value. Updating indicates that the change is still in progress, and UpdateFailed indicates that the current change failed. This parameter only controls whether the latest versions of managed and custom agents use the public network egress of the platform. It does not control fixed historical versions, model or MCP proxy egress, or the public network egress of the user VPC",
+                    "description_en": "Returns the target configuration value; Updating indicates that the change is still in progress, and UpdateFailed indicates that the current round of change has failed. Controls only the platform public network egress for the latest version of managed and custom agents; does not control pinned historical versions, model/MCP proxy egress, or the public network egress of the user's own VPC",
                     "description_zh": "返回配置目标值；Updating 表示变更仍在执行，UpdateFailed 表示本轮变更失败。仅控制托管及自定义 Agent 最新版本使用平台公网出口；不控制固定历史版本、模型/MCP 代理出口和用户 VPC 自身公网出口",
                     "example": "true",
                     "title_en": "是否允许平台公网出访问",
@@ -333,7 +360,7 @@
                   },
                   "publicIngressEnabled": {
                     "backendName": "publicIngressEnabled",
-                    "description_en": "Returns the target configuration value. Updating indicates that the change is in progress, and UpdateFailed indicates that the change failed. When disabled, the public network ingress for all agent endpoints in the workspace is closed, and the original public network ingress is restored when re-enabled. INNER_DIRECT and user VPC ingress are not affected. Collaboration and Element Web ingress are not controlled by this parameter",
+                    "description_en": "Returns the target configuration value; Updating indicates that the change is in progress, and UpdateFailed indicates that the change has failed. When disabled, all Agent Endpoint public network entries in the workspace are closed, and the original public network entries are restored when re-enabled; INNER_DIRECT and user VPC entries are not affected, and collaboration and Element Web entries are not within the scope of control",
                     "description_zh": "返回配置目标值；Updating 表示变更中，UpdateFailed 表示变更失败。关闭后工作空间内所有 Agent Endpoint 的公网入口关闭，重新开启后恢复原公网入口；INNER_DIRECT 和用户 VPC 入口不受影响，协作及 Element Web 入口不在控制范围内",
                     "example": "true",
                     "title_en": "是否允许公网入访问",
@@ -347,7 +374,7 @@
                     "properties": {
                       "enabled": {
                         "backendName": "enabled",
-                        "description_en": "Specifies whether to enable the VPC network",
+                        "description_en": "Whether to enable the VPC network",
                         "description_zh": "是否开启 VPC 网络",
                         "example": "true",
                         "title_en": "是否开启 VPC 网络",
@@ -371,7 +398,7 @@
                       },
                       "vpcId": {
                         "backendName": "vpcId",
-                        "description_en": "The ID of the user VPC",
+                        "description_en": "The user VPC ID",
                         "description_zh": "用户专有网络 ID",
                         "example": "vpc-bp1234567890",
                         "title_en": "用户专有网络 ID",
@@ -390,7 +417,7 @@
               },
               "regionId": {
                 "backendName": "regionId",
-                "description_en": "The region ID of the workspace",
+                "description_en": "The region ID where the workspace is located",
                 "description_zh": "工作空间所在的地域 ID",
                 "example": "cn-hangzhou",
                 "title_en": "工作空间所在的地域 ID",
@@ -399,12 +426,12 @@
               },
               "resourceGroupId": {
                 "backendName": "resourceGroupId",
-                "description_en": "The ID of the resource group to which the workspace belongs. This parameter may be empty if no resource group is specified",
+                "description_en": "The resource group ID to which the workspace belongs. May not yet be returned when the creation request is accepted",
                 "description_zh": "工作空间所属资源组 ID，未指定资源组时可能为空",
                 "example": "rg-acfm1234567890",
                 "nullable": true,
-                "title_en": "工作空间所属资源组 ID，未指定资源组时可能为空。",
-                "title_zh": "工作空间所属资源组 ID，未指定资源组时可能为空。",
+                "title_en": "工作空间所属资源组 ID，创建受理时可能尚未返回。",
+                "title_zh": "工作空间所属资源组 ID，创建受理时可能尚未返回。",
                 "type": "string"
               },
               "status": {
@@ -433,7 +460,7 @@
               },
               "statusReason": {
                 "backendName": "statusReason",
-                "description_en": "The supplementary reason for the current status of the workspace. This parameter is used to display the specific reason when initialization fails or when waiting for authorization. It may be empty under normal circumstances",
+                "description_en": "Supplementary reason for the current workspace status; used to display the specific reason when initialization fails or authorization is pending. May be empty under normal circumstances",
                 "description_zh": "工作空间当前状态的补充原因；初始化失败或等待授权时用于展示具体原因，正常情况下可能为空",
                 "example": "Waiting for OSS RAM authorization",
                 "nullable": true,
@@ -443,7 +470,7 @@
               },
               "storageType": {
                 "backendName": "storageType",
-                "description_en": "The storage type of the workspace",
+                "description_en": "The workspace storage type",
                 "description_zh": "工作空间存储类型",
                 "enum": [
                   "PLATFORM",
@@ -460,7 +487,7 @@
               },
               "tags": {
                 "backendName": "tags",
-                "description_en": "The list of tags for the workspace. An empty array is returned if no tags are set",
+                "description_en": "The workspace tag list. Returns an empty array when no tags are set",
                 "description_zh": "工作空间标签列表。当前未设置标签时返回空数组",
                 "itemName": "Tag",
                 "items": {
@@ -495,7 +522,7 @@
               },
               "tenantId": {
                 "backendName": "tenantId",
-                "description_en": "The ID of the tenant",
+                "description_en": "The tenant ID to which the workspace belongs",
                 "description_zh": "所属租户 ID",
                 "example": "tenant-123456",
                 "title_en": "所属租户 ID",
@@ -546,7 +573,7 @@
           },
           "success": {
             "backendName": "success",
-            "description_en": "Indicates whether the request is successful",
+            "description_en": "Whether the request was successful",
             "description_zh": "请求是否成功",
             "example": "true",
             "title_en": "请求是否成功",
