@@ -1,9 +1,9 @@
 {
-  "camel_example": "aliyun polardb DescribeAvailableModels --region cn-hangzhou --KubeType aideploy --ModelType custom --RegionId 'cn-hangzhou'",
+  "camel_example": "aliyun polardb DescribeAvailableModels --region cn-hangzhou --DeployForm dedicated --TuneArch swift --ModelName 'my-qwen3' --KubeType aideploy --PricingOnly true --ModelType custom --RegionId 'cn-hangzhou'",
   "cmd_full_name": "polardb describe-available-models",
   "cmd_name": "describe-available-models",
   "deprecated": false,
-  "description_en": "Retrieves the list of models for an AI cluster",
+  "description_en": "Retrieves the list of models in an AI cluster",
   "description_zh": "获取ai集群模型列表",
   "kebab_example": "aliyun polardb describe-available-models --biz-region-id cn-hangzhou --kube-type aideploy --model-type custom --region cn-hangzhou",
   "method": "GET|POST",
@@ -24,7 +24,7 @@
       "example": "cn-beijing",
       "help_en": "The region ID",
       "help_zh": "地域ID",
-      "importance_score": 0.833333333333,
+      "importance_score": 0.6,
       "location": "query",
       "name": "region_id",
       "options": [
@@ -49,9 +49,9 @@
     },
     {
       "example": "custom",
-      "help_en": "The model type. Valid values: custom and public. If you do not specify this parameter, all models are returned",
+      "help_en": "The model type. Valid values: custom and public. If this parameter is not specified, all models are returned",
       "help_zh": "模型类型，可选 custom 或 public；不传返回全部",
-      "importance_score": 0.166666666667,
+      "importance_score": 0.2,
       "location": "query",
       "name": "model_type",
       "options": [
@@ -60,6 +60,58 @@
       "raw_name": "ModelType",
       "required": false,
       "type": "string"
+    },
+    {
+      "example": "my-qwen3",
+      "help_en": "The model name for exact matching. For custom models, you can also query by the registered asset name CustomModelName",
+      "help_zh": "精确匹配返回项 ModelName。自定义模型也支持按登记资产名 CustomModelName 查询",
+      "location": "query",
+      "name": "model_name",
+      "options": [
+        "--model-name"
+      ],
+      "raw_name": "ModelName",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "example": "dedicated",
+      "help_en": "The deployment form used for filtering. Valid values: shared and dedicated. This parameter is independent of the ModelType asset type",
+      "help_zh": "按部署形态过滤：shared 或 dedicated；与资产类型 ModelType 无关",
+      "location": "query",
+      "name": "deploy_form",
+      "options": [
+        "--deploy-form"
+      ],
+      "raw_name": "DeployForm",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "example": "swift",
+      "help_en": "The model fine-tuning architecture. If this parameter is omitted, the platform uses the default value",
+      "help_zh": "模型调优架构；省略时由平台使用默认值",
+      "location": "query",
+      "name": "tune_arch",
+      "options": [
+        "--tune-arch"
+      ],
+      "raw_name": "TuneArch",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "example": "true",
+      "help_en": "Specifies whether to query only the pricing catalog. If this parameter is set to true, ModelName must be specified, and ModelType must be set to public or custom. If this parameter is explicitly set to false, the value is passed through as is. If this parameter is omitted, no default value is injected",
+      "help_zh": "是否仅查询计价目录。为 true 时须传 ModelName，且 ModelType 为 public 或 custom；显式 false 原样透传，省略时不注入默认值",
+      "location": "query",
+      "name": "pricing_only",
+      "options": [
+        "--pricing-only"
+      ],
+      "raw_name": "PricingOnly",
+      "required": false,
+      "type": "bool"
     }
   ],
   "pathPattern": "",
@@ -80,7 +132,7 @@
           },
           "EngineVersion": {
             "backendName": "data.engineVersion",
-            "description_en": "The database engine version",
+            "description_en": "The DPI engine version",
             "description_zh": "引擎版本",
             "example": "3.0",
             "type": "string"
@@ -94,9 +146,28 @@
               "description_en": "The model object",
               "description_zh": "模型对象",
               "properties": {
+                "BaseModelName": {
+                  "backendName": "baseModelName",
+                  "description_en": "The registered foundation model",
+                  "description_zh": "登记的基础模型",
+                  "example": "qwen3.6-plus",
+                  "title_en": "登记的基础模型。",
+                  "title_zh": "登记的基础模型。",
+                  "type": "string"
+                },
+                "CommandPreview": {
+                  "backendName": "commandPreview",
+                  "default": "",
+                  "description_en": "The preview of the full startup command for the default deployment configuration of the model. After selecting the specification and engine, use the corresponding CommandPreview in DescribeModelClassList",
+                  "description_zh": "模型默认部署配置的完整启动命令预览。选择规格和引擎后，使用 DescribeModelClassList 中对应的 CommandPreview",
+                  "example": "vllm serve /model/Qwen3-32B --tensor-parallel-size 4 --port 5000",
+                  "title_en": "模型默认部署配置的完整启动命令预览。选择规格和引擎后，使用 DescribeModelClassList 中对应的 CommandPreview。",
+                  "title_zh": "模型默认部署配置的完整启动命令预览。选择规格和引擎后，使用 DescribeModelClassList 中对应的 CommandPreview。",
+                  "type": "string"
+                },
                 "ContainerEnv": {
                   "additionalProperties": {
-                    "description_en": "The value of the container environment variable. This value can be an empty string",
+                    "description_en": "The value of the container environment variable, which can be an empty string",
                     "description_zh": "容器环境变量值，可为空字符串",
                     "example": "/cache/hf",
                     "title_en": "容器环境变量值，可为空字符串。",
@@ -104,11 +175,11 @@
                     "type": "string"
                   },
                   "backendName": "containerEnv",
-                  "description_en": "The container startup environment variables registered for the custom model",
+                  "description_en": "The container startup environment variables of the custom model registration",
                   "description_zh": "自定义模型登记的容器启动环境变量",
                   "example": "{\"HF_HOME\":\"/cache/hf\"}",
-                  "title_en": "自定义模型登记的容器启动环境变量。",
-                  "title_zh": "自定义模型登记的容器启动环境变量。",
+                  "title_en": "容器环境变量字典，保留业务键大小写及嵌套 JSON 值类型。",
+                  "title_zh": "容器环境变量字典，保留业务键大小写及嵌套 JSON 值类型。",
                   "type": "object"
                 },
                 "CustomImageSource": {
@@ -131,24 +202,51 @@
                   "title_zh": "自定义模型登记键。",
                   "type": "string"
                 },
+                "CustomOssBucketName": {
+                  "backendName": "customOssBucketName",
+                  "description_en": "The name of the source OSS bucket",
+                  "description_zh": "OSS 来源 Bucket 名称",
+                  "example": "model-bucket",
+                  "title_en": "OSS 来源 Bucket 名称。",
+                  "title_zh": "OSS 来源 Bucket 名称。",
+                  "type": "string"
+                },
+                "CustomOssBucketPath": {
+                  "backendName": "customOssBucketPath",
+                  "description_en": "The path in the source OSS bucket",
+                  "description_zh": "OSS 来源 Bucket 路径",
+                  "example": "/models",
+                  "title_en": "OSS 来源 Bucket 路径。",
+                  "title_zh": "OSS 来源 Bucket 路径。",
+                  "type": "string"
+                },
                 "DBInstanceClass": {
                   "backendName": "dbInstanceClass",
                   "default": "",
-                  "description_en": "The deployment specification registered for the custom model",
+                  "description_en": "The deployment specification of the custom model registration",
                   "description_zh": "自定义模型登记的部署规格",
                   "example": "polardb.gpu.gn8is.4xlarge",
                   "title_en": "自定义模型登记的部署规格。",
                   "title_zh": "自定义模型登记的部署规格。",
                   "type": "string"
                 },
+                "DefaultModelInputRange": {
+                  "backendName": "defaultModelInputRange",
+                  "description_en": "The default input range code returned by the model catalog. Do not infer this value",
+                  "description_zh": "模型目录返回的默认输入范围代码；不自行推断",
+                  "example": "32k",
+                  "title_en": "模型目录返回的默认输入范围代码；不自行推断。",
+                  "title_zh": "模型目录返回的默认输入范围代码；不自行推断。",
+                  "type": "string"
+                },
                 "DirectCommand": {
                   "backendName": "directCommand",
                   "default": "",
-                  "description_en": "The direct startup command registered for the custom model",
+                  "description_en": "The direct startup command of the custom model registration",
                   "description_zh": "自定义模型登记的直接启动命令",
                   "example": "python -m vllm.entrypoints.openai.api_server",
-                  "title_en": "自定义模型登记的直接启动命令。",
-                  "title_zh": "自定义模型登记的直接启动命令。",
+                  "title_en": "公共模型或自定义模型配置中显式指定的启动命令。",
+                  "title_zh": "公共模型或自定义模型配置中显式指定的启动命令。",
                   "type": "string"
                 },
                 "DisplayModelName": {
@@ -173,23 +271,23 @@
                 },
                 "GpuRequired": {
                   "backendName": "gpuRequired",
-                  "description_en": "The supported GPU types",
+                  "description_en": "The supported GPU card types",
                   "description_zh": "支持卡型",
                   "itemName": "gpuRequired",
                   "items": {
-                    "description_en": "The supported GPU type object",
+                    "description_en": "The supported GPU card type object",
                     "description_zh": "支持卡型对象",
                     "properties": {
                       "GpuMinCount": {
                         "backendName": "gpuMinCount",
-                        "description_en": "The minimum number of GPUs",
+                        "description_en": "The minimum number of GPU cards",
                         "description_zh": "最小卡数",
                         "example": "1",
                         "type": "string"
                       },
                       "GpuModel": {
                         "backendName": "gpuModel",
-                        "description_en": "The GPU type",
+                        "description_en": "The GPU card type",
                         "description_zh": "卡型",
                         "example": "NVIDIA A10",
                         "type": "string"
@@ -212,7 +310,7 @@
                 "ImageName": {
                   "backendName": "imageName",
                   "default": "",
-                  "description_en": "The model service image address registered by the customer",
+                  "description_en": "The image address of the model service registered by the customer",
                   "description_zh": "客户登记的模型服务镜像地址",
                   "example": "registry.example.com/customer/model:v1",
                   "title_en": "客户登记的模型服务镜像地址。",
@@ -222,7 +320,7 @@
                 "InferenceEngine": {
                   "backendName": "inferenceEngine",
                   "default": "",
-                  "description_en": "The inference engine registered for the custom model",
+                  "description_en": "The inference engine of the custom model registration",
                   "description_zh": "自定义模型登记的推理引擎",
                   "example": "vllm",
                   "title_en": "自定义模型登记的推理引擎。",
@@ -231,7 +329,7 @@
                 },
                 "MinimumCpu": {
                   "backendName": "minimumCpu",
-                  "description_en": "The minimum CPU requirement",
+                  "description_en": "The minimum CPU",
                   "description_zh": "最小Cpu",
                   "example": "8",
                   "format": "int64",
@@ -239,15 +337,41 @@
                 },
                 "MinimumMemory": {
                   "backendName": "minimumMemory",
-                  "description_en": "The minimum memory requirement",
+                  "description_en": "The minimum memory",
                   "description_zh": "最小Memory",
                   "example": "16384",
                   "format": "int64",
                   "type": "integer"
                 },
+                "ModelId": {
+                  "backendName": "modelId",
+                  "description_en": "The registration ID of the custom model",
+                  "description_zh": "自定义模型登记 ID",
+                  "example": "1024",
+                  "format": "int64",
+                  "title_en": "自定义模型登记 ID。",
+                  "title_zh": "自定义模型登记 ID。",
+                  "type": "integer"
+                },
+                "ModelInputRanges": {
+                  "backendName": "modelInputRanges",
+                  "description_en": "The full list of input range codes returned by the model catalog",
+                  "description_zh": "模型目录返回的完整输入范围代码列表",
+                  "example": "[\"32k\",\"128k\"]",
+                  "itemName": "ModelInputRange",
+                  "items": {
+                    "description_en": "The input token billing tier code supported by the current model",
+                    "description_zh": "当前模型支持的输入 Token 计价档码",
+                    "example": "0kto256k",
+                    "type": "string"
+                  },
+                  "title_en": "模型目录返回的完整输入范围代码列表。",
+                  "title_zh": "模型目录返回的完整输入范围代码列表。",
+                  "type": "array"
+                },
                 "ModelName": {
                   "backendName": "modelName",
-                  "description_en": "The name of the model",
+                  "description_en": "The model name",
                   "description_zh": "模型名称",
                   "example": "Qwen3-32B-GPTQ-Int4",
                   "type": "string"
@@ -262,11 +386,11 @@
                     "type": "string"
                   },
                   "backendName": "modelParams",
-                  "description_en": "The startup parameters registered for the custom model",
+                  "description_en": "The startup parameters of the custom model registration",
                   "description_zh": "自定义模型登记的启动参数",
                   "example": "{\"--max-model-len\":\"32768\"}",
-                  "title_en": "自定义模型登记的启动参数。",
-                  "title_zh": "自定义模型登记的启动参数。",
+                  "title_en": "模型启动参数字典，保留业务键大小写及嵌套 JSON 值类型。",
+                  "title_zh": "模型启动参数字典，保留业务键大小写及嵌套 JSON 值类型。",
                   "type": "object"
                 },
                 "ModelSeries": {
@@ -274,6 +398,15 @@
                   "description_en": "The model series",
                   "description_zh": "型号系列",
                   "example": "BERT",
+                  "type": "string"
+                },
+                "ModelSpec": {
+                  "backendName": "modelSpec",
+                  "description_en": "The model billing specification, which may differ from the deployed model name",
+                  "description_zh": "模型商品计费规格，可能与部署模型名称不同",
+                  "example": "qwen3-32b",
+                  "title_en": "模型商品计费规格，可能与部署模型名称不同。",
+                  "title_zh": "模型商品计费规格，可能与部署模型名称不同。",
                   "type": "string"
                 },
                 "ModelType": {
@@ -294,6 +427,60 @@
                   "example": "/my-model-bucket/models",
                   "title_en": "自定义模型 OSS 路径。",
                   "title_zh": "自定义模型 OSS 路径。",
+                  "type": "string"
+                },
+                "PfsInstanceId": {
+                  "backendName": "pfsInstanceId",
+                  "description_en": "The ID of the AI cache instance for the PFS source",
+                  "description_zh": "PFS 来源的 AI 缓存实例 ID",
+                  "example": "pfs-example",
+                  "title_en": "PFS 来源的 AI 缓存实例 ID。",
+                  "title_zh": "PFS 来源的 AI 缓存实例 ID。",
+                  "type": "string"
+                },
+                "PfsPath": {
+                  "backendName": "pfsPath",
+                  "description_en": "The absolute weight directory for the PFS source",
+                  "description_zh": "PFS 来源的绝对权重目录",
+                  "example": "/weights/my-qwen",
+                  "title_en": "PFS 来源的绝对权重目录。",
+                  "title_zh": "PFS 来源的绝对权重目录。",
+                  "type": "string"
+                },
+                "PublicWeightId": {
+                  "backendName": "publicWeightId",
+                  "description_en": "The model name in the public weight directory",
+                  "description_zh": "公共权重目录模型名",
+                  "example": "qwen3.6-plus",
+                  "title_en": "公共权重目录模型名。",
+                  "title_zh": "公共权重目录模型名。",
+                  "type": "string"
+                },
+                "RegionId": {
+                  "backendName": "regionId",
+                  "description_en": "The registered storage region",
+                  "description_zh": "登记的存储地域",
+                  "example": "cn-beijing",
+                  "title_en": "登记的存储地域。",
+                  "title_zh": "登记的存储地域。",
+                  "type": "string"
+                },
+                "RegistrationVersion": {
+                  "backendName": "registrationVersion",
+                  "description_en": "The registration version fingerprint of the model-level configuration. Pass this value as is to ExpectedRegistrationVersion when modifying the model-level configuration",
+                  "description_zh": "模型级配置登记版本指纹，修改模型级配置时原样传给 ExpectedRegistrationVersion",
+                  "example": "dd606c9aabc677d318dcd242e17418bd",
+                  "title_en": "模型级配置登记版本指纹，修改模型级配置时原样传给 ExpectedRegistrationVersion。",
+                  "title_zh": "模型级配置登记版本指纹，修改模型级配置时原样传给 ExpectedRegistrationVersion。",
+                  "type": "string"
+                },
+                "Source": {
+                  "backendName": "source",
+                  "description_en": "The weight source. Valid values: oss, pfs, and public",
+                  "description_zh": "权重来源：oss、pfs 或 public",
+                  "example": "pfs",
+                  "title_en": "权重来源：oss、pfs 或 public。",
+                  "title_zh": "权重来源：oss、pfs 或 public。",
                   "type": "string"
                 },
                 "SupportedGpuModels": {

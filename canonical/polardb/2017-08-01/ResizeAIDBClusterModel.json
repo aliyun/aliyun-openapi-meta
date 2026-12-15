@@ -22,7 +22,7 @@
   "parameters": [
     {
       "example": "cn-beijing",
-      "help_en": "The region ID. Requests are routed to the region where the instance resides",
+      "help_en": "The region ID. Requests are routed based on the region to which the instance belongs",
       "help_zh": "地域 ID。实际请求会按实例归属地域路由",
       "location": "query",
       "name": "region_id",
@@ -48,7 +48,7 @@
     },
     {
       "example": "12000",
-      "help_en": "The target total capacity. An abstract capacity unit of 1000 is equivalent to one L20N equivalent card. The value must be a positive integer",
+      "help_en": "The target total capacity. The abstract capacity unit is 1000, which is equivalent to one L20N card. The value must be a positive integer",
       "help_zh": "目标总容量，抽象容量单位为 1000 等于一张 L20N 等效卡，必须为正整数",
       "location": "query",
       "name": "target_capacity",
@@ -61,7 +61,7 @@
     },
     {
       "example": "true",
-      "help_en": "Specifies whether to perform only a read-only capacity dry run",
+      "help_en": "Specifies whether to perform a read-only capacity trial run only",
       "help_zh": "是否仅执行只读容量试算",
       "location": "query",
       "name": "dry_run",
@@ -105,16 +105,26 @@
           "DryRun": {
             "backendName": "data.dryRun",
             "default": "false",
-            "description_en": "Indicates whether this request performs only a capacity dry run",
+            "description_en": "Indicates whether the current request performs a capacity trial run only",
             "description_zh": "本次请求是否仅执行容量试算",
             "example": "true",
             "title_en": "本次请求是否仅执行容量试算。",
             "title_zh": "本次请求是否仅执行容量试算。",
             "type": "boolean"
           },
+          "PlannedCapacity": {
+            "backendName": "data.plannedCapacity",
+            "description_en": "The total planned capacity. This parameter may be returned for both trial runs and formal submissions. A null value indicates that planning is unavailable",
+            "description_zh": "计划落点总容量，预演和正式提交均可能返回；缺省表示无法规划",
+            "example": "12500",
+            "format": "int64",
+            "title_en": "计划落点总容量，预演和正式提交均可能返回；缺省表示无法规划。",
+            "title_zh": "计划落点总容量，预演和正式提交均可能返回；缺省表示无法规划。",
+            "type": "integer"
+          },
           "PoolHitCapacity": {
             "backendName": "data.poolHitCapacity",
-            "description_en": "The capacity that can be directly borrowed from the large pool without reshaping. This parameter is returned only when DryRun is set to true",
+            "description_en": "The capacity that can be directly borrowed from the resource pool without reshaping. This parameter is returned only when DryRun is set to true",
             "description_zh": "大池中可免整形直接借用的容量，仅 DryRun=true 时返回",
             "example": "3000",
             "format": "int64",
@@ -124,13 +134,51 @@
           },
           "PoolHitRatio": {
             "backendName": "data.poolHitRatio",
-            "description_en": "The direct hit ratio of the large pool. Valid values: 0 to 1. This parameter is returned only when DryRun is set to true",
+            "description_en": "The direct hit ratio of the resource pool. Valid values: 0 to 1. This parameter is returned only when DryRun is set to true",
             "description_zh": "大池直接命中率，取值范围为 0 到 1，仅 DryRun=true 时返回",
             "example": "0.75",
             "format": "double",
             "title_en": "大池直接命中率，取值范围为 0 到 1，仅 DryRun=true 时返回。",
             "title_zh": "大池直接命中率，取值范围为 0 到 1，仅 DryRun=true 时返回。",
             "type": "number"
+          },
+          "PricingPreview": {
+            "backendName": "data.pricingPreview",
+            "description_en": "The monthly pricing preview for the current and planned capacities. This parameter is returned only when DryRun is set to true and a reliable quote is available",
+            "description_zh": "客户当前容量与规划容量的月价预览，仅 DryRun=true 且可靠报价可用时返回",
+            "properties": {
+              "Currency": {
+                "backendName": "currency",
+                "description_en": "The currency of the quote",
+                "description_zh": "报价币种",
+                "example": "CNY",
+                "type": "string"
+              },
+              "CurrentPrice": {
+                "backendName": "currentPrice",
+                "description_en": "The discounted monthly price for the current capacity, in CNY",
+                "description_zh": "当前容量对应的客户折后包月价格，单位元",
+                "example": "20700.00",
+                "type": "string"
+              },
+              "PlannedPrice": {
+                "backendName": "plannedPrice",
+                "description_en": "The discounted monthly price for the planned capacity, in CNY",
+                "description_zh": "计划容量对应的客户折后包月价格，单位元",
+                "example": "20700.00",
+                "type": "string"
+              },
+              "PricingCycle": {
+                "backendName": "pricingCycle",
+                "description_en": "The pricing cycle",
+                "description_zh": "报价周期",
+                "example": "month",
+                "type": "string"
+              }
+            },
+            "title_en": "客户当前容量与规划容量的月价预览，仅 DryRun=true 且可靠报价可用时返回。",
+            "title_zh": "客户当前容量与规划容量的月价预览，仅 DryRun=true 且可靠报价可用时返回。",
+            "type": "object"
           },
           "RequestId": {
             "backendName": "requestId",
