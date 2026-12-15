@@ -3,7 +3,7 @@
   "cmd_full_name": "qwenb2bmed open-service",
   "cmd_name": "open-service",
   "deprecated": false,
-  "description_en": "开通千问医疗服务或验证调用配置",
+  "description_en": "Activates the Qwen medical service or verifies the invocation configuration",
   "description_zh": "开通千问医疗服务或验证调用配置",
   "kebab_example": "aliyun qwenb2bmed open-service --x-request-id med-req-001 --open-benefits false --region cn-hangzhou",
   "method": "POST",
@@ -27,9 +27,10 @@
   },
   "parameters": [
     {
-      "example": "med-req-001",
-      "help_en": "每次业务调用生成一个新的请求 ID，用于关联请求和响应。允许 1 至 128 个字母、数字或 . _ : - 字符",
-      "help_zh": "业务请求 ID",
+      "example": "med-open-001",
+      "help_en": "Required. Generate a new value for each request. It cannot start with gw-ingress-. It is limited to 1 to 128 characters, including letters, digits, periods, underscores, and hyphens, and cannot contain colons",
+      "help_zh": "必填。每次请求生成新值，不能以 gw-ingress- 开头。限 1–128 位英文字母、数字、点、下划线和连字符，不含冒号",
+      "importance_score": 1.0,
       "location": "header",
       "name": "x_request_id",
       "options": [
@@ -41,8 +42,8 @@
     },
     {
       "example": "example-ak-87019a070b49c9fc",
-      "help_en": "使用已有业务凭据时，填写接入时领取的业务 Access Key ID，并同时填写 X-GW-Timestamp、X-GW-Nonce 和 X-GW-Signature。使用阿里云主账号身份自助开通时，省略这四个业务签名头。阿里云 OpenAPI 调用凭据按 SDK 的要求单独配置",
-      "help_zh": "业务 Access Key ID",
+      "help_en": "Specify the business AccessKey ID only when signing with existing business credentials. Omit all X-GW-* request headers for self-service activation or probing",
+      "help_zh": "仅已有业务凭据签名时填写业务 accessKey。自助开通或探测时省略全部 X-GW-* 请求头",
       "location": "header",
       "name": "x_gw_access",
       "options": [
@@ -54,8 +55,8 @@
     },
     {
       "example": "1794996000000",
-      "help_en": "使用已有业务凭据时，填写发送请求时的 Unix 毫秒时间戳，使用十进制字符串。签名和请求头使用同一个值",
-      "help_zh": "请求时间戳（毫秒）",
+      "help_en": "Specify the current UNIX timestamp in milliseconds when signing with existing business credentials. It must match the original signature string. Omit this parameter in self-service mode",
+      "help_zh": "已有业务凭据签名时填写当前 Unix 毫秒时间戳，与签名原文一致。自助模式省略",
       "location": "header",
       "name": "x_gw_timestamp",
       "options": [
@@ -67,8 +68,8 @@
     },
     {
       "example": "b46a9f08-fe98-4dd3-8885-405c4d032eff",
-      "help_en": "使用已有业务凭据时，每次发送都重新生成随机串，例如 UUID。重试时也要重新生成 nonce、时间戳和签名",
-      "help_zh": "本次请求的随机串",
+      "help_en": "Specify a unique random string for the current request when signing with existing business credentials. Regenerate it for retries. Omit this parameter in self-service mode",
+      "help_zh": "已有业务凭据签名时填写本次请求的唯一随机串，重试时重新生成。自助模式省略",
       "location": "header",
       "name": "x_gw_nonce",
       "options": [
@@ -80,8 +81,8 @@
     },
     {
       "example": "fe3241f17796f523d9df27138f9a22abaead6cc9d1b82bae4b45eedc0e1858d7",
-      "help_en": "使用已有业务凭据时，以业务签名密钥（SK）计算六段内容的 HMAC-SHA256。依次为 HTTP 方法（大写）、请求路径、规范化查询串、实际发送正文的 SHA-256 小写十六进制、X-GW-Timestamp、X-GW-Nonce。以换行连接，末尾不加换行；无查询参数时第三段保留为空。查询串按 & 拆分并去除空项，按原始参数项字典序排序后以 & 拼接，不解码。签名传 64 个小写十六进制字符。正文用 UTF-8 序列化一次，用同一份字节签名和发送，SK 仅用于本地计算",
-      "help_zh": "业务请求签名",
+      "help_en": "When signing with existing business credentials, use the corresponding business secret key to calculate a 64-character lowercase hexadecimal HMAC-SHA256 signature. Omit this parameter in self-service mode. Do not pass X-GW-Protocol in either mode",
+      "help_zh": "已有业务凭据签名时，使用配套的业务 secretKey 计算 64 位小写十六进制 HMAC-SHA256 签名。自助模式省略。两种模式都不要传 X-GW-Protocol",
       "location": "header",
       "name": "x_gw_signature",
       "options": [
@@ -93,8 +94,9 @@
     },
     {
       "example": "false",
-      "help_en": "必填 JSON 布尔值。false 只验证本次调用，成功返回 TEST_OK；true 提交服务开通申请",
-      "help_zh": "是否实际开通权益。true 进入开通流程，false 仅验证调用并返回 TEST_OK",
+      "help_en": "Required. The boolean value false verifies the call only, and true applies to activate the service. A successful probe returns only TEST_OK without placing an order or issuing business credentials. For self-service applications, use your Alibaba Cloud account or an authorized RAM user. STS roles are not supported",
+      "help_zh": "必填。布尔值 false 仅验证调用，true 申请开通服务。探测通过只返回 TEST_OK，不会下单或发放业务凭据。自助申请请使用阿里云主账号或已获授权的 RAM 用户，不支持 STS 角色",
+      "importance_score": 1.0,
       "location": "body",
       "name": "open_benefits",
       "options": [
@@ -107,8 +109,8 @@
     },
     {
       "example": "示例医疗",
-      "help_en": "仅无 X-GW 请求头的阿里云主账号自助开通和探测可传。须为非空白字符串，原始长度最多 128 个 UTF-16 代码单元，不能包含控制字符；保存时去除首尾普通空格。医疗首次建户省略时使用“医疗 Agent ”加主账号 UID。已有自助租户或重复开通沿用已有名称；探测仅校验。携带 X-GW 签名的旧版请求传此字段会返回 HTTP 400",
-      "help_zh": "首次自助建户时在管理后台显示的租户名称",
+      "help_en": "Required for the first self-service activation to specify the service display name. Can be omitted during probing. Existing accounts retain their original names. Omit this field when using business signatures",
+      "help_zh": "首次自助开通时必填，用于指定服务显示名称。探测时可省略，已有账号沿用原名称。使用业务签名时请省略此字段",
       "location": "body",
       "max_length": "128",
       "min_length": "1",
@@ -128,13 +130,13 @@
   "responses": {
     "200": {
       "schema": {
-        "description_en": "读取 status 确认开通状态。ACTIVE 表示已确认开通，ALREADY_OPENED 表示此前已开通。首次自助开通实际交付的业务凭据可能随响应返回",
+        "description_en": "The service activation response",
         "description_zh": "服务开通响应",
         "example": "{\"status\":\"TEST_OK\"}",
         "properties": {
           "accessKey": {
-            "description_en": "自助开通实际交付业务凭据时与 secretKey 一起返回，用于签名调用已授权的医疗业务接口",
-            "description_zh": "业务 Access Key ID",
+            "description_en": "The business AccessKey ID. Specify it in X-GW-Access for subsequent calls. Returned only when the self-service activation credential delivery conditions are met. Not returned during probing",
+            "description_zh": "业务 Access Key ID。后续调用时填写在 X-GW-Access。仅在满足自助开通凭据交付条件时返回，探测时不返回",
             "example": "REDACTED_ACCESS_KEY_ID",
             "sensitive": true,
             "title_en": "业务 Access Key ID",
@@ -142,7 +144,7 @@
             "type": "string"
           },
           "orderId": {
-            "description_en": "关联本次开通申请的订单 ID，存在时返回",
+            "description_en": "The order ID associated with the activation application",
             "description_zh": "开通申请关联的订单 ID",
             "example": "2000000000000001",
             "title_en": "开通申请关联的订单 ID",
@@ -150,16 +152,16 @@
             "type": "string"
           },
           "secretKey": {
-            "description_en": "自助开通实际交付业务凭据时与 accessKey 一起返回。仅用于调用方本地签名，请妥善保管",
-            "description_zh": "业务签名密钥",
-            "example": "<业务签名密钥>",
+            "description_en": "The business signature key. Keep it secure and use it only for local signing. Never send it to others or write it to logs. Returned only when the self-service activation credential delivery conditions are met. Not returned during probing",
+            "description_zh": "业务签名密钥。请安全保存，只用于本地签名，切勿发给他人或写入日志。仅在满足自助开通凭据交付条件时返回，探测时不返回",
+            "example": "RVhBTVBMRS1TRUNSRVQtRE8tTk9ULVVTRS0wMDA****",
             "sensitive": true,
             "title_en": "业务签名密钥",
             "title_zh": "业务签名密钥",
             "type": "string"
           },
           "spInstanceId": {
-            "description_en": "服务已开通时返回的实例标识",
+            "description_en": "The service instance ID",
             "description_zh": "服务实例 ID",
             "example": "1234567890123456",
             "title_en": "服务实例 ID",
@@ -167,8 +169,8 @@
             "type": "string"
           },
           "status": {
-            "description_en": "TEST_OK 表示仅验证调用成功。OPENING 表示开通处理中。ACTIVE 表示已确认开通。ALREADY_OPENED 表示此前已开通。ORDER_UNKNOWN 表示暂时无法确认开通结果。REJECTED 表示开通请求未获通过",
-            "description_zh": "服务开通状态",
+            "description_en": "Returned when the call is successful. TEST_OK indicates only that the probe passed. OPENING indicates that the application is accepted, and ALREADY_OPENED indicates that the service is activated. For more information, see the status descriptions in this document",
+            "description_zh": "调用成功时返回。TEST_OK 只表示探测通过。OPENING 表示已受理，ALREADY_OPENED 表示已开通。请参见正文的状态说明",
             "enum": [
               "TEST_OK",
               "ORDER_UNKNOWN",
@@ -193,8 +195,8 @@
   "timeout_ms": 32000,
   "v1_body_parameters": [
     {
-      "help_en": "POST /v1/api/medical/openService。API 版本 2026-12-01。使用接入时提供的 HTTPS 服务地址，Content-Type 为 application/json。通过阿里云 OpenAPI SDK 指定操作名 OpenService 和版本；直接发 HTTP 请求时使用 x-acs-action=OpenService、x-acs-version=2026-12-01，并按阿里云 OpenAPI 规则认证。使用已有业务凭据时同时填写四个 X-GW-* 请求头，使用阿里云主账号身份自助开通时全部省略。首次接入可发送 openBenefits=false 验证调用配置，成功返回 TEST_OK。确认需要开通时传 true。服务开通后可使用已获得授权的业务凭据调用医疗接口。 阿里云主账号可先自助开通医疗或联网 Agent，两个商品分别开通，同一主账号共用租户 ID 和有效业务凭据",
-      "help_zh": "服务开通请求",
+      "help_en": "Required. For the first test, send {\"openBenefits\":false}. For the first self-service activation, you must specify tenantName. Omit all X-GW-* request headers for self-service activation. Omit tenantName when signing with existing business credentials",
+      "help_zh": "必填。首次调试请发送 {\"openBenefits\":false}。首次自助开通时须填写 tenantName。自助开通时省略所有 X-GW-* 请求头。使用已有业务凭据签名时请省略 tenantName",
       "name": "body",
       "param_style": "json",
       "position": "body",
