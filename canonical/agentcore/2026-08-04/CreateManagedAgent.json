@@ -3,7 +3,7 @@
   "cmd_full_name": "agentcore create-managed-agent",
   "cmd_name": "create-managed-agent",
   "deprecated": false,
-  "description_en": "Creates a managed Harness agent in a specified workspace, configures the harness, model, skills, and runtime resources, and deploys the agent asynchronously",
+  "description_en": "Creates a managed Harness agent in a specified workspace, configures the harness, model, skills, and runtime resources, and deploys it asynchronously",
   "description_zh": "在指定工作空间创建托管 Harness Agent，配置 Harness、模型、技能及运行资源，并异步部署",
   "kebab_example": "aliyun agentcore create-managed-agent --workspace-id ws-1 --region cn-hangzhou",
   "method": "POST",
@@ -75,7 +75,7 @@
             "fields": [
               {
                 "example": "/mnt/agenticfs/data",
-                "help_en": "The absolute mount path in the container, such as /data/train. Mount targets cannot be duplicated or form parent-child overwrites, and must avoid platform-reserved directories",
+                "help_en": "The absolute mount path in the container, such as /data/train. Mount targets must not be duplicated or overlap in parent-child relationships, and must avoid platform-reserved directories",
                 "help_zh": "容器内的绝对挂载路径，例如 /data/train；挂载目标不得重复或形成父子覆盖，并须避开平台保留目录",
                 "name": "mount_path",
                 "options": [
@@ -87,7 +87,7 @@
               },
               {
                 "example": "workspace/data",
-                "help_en": "The existing non-empty relative directory under the access point. This parameter is required and validated by the backend for each mount item. The root directory, absolute paths, and parent directory segments are not allowed",
+                "help_en": "The existing non-empty relative directory under the access point. This parameter is required for each mount item and validated by the backend. Root directories, absolute paths, and parent directory segments are not allowed",
                 "help_zh": "AccessPoint 下已存在的非空相对目录，每个挂载项由后端校验必填；不允许根目录、绝对路径或上级目录段",
                 "name": "path",
                 "options": [
@@ -99,7 +99,7 @@
               },
               {
                 "example": "false",
-                "help_en": "Specifies whether the mount is read-only. If this parameter is omitted, the default value is false. This parameter does not represent the read-only policy of a RAM role",
+                "help_en": "Specifies whether the mount is read-only. If omitted, the default value is false. This does not represent a RAM role read-only policy",
                 "help_zh": "是否只读挂载，省略默认 false；不是 RAM 角色只读策略",
                 "name": "read_only",
                 "options": [
@@ -111,7 +111,7 @@
               },
               {
                 "example": "ap-0123456789abcdef0.0123456789-vlm36.cn-hangzhou.nas.aliyuncs.com",
-                "help_en": "The access point domain name. This parameter is required and validated by the backend for each mount item. The value cannot contain a protocol, port, or path. Set this parameter to the DomainName value in the response of the NAS ListAccessPoints operation",
+                "help_en": "The domain name of the access point. This parameter is required for each mount item and validated by the backend. It must not include the protocol, port, or path. Use the DomainName value from the NAS ListAccessPoints response",
                 "help_zh": "AccessPoint 域名，每个挂载项由后端校验必填；不含协议、端口或路径，取 NAS ListAccessPoints 响应的 DomainName",
                 "name": "server",
                 "options": [
@@ -124,7 +124,7 @@
             ],
             "type": "object"
           },
-          "help_en": "The NAS storage mount configuration. Currently, only the AgenticFS type is supported, which is used to mount file directories in an access point to the agent runtime instance. This is the list of AgenticFS directory mounts. The total number of AgenticFS mounts and ossMounts cannot exceed 10. If this parameter is omitted or set to [] during creation, no mounts are configured. If this parameter is omitted during an update, the existing mounts are retained. If this parameter is set to [], the mounts are cleared. Null is not accepted",
+          "help_en": "The NAS storage mount configuration. Currently supports the AgenticFS type, which is used to mount file directories from access points to agent runtime instances. This is a list of AgenticFS directory mounts. The total number of AgenticFS and OSS mounts cannot exceed 10. If omitted or set to [] during creation, no mounts are configured. If omitted during an update, the existing mounts are retained. If set to [] during an update, the mounts are cleared. Null is not accepted",
           "help_zh": "NAS 存储挂载配置，当前支持 AgenticFS 类型，用于把接入点中的文件目录挂载到 Agent 运行实例。 AgenticFS 目录挂载列表，与 ossMounts 合计最多 10 项；创建时省略或 [] 表示无挂载，更新时省略保留、[] 清空，不接受 null",
           "name": "agentic_fs_mounts",
           "options": [
@@ -141,7 +141,7 @@
                 "fields": [
                   {
                     "example": "kb-example",
-                    "help_en": "The ID of the context resource in the current workspace",
+                    "help_en": "The context resource ID in the current workspace",
                     "help_zh": "当前工作空间中的上下文资源 ID",
                     "name": "resource_id",
                     "options": [
@@ -200,6 +200,313 @@
           "type": "object"
         },
         {
+          "fields": [
+            {
+              "fields": [
+                {
+                  "example": "true",
+                  "help_en": "Specifies whether to enable the dynamic policy",
+                  "help_zh": "是否启用动态策略",
+                  "name": "enabled",
+                  "options": [
+                    "--enabled"
+                  ],
+                  "raw_name": "enabled",
+                  "required": false,
+                  "type": "bool"
+                },
+                {
+                  "element": {
+                    "fields": [
+                      {
+                        "example": "2026-12-01T00:00:00",
+                        "help_en": "The validity end time",
+                        "help_zh": "有效期结束时间",
+                        "name": "end_time",
+                        "options": [
+                          "--end-time"
+                        ],
+                        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T([01][0-9]|2[0-3]):[0-5][0-9]:00$",
+                        "raw_name": "endTime",
+                        "required": false,
+                        "type": "string"
+                      },
+                      {
+                        "example": "policy-weekday",
+                        "help_en": "The policy identifier",
+                        "help_zh": "策略标识",
+                        "name": "id",
+                        "options": [
+                          "--id"
+                        ],
+                        "raw_name": "id",
+                        "required": false,
+                        "type": "string"
+                      },
+                      {
+                        "enum": [
+                          "5",
+                          "10"
+                        ],
+                        "example": "5",
+                        "help_en": "The policy priority",
+                        "help_zh": "策略优先级",
+                        "name": "priority",
+                        "options": [
+                          "--priority"
+                        ],
+                        "raw_name": "priority",
+                        "required": false,
+                        "type": "int"
+                      },
+                      {
+                        "enum": [
+                          "daily",
+                          "weekly",
+                          "monthly"
+                        ],
+                        "example": "weekly",
+                        "help_en": "The repeat cycle",
+                        "help_zh": "重复周期",
+                        "name": "repeat",
+                        "options": [
+                          "--repeat"
+                        ],
+                        "raw_name": "repeat",
+                        "required": false,
+                        "type": "string"
+                      },
+                      {
+                        "example": "2026-11-01T00:00:00",
+                        "help_en": "The validity start time",
+                        "help_zh": "有效期开始时间",
+                        "name": "start_time",
+                        "options": [
+                          "--start-time"
+                        ],
+                        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T([01][0-9]|2[0-3]):[0-5][0-9]:00$",
+                        "raw_name": "startTime",
+                        "required": false,
+                        "type": "string"
+                      },
+                      {
+                        "element": {
+                          "fields": [
+                            {
+                              "example": "5",
+                              "help_en": "The target maximum number of instances",
+                              "help_zh": "目标最大实例数",
+                              "maximum": "100",
+                              "minimum": "1",
+                              "name": "max_instances",
+                              "options": [
+                                "--max-instances"
+                              ],
+                              "raw_name": "maxInstances",
+                              "required": false,
+                              "type": "int"
+                            },
+                            {
+                              "example": "1",
+                              "help_en": "The target minimum number of instances",
+                              "help_zh": "目标最小实例数",
+                              "maximum": "100",
+                              "minimum": "0",
+                              "name": "min_instances",
+                              "options": [
+                                "--min-instances"
+                              ],
+                              "raw_name": "minInstances",
+                              "required": false,
+                              "type": "int"
+                            },
+                            {
+                              "element": {
+                                "type": "int"
+                              },
+                              "help_en": "The day of month list",
+                              "help_zh": "月内日期列表",
+                              "name": "month_days",
+                              "options": [
+                                "--month-days"
+                              ],
+                              "raw_name": "monthDays",
+                              "required": false,
+                              "type": "array"
+                            },
+                            {
+                              "example": "09:00:00",
+                              "help_en": "The trigger time",
+                              "help_zh": "触发时间",
+                              "name": "time",
+                              "options": [
+                                "--time"
+                              ],
+                              "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]:00$",
+                              "raw_name": "time",
+                              "required": false,
+                              "type": "string"
+                            },
+                            {
+                              "element": {
+                                "type": "int"
+                              },
+                              "help_en": "The weekday list",
+                              "help_zh": "星期列表",
+                              "name": "weekdays",
+                              "options": [
+                                "--weekdays"
+                              ],
+                              "raw_name": "weekdays",
+                              "required": false,
+                              "type": "array"
+                            }
+                          ],
+                          "type": "object"
+                        },
+                        "help_en": "The cycle trigger time points",
+                        "help_zh": "周期触发时间点",
+                        "name": "time_points",
+                        "options": [
+                          "--time-points"
+                        ],
+                        "raw_name": "timePoints",
+                        "required": false,
+                        "type": "array"
+                      },
+                      {
+                        "example": "Asia/Shanghai",
+                        "help_en": "The policy time zone",
+                        "help_zh": "策略时区",
+                        "name": "time_zone",
+                        "options": [
+                          "--time-zone"
+                        ],
+                        "raw_name": "timeZone",
+                        "required": false,
+                        "type": "string"
+                      },
+                      {
+                        "enum": [
+                          "forever",
+                          "range"
+                        ],
+                        "example": "range",
+                        "help_en": "The policy validity period type",
+                        "help_zh": "策略有效期类型",
+                        "name": "validity",
+                        "options": [
+                          "--validity"
+                        ],
+                        "raw_name": "validity",
+                        "required": false,
+                        "type": "string"
+                      }
+                    ],
+                    "type": "object"
+                  },
+                  "help_en": "The complete dynamic policy list",
+                  "help_zh": "完整动态策略列表",
+                  "name": "policies",
+                  "options": [
+                    "--policies"
+                  ],
+                  "raw_name": "policies",
+                  "required": false,
+                  "type": "array"
+                }
+              ],
+              "help_en": "The dynamic policy configuration",
+              "help_zh": "动态策略配置",
+              "name": "dynamic_policy",
+              "options": [
+                "--dynamic-policy"
+              ],
+              "raw_name": "dynamicPolicy",
+              "required": false,
+              "type": "object"
+            },
+            {
+              "example": "true",
+              "help_en": "Specifies whether to enable the automatic elasticity mode",
+              "help_zh": "是否开启整个自动弹性模式",
+              "name": "enabled",
+              "options": [
+                "--enabled"
+              ],
+              "raw_name": "enabled",
+              "required": false,
+              "type": "bool"
+            },
+            {
+              "example": "5",
+              "help_en": "The reserved maximum number of base instances",
+              "help_zh": "保存的基础最大实例数",
+              "maximum": "100",
+              "minimum": "0",
+              "name": "max_sandbox_count",
+              "options": [
+                "--max-sandbox-count"
+              ],
+              "raw_name": "maxSandboxCount",
+              "required": false,
+              "type": "int"
+            },
+            {
+              "example": "2",
+              "help_en": "The minimum number of idle sessions",
+              "help_zh": "最小空闲 Session 数",
+              "minimum": "0",
+              "name": "min_idle_sessions",
+              "options": [
+                "--min-idle-sessions"
+              ],
+              "raw_name": "minIdleSessions",
+              "required": false,
+              "type": "int"
+            },
+            {
+              "example": "1",
+              "help_en": "The reserved minimum number of base instances",
+              "help_zh": "保存的基础最小实例数",
+              "maximum": "100",
+              "minimum": "0",
+              "name": "min_sandbox_count",
+              "options": [
+                "--min-sandbox-count"
+              ],
+              "raw_name": "minSandboxCount",
+              "required": false,
+              "type": "int"
+            },
+            {
+              "enum": [
+                "SESSION_WATERLINE",
+                "SCHEDULED"
+              ],
+              "example": "SESSION_WATERLINE",
+              "help_en": "The endpoint elasticity type",
+              "help_zh": "Endpoint 弹性类型",
+              "name": "scaling_mode",
+              "options": [
+                "--scaling-mode"
+              ],
+              "raw_name": "scalingMode",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "help_en": "The initial elastic policy of the default endpoint",
+          "help_zh": "默认 Endpoint 的初始弹性策略",
+          "name": "default_endpoint_elasticity_policy",
+          "options": [
+            "--default-endpoint-elasticity-policy"
+          ],
+          "raw_name": "defaultEndpointElasticityPolicy",
+          "required": false,
+          "type": "object"
+        },
+        {
           "example": "用于代码评审的智能体",
           "help_en": "The description of the managed Harness agent",
           "help_zh": "托管 Harness Agent描述",
@@ -218,7 +525,7 @@
                 "fields": [
                   {
                     "example": "cred-1",
-                    "help_en": "The ID of the credential",
+                    "help_en": "The credential ID",
                     "help_zh": "凭据 ID",
                     "name": "credential_id",
                     "options": [
@@ -298,7 +605,7 @@
               "fields": [
                 {
                   "example": "key-example",
-                  "help_en": "The account key record ID in the qodercli connector. You can query the ID by calling the ListConnectors operation. This parameter does not represent the original key. This parameter can be omitted if only one record exists, but must be specified if multiple records exist. Do not specify this parameter for qwenpaw",
+                  "help_en": "The ID of the account key record in the qodercli connector. You can query this ID by calling the ListConnectors operation. This is not the original key. If there is only one record, this parameter can be omitted. If there are multiple records, this parameter is required. Do not specify this parameter for qwenpaw",
                   "help_zh": "qodercli Connector 中的账号密钥记录 ID，通过 ListConnectors 查询，不是原始密钥；仅有一条记录时可省略，多条时必须指定。qwenpaw 不填写",
                   "name": "connector_service_account_key",
                   "options": [
@@ -337,7 +644,7 @@
                 "qodercli"
               ],
               "example": "qodercli",
-              "help_en": "The runtime framework type. This parameter is required when harness is provided. Valid values: qwenpaw and qodercli",
+              "help_en": "The type of the runtime framework. This parameter is required when harness is provided. Valid values: qwenpaw and qodercli",
               "help_zh": "运行框架类型，提供 harness 时必填，取值 qwenpaw 或 qodercli",
               "name": "type",
               "options": [
@@ -348,7 +655,7 @@
               "type": "string"
             }
           ],
-          "help_en": "The runtime framework object. If this parameter is omitted, qwenpaw is used by default. Valid values: qwenpaw and qodercli. The type cannot be changed after creation",
+          "help_en": "The runtime framework object. If omitted, the default value is qwenpaw. Supported values are qwenpaw and qodercli. The type cannot be changed after creation",
           "help_zh": "运行框架对象，省略时默认 qwenpaw；支持 qwenpaw 和 qodercli。类型在创建后不可更改",
           "name": "harness",
           "options": [
@@ -364,7 +671,7 @@
               "fields": [
                 {
                   "example": "true",
-                  "help_en": "Specifies whether to allow the agent to confirm details or collect required information through a form when executing a task. A value of true indicates that the feature is enabled. A value of false indicates that the feature is explicitly disabled. If the field is missing or set to null, the value is unspecified, which is not equivalent to false",
+                  "help_en": "Specifies whether to allow the agent to confirm details or collect required information through a form when executing a task. A value of true indicates that the feature is enabled. A value of false indicates that the feature is explicitly disabled. If the field is missing or set to null, it indicates that the feature is not specified, which is not equivalent to false",
                   "help_zh": "是否允许 Agent 在执行任务时通过表单确认细节或收集所需信息。true 表示启用，false 表示显式关闭；字段缺失或为 null 表示未指定，不等于 false",
                   "name": "enabled",
                   "options": [
@@ -375,7 +682,7 @@
                   "type": "bool"
                 }
               ],
-              "help_en": "The optional agent question configuration. An empty object or null is allowed. The default value of enabled is not automatically populated",
+              "help_en": "The optional agent question configuration. An empty object or null is allowed. The default value of `enabled` is not automatically populated",
               "help_zh": "可选的 Agent 提问配置，允许空对象或 null；不自动填充 enabled 默认值",
               "name": "ask_user",
               "options": [
@@ -386,7 +693,7 @@
               "type": "object"
             }
           ],
-          "help_en": "The optional human-in-the-loop (HITL) configuration. You can set hitl.askUser.enabled to specify whether to allow the agent to ask questions. Valid values: true and false. If hitl is omitted or set to null during creation, this configuration is not set and no default value is automatically populated",
+          "help_en": "The optional human-in-the-loop (HITL) configuration. You can set `hitl.askUser.enabled` to specify whether to allow the agent to ask questions. Valid values: true and false. If `hitl` is omitted or set to null during creation, this configuration is not set and no default value is automatically populated",
           "help_zh": "可选的 HITL（人机交互）配置。通过 hitl.askUser.enabled 设置是否允许 Agent 提问，取值为布尔值 true 或 false。创建时省略 hitl 或传 null 表示不设置此配置，不自动填充默认值",
           "name": "hitl",
           "options": [
@@ -412,7 +719,7 @@
           "fields": [
             {
               "example": "mc-1",
-              "help_en": "For qwenpaw, set this parameter to the workspace model connection ID. For qodercli, set this parameter to the available model identifier returned by the ListConnectorModels operation",
+              "help_en": "For qwenpaw, use the workspace model connection ID. For qodercli, use the available model identifier returned by ListConnectorModels",
               "help_zh": "qwenpaw 使用工作空间模型连接 ID；qodercli 使用 ListConnectorModels 返回的可用模型标识",
               "name": "model_connection_id",
               "options": [
@@ -424,7 +731,7 @@
             },
             {
               "example": "qwen-max",
-              "help_en": "For qwenpaw, set this parameter to the name of the upstream model created under the model connection. This parameter is required. For qodercli, this parameter can be omitted",
+              "help_en": "For qwenpaw, use the name of the upstream model created under the model connection. This parameter is required for qwenpaw. For qodercli, this parameter can be omitted",
               "help_zh": "qwenpaw 使用模型连接下已创建的上游模型名称，必须提供；qodercli 可省略",
               "name": "model_name",
               "options": [
@@ -438,7 +745,7 @@
               "fields": [
                 {
                   "example": "true",
-                  "help_en": "Specifies whether to enable the token quota. If this parameter is not specified, the default value is true. A value of false indicates that the quota is disabled and existing quota rules are deleted",
+                  "help_en": "Specifies whether to enable the token quota. If not specified, the default value is true. If set to false, the quota is disabled and existing quota rules are deleted",
                   "help_zh": "是否启用 Token 配额；不填时默认为 true，传 false 表示关闭并删除已有配额规则",
                   "name": "enabled",
                   "options": [
@@ -453,7 +760,7 @@
                     "token"
                   ],
                   "example": "token",
-                  "help_en": "The quota limit type. This parameter is required and validated by the backend when the quota is enabled. Fixed value: token",
+                  "help_en": "The type of the quota limit. This parameter is required and validated by the backend when the quota is enabled. Valid value: token",
                   "help_zh": "配额限制类型；开启配额时由后端校验必填，固定值：token",
                   "name": "limit_type",
                   "options": [
@@ -493,7 +800,7 @@
                   "type": "int"
                 }
               ],
-              "help_en": "The model token quota configuration. If this parameter is not passed, no quota is configured",
+              "help_en": "The model token quota configuration. If this parameter is not provided, no quota is configured",
               "help_zh": "模型 Token 配额配置；不传则不配置配额",
               "name": "quota",
               "options": [
@@ -552,7 +859,7 @@
               "fields": [
                 {
                   "example": "false",
-                  "help_en": "Specifies whether to allow access to the Internet",
+                  "help_en": "Specifies whether to allow Internet access",
                   "help_zh": "是否允许访问公网",
                   "name": "enabled",
                   "options": [
@@ -577,7 +884,7 @@
               "fields": [
                 {
                   "example": "true",
-                  "help_en": "Specifies whether to allow access to the VPC",
+                  "help_en": "Specifies whether to allow VPC access",
                   "help_zh": "是否允许访问 VPC",
                   "name": "enabled",
                   "options": [
@@ -626,7 +933,7 @@
               },
               {
                 "example": "/mnt/oss/datasets",
-                "help_en": "The absolute mount path in the container, such as /data/train. Mount targets cannot be duplicated or form parent-child overwrites, and must avoid platform-reserved directories",
+                "help_en": "The absolute mount path in the container, such as /data/train. Mount targets must not be duplicated or overlap in parent-child relationships, and must avoid platform-reserved directories",
                 "help_zh": "容器内的绝对挂载路径，例如 /data/train；挂载目标不得重复或形成父子覆盖，并须避开平台保留目录",
                 "name": "mount_path",
                 "options": [
@@ -649,7 +956,7 @@
                 "type": "string"
               },
               {
-                "help_en": "Specifies whether the mount is read-only. Default value: false",
+                "help_en": "Specifies whether to mount the directory as read-only. Default value: false",
                 "help_zh": "是否只读挂载；不填时默认为 false",
                 "name": "read_only",
                 "options": [
@@ -662,7 +969,7 @@
             ],
             "type": "object"
           },
-          "help_en": "The list of OSS directory mounts. The total number of items in this list and agenticFsMounts cannot exceed 10. Updates replace the entire list. Pass an empty array [] to clear the list",
+          "help_en": "The list of OSS directory mounts. The total number of items in this list and agenticFsMounts cannot exceed 10. During an update, this list is replaced entirely. Pass an empty array [] to clear the list",
           "help_zh": "OSS 目录挂载列表，与 agenticFsMounts 合计最多 10 项；更新时整体替换本列表，传 [] 清空",
           "name": "oss_mounts",
           "options": [
@@ -735,7 +1042,7 @@
                     "HEAVY"
                   ],
                   "example": "STANDARD",
-                  "help_en": "The compute specifications",
+                  "help_en": "The compute specification",
                   "help_zh": "计算规格",
                   "name": "compute_class",
                   "options": [
@@ -822,7 +1129,7 @@
                   "type": "int"
                 }
               ],
-              "help_en": "The elastic scaling and session configuration. Omitted fields use default values. To retain the original policy during an update, submit the complete hpa object or omit the entire runtime object",
+              "help_en": "The elasticity and session configuration. Omitted fields use default values. To retain the original policy during an update, submit the complete hpa or omit the entire runtime",
               "help_zh": "弹性与会话配置。省略的字段使用默认值；更新时如需保留原策略，提交完整 hpa，或省略整个 runtime",
               "name": "hpa",
               "options": [
@@ -854,7 +1161,7 @@
                     "ISOLATED_HEADER_FIELD"
                   ],
                   "example": "DISABLED",
-                  "help_en": "The type of the session policy",
+                  "help_en": "The session policy type",
                   "help_zh": "会话策略类型",
                   "name": "type",
                   "options": [
@@ -907,7 +1214,7 @@
                   "STATIC"
                 ],
                 "example": "REFERENCE",
-                "help_en": "The source type of the skill",
+                "help_en": "The source type of the skill. Valid values: REFERENCE (references the AI Registry) and STATIC (statically provided with the package)",
                 "help_zh": "Skill 来源类型：REFERENCE 引用 AI Registry、STATIC 随包静态提供",
                 "name": "source_type",
                 "options": [
@@ -919,7 +1226,7 @@
               },
               {
                 "example": "1.0.0",
-                "help_en": "The skill version field for backward compatibility with legacy requests. For new requests, use sourceType and versionSelector. Do not submit this field in combination with sourceType",
+                "help_en": "The skill version field for compatibility with legacy requests. For new requests, use sourceType and versionSelector. Do not submit this parameter in combination with sourceType",
                 "help_zh": "兼容旧请求的 Skill 版本字段。新请求使用 sourceType 与 versionSelector，不与 sourceType 组合提交",
                 "name": "version",
                 "options": [
@@ -937,7 +1244,7 @@
                       "VERSION"
                     ],
                     "example": "LABEL",
-                    "help_en": "The type of the version selector",
+                    "help_en": "The type of the version selector. Valid values: LABEL (select by tag) and VERSION (select by specific version)",
                     "help_zh": "版本选择器类型：LABEL 按标签、VERSION 按具体版本",
                     "name": "type",
                     "options": [
@@ -949,7 +1256,7 @@
                   },
                   {
                     "example": "latest",
-                    "help_en": "The value of the selector. When the type is LABEL, this is the tag name, such as latest. When the type is VERSION, this is the specific version number",
+                    "help_en": "The value of the selector. For LABEL, this is the tag name, such as latest. For VERSION, this is the specific version number",
                     "help_zh": "选择器取值：LABEL 时为标签名（如 latest），VERSION 时为具体版本号",
                     "name": "value",
                     "options": [
@@ -1069,7 +1376,7 @@
               "fields": [
                 {
                   "example": "code-review-template",
-                  "help_en": "The name of the template in the AI Registry",
+                  "help_en": "The name of the template in the AI registry",
                   "help_zh": "AI 注册表中模板的名称",
                   "name": "name",
                   "options": [
@@ -1081,7 +1388,7 @@
                 },
                 {
                   "example": "1.0.0",
-                  "help_en": "The version of the template in the AI Registry",
+                  "help_en": "The version of the template in the AI registry",
                   "help_zh": "AI 注册表中模板的版本",
                   "name": "version",
                   "options": [
@@ -1092,7 +1399,7 @@
                   "type": "string"
                 }
               ],
-              "help_en": "The AI Registry template configuration",
+              "help_en": "The AI registry template configuration",
               "help_zh": "AI 注册表模板配置",
               "name": "ai_registry",
               "options": [
@@ -1172,9 +1479,9 @@
     },
     {
       "example": "client-token-1",
-      "help_en": "The reserved query parameter. The backend does not currently provide idempotency guarantees such as deduplication or result recovery based on this token",
+      "help_en": "The reserved query parameter. The backend currently does not provide idempotency guarantees for deduplication or restoring original acceptance results based on this identifier",
       "help_zh": "预留 Query 参数，当前后端不提供按该标识去重或恢复原受理结果的幂等保证",
-      "importance_score": 0.75,
+      "importance_score": 0.8,
       "location": "query",
       "name": "client_token",
       "options": [
@@ -1249,14 +1556,14 @@
               },
               "agenticFsMounts": {
                 "backendName": "agenticFsMounts",
-                "description_en": "The NAS storage mount configuration. Currently, only the AgenticFS type is supported, which is used to mount file directories from access points to agent runtime instances. The total number of NAS mounts and ossMounts cannot exceed 10",
+                "description_en": "The NAS storage mount configuration. Currently, the AgenticFS type is supported to mount file directories in access points to agent runtime instances. The total number of NAS mounts and ossMounts cannot exceed 10",
                 "description_zh": "NAS 存储挂载配置，当前支持 AgenticFS 类型，用于把接入点中的文件目录挂载到 Agent 运行实例。 NAS 挂载，与 ossMounts 合计最多 10 项",
                 "itemName": "agenticFsMounts",
                 "items": {
                   "properties": {
                     "mountPath": {
                       "backendName": "mountPath",
-                      "description_en": "The absolute mount path in the container, such as /data/train. Mount targets cannot be duplicated or form parent-child overwrites, and must avoid platform-reserved directories",
+                      "description_en": "The absolute mount path in the container, such as /data/train. Mount targets must not be duplicated or overlap in parent-child relationships, and must avoid platform-reserved directories",
                       "description_zh": "容器内的绝对挂载路径，例如 /data/train；挂载目标不得重复或形成父子覆盖，并须避开平台保留目录",
                       "example": "/mnt/agenticfs/data",
                       "title_en": "容器内 /mnt/agenticfs/ 下的子目录，每个挂载项由后端校验必填；挂载目标不得重复或父子覆盖",
@@ -1265,7 +1572,7 @@
                     },
                     "path": {
                       "backendName": "path",
-                      "description_en": "The existing non-empty relative directory under the access point. This parameter is required and validated by the backend for each mount item. The root directory, absolute paths, and parent directory segments are not allowed",
+                      "description_en": "The existing non-empty relative directory under the access point. This parameter is required for each mount item and validated by the backend. Root directories, absolute paths, and parent directory segments are not allowed",
                       "description_zh": "AccessPoint 下已存在的非空相对目录，每个挂载项由后端校验必填；不允许根目录、绝对路径或上级目录段",
                       "example": "workspace/data",
                       "title_en": "AccessPoint 下已存在的非空相对目录，每个挂载项由后端校验必填；不允许根目录、绝对路径或上级目录段",
@@ -1274,7 +1581,7 @@
                     },
                     "readOnly": {
                       "backendName": "readOnly",
-                      "description_en": "Specifies whether the mount is read-only. If this parameter is omitted, the default value is false. This parameter does not represent the read-only policy of a RAM role",
+                      "description_en": "Specifies whether the mount is read-only. If omitted, the default value is false. This does not represent a RAM role read-only policy",
                       "description_zh": "是否只读挂载，省略默认 false；不是 RAM 角色只读策略",
                       "example": "false",
                       "title_en": "是否只读挂载，省略默认 false；不是 RAM 角色只读策略",
@@ -1283,7 +1590,7 @@
                     },
                     "server": {
                       "backendName": "server",
-                      "description_en": "The access point domain name. This parameter is required and validated by the backend for each mount item. The value cannot contain a protocol, port, or path. Set this parameter to the DomainName value in the response of the NAS ListAccessPoints operation",
+                      "description_en": "The domain name of the access point. This parameter is required for each mount item and validated by the backend. It must not include the protocol, port, or path. Use the DomainName value from the NAS ListAccessPoints response",
                       "description_zh": "AccessPoint 域名，每个挂载项由后端校验必填；不含协议、端口或路径，取 NAS ListAccessPoints 响应的 DomainName",
                       "example": "ap-0123456789abcdef0.0123456789-vlm36.cn-hangzhou.nas.aliyuncs.com",
                       "title_en": "AccessPoint 域名，每个挂载项由后端校验必填；不含协议、端口或路径，取 NAS ListAccessPoints 响应的 DomainName",
@@ -1317,7 +1624,7 @@
                     },
                     "sourceType": {
                       "backendName": "sourceType",
-                      "description_en": "The source type of the skill",
+                      "description_en": "The source type of the skill. Valid values: REFERENCE (references the AI Registry) and STATIC (statically provided with the package)",
                       "description_zh": "Skill 来源类型：REFERENCE 引用 AI Registry、STATIC 随包静态提供",
                       "enum": [
                         "REFERENCE",
@@ -1334,7 +1641,7 @@
                     },
                     "version": {
                       "backendName": "version",
-                      "description_en": "The legacy compatibility field. New requests use sourceType and versionSelector",
+                      "description_en": "The legacy compatibility field. For new requests, use sourceType and versionSelector",
                       "description_zh": "旧版兼容字段，新请求使用 sourceType 和 versionSelector",
                       "example": "1.0.0",
                       "title_en": "旧版兼容字段，新请求使用 sourceType 和 versionSelector",
@@ -1348,7 +1655,7 @@
                       "properties": {
                         "type": {
                           "backendName": "type",
-                          "description_en": "The type of the version selector",
+                          "description_en": "The type of the version selector. Valid values: LABEL (select by tag) and VERSION (select by specific version)",
                           "description_zh": "版本选择器类型：LABEL 按标签、VERSION 按具体版本",
                           "enum": [
                             "LABEL",
@@ -1365,7 +1672,7 @@
                         },
                         "value": {
                           "backendName": "value",
-                          "description_en": "The value of the selector. When the type is LABEL, this is the tag name, such as latest. When the type is VERSION, this is the specific version number",
+                          "description_en": "The value of the selector. For LABEL, this is the tag name, such as latest. For VERSION, this is the specific version number",
                           "description_zh": "选择器取值：LABEL 时为标签名（如 latest），VERSION 时为具体版本号",
                           "example": "latest",
                           "title_en": "选择器取值：LABEL 时为标签名（如 latest），VERSION 时为具体版本号",
@@ -1398,7 +1705,7 @@
                       "properties": {
                         "resourceId": {
                           "backendName": "resourceId",
-                          "description_en": "The ID of the context resource in the current workspace",
+                          "description_en": "The context resource ID in the current workspace",
                           "description_zh": "当前工作空间中的上下文资源 ID",
                           "example": "kb-example",
                           "title_en": "当前工作空间中的上下文资源 ID",
@@ -1477,7 +1784,7 @@
                       "properties": {
                         "resourceId": {
                           "backendName": "resourceId",
-                          "description_en": "The ID of the context resource in the current workspace",
+                          "description_en": "The context resource ID in the current workspace",
                           "description_zh": "当前工作空间中的上下文资源 ID",
                           "example": "kb-example",
                           "title_en": "当前工作空间中的上下文资源 ID",
@@ -1528,7 +1835,7 @@
                       "properties": {
                         "credentialId": {
                           "backendName": "credentialId",
-                          "description_en": "The ID of the credential",
+                          "description_en": "The credential ID",
                           "description_zh": "凭据 ID",
                           "example": "cred-1",
                           "required": true,
@@ -1582,7 +1889,7 @@
                     "properties": {
                       "connectorServiceAccountKey": {
                         "backendName": "connectorServiceAccountKey",
-                        "description_en": "The ID of the connector account key record bound to qodercli. This is not the original service account key",
+                        "description_en": "The ID of the connector account key record bound to qodercli, not the original service account key",
                         "description_zh": "qodercli 绑定的连接器账号密钥记录 ID，不是原始 Service Account Key",
                         "example": "key-xxxx",
                         "title_en": "Connector Service Account Key",
@@ -1615,7 +1922,7 @@
                   },
                   "type": {
                     "backendName": "type",
-                    "description_en": "The type of the runtime framework",
+                    "description_en": "The runtime framework type",
                     "description_zh": "运行框架类型",
                     "enum": [
                       "qwenpaw",
@@ -1646,19 +1953,19 @@
               },
               "hitl": {
                 "backendName": "hitl",
-                "description_en": "The saved Human-in-the-Loop (HITL) configuration for the managed agent. The askUser.enabled field indicates whether the agent is allowed to ask questions. A missing or null object does not mean it is explicitly disabled. This field does not indicate that the runtime configuration has taken effect",
+                "description_en": "The saved Human-in-the-Loop (HITL) configuration for the managed agent. The askUser.enabled field indicates whether the agent is allowed to ask questions. A missing or null object does not equate to explicit disabling. This field does not indicate that the runtime configuration has taken effect",
                 "description_zh": "托管智能体已保存的 HITL（人机交互）配置。通过 askUser.enabled 返回是否允许 Agent 提问。对象缺失或为 null 不等于显式关闭；该字段不代表运行时配置已经生效",
                 "nullable": true,
                 "properties": {
                   "askUser": {
                     "backendName": "askUser",
-                    "description_en": "The saved agent questioning configuration. If the object is missing, empty, or null, the enabled field should not be automatically treated as false",
+                    "description_en": "The saved configuration for agent questions. If the object is missing, empty, or null, the enabled field must not be automatically treated as false",
                     "description_zh": "已保存的 Agent 提问配置。对象缺失、为空对象或为 null 时，不应将 enabled 自动视为 false",
                     "nullable": true,
                     "properties": {
                       "enabled": {
                         "backendName": "enabled",
-                        "description_en": "Specifies whether to allow the agent to confirm details or collect required information through a form when executing a task. A value of true indicates that the feature is enabled. A value of false indicates that the feature is explicitly disabled. If the field is missing or set to null, the value is unspecified, which is not equivalent to false",
+                        "description_en": "Specifies whether to allow the agent to confirm details or collect required information through a form when executing a task. A value of true indicates that the feature is enabled. A value of false indicates that the feature is explicitly disabled. If the field is missing or set to null, it indicates that the feature is not specified, which is not equivalent to false",
                         "description_zh": "是否允许 Agent 在执行任务时通过表单确认细节或收集所需信息。true 表示启用，false 表示显式关闭；字段缺失或为 null 表示未指定，不等于 false",
                         "example": "true",
                         "nullable": true,
@@ -1696,7 +2003,7 @@
               },
               "latestVersionStatus": {
                 "backendName": "latestVersionStatus",
-                "description_en": "The status of the latest version",
+                "description_en": "The latest version status",
                 "description_zh": "最新版本状态",
                 "enum": [
                   "pending",
@@ -1865,7 +2172,7 @@
                     "properties": {
                       "enabled": {
                         "backendName": "enabled",
-                        "description_en": "Specifies whether to allow access to the Internet",
+                        "description_en": "Specifies whether to allow Internet access",
                         "description_zh": "是否允许访问公网",
                         "example": "false",
                         "type": "boolean"
@@ -1880,7 +2187,7 @@
                     "properties": {
                       "enabled": {
                         "backendName": "enabled",
-                        "description_en": "Specifies whether to allow access to the VPC",
+                        "description_en": "Specifies whether to allow VPC access",
                         "description_zh": "是否允许访问 VPC",
                         "example": "true",
                         "type": "boolean"
@@ -1893,7 +2200,7 @@
               },
               "ossMounts": {
                 "backendName": "ossMounts",
-                "description_en": "The list of OSS mounts. A maximum of 10 items are supported",
+                "description_en": "The list of OSS mounts, with a maximum of 10 items",
                 "description_zh": "OSS 挂载列表，最多 10 项",
                 "itemName": "ossMounts",
                 "items": {
@@ -1909,7 +2216,7 @@
                     },
                     "mountPath": {
                       "backendName": "mountPath",
-                      "description_en": "The absolute mount path in the container, such as /data/train. Mount targets cannot be duplicated or form parent-child overwrites, and must avoid platform-reserved directories",
+                      "description_en": "The absolute mount path in the container, such as /data/train. Mount targets must not be duplicated or overlap in parent-child relationships, and must avoid platform-reserved directories",
                       "description_zh": "容器内的绝对挂载路径，例如 /data/train；挂载目标不得重复或形成父子覆盖，并须避开平台保留目录",
                       "example": "/mnt/oss/datasets",
                       "title_en": "容器内 /mnt/oss/ 下的子目录；每个挂载项必填",
@@ -1927,7 +2234,7 @@
                     },
                     "readOnly": {
                       "backendName": "readOnly",
-                      "description_en": "Specifies whether the mount is read-only. Default value: false",
+                      "description_en": "Specifies whether to mount the directory as read-only. Default value: false",
                       "description_zh": "是否只读挂载；不填时默认为 false",
                       "title_en": "是否只读挂载；不填时默认为 false",
                       "title_zh": "是否只读挂载；不填时默认为 false",
@@ -2000,7 +2307,7 @@
                     "properties": {
                       "computeClass": {
                         "backendName": "computeClass",
-                        "description_en": "The compute specifications",
+                        "description_en": "The compute specification",
                         "description_zh": "计算规格",
                         "enum": [
                           "INTERACTIVE",
@@ -2027,7 +2334,7 @@
                     "properties": {
                       "enabled": {
                         "backendName": "enabled",
-                        "description_en": "Specifies whether elastic scaling is enabled in the current configuration",
+                        "description_en": "Specifies whether elastic auto-scaling is enabled in the current configuration",
                         "description_zh": "当前配置是否开启弹性扩缩容",
                         "title_en": "是否启用自动扩缩容；hpa 出现时由后端校验必填",
                         "title_zh": "是否启用自动扩缩容；hpa 出现时由后端校验必填",
@@ -2047,7 +2354,7 @@
                       },
                       "maxSandboxCount": {
                         "backendName": "maxSandboxCount",
-                        "description_en": "The maximum number of instances in the current configuration",
+                        "description_en": "The upper limit of the number of instances in the current configuration",
                         "description_zh": "当前配置的实例数量上限",
                         "example": "3",
                         "format": "int32",
@@ -2057,7 +2364,7 @@
                       },
                       "minSandboxCount": {
                         "backendName": "minSandboxCount",
-                        "description_en": "The minimum number of instances in the current configuration",
+                        "description_en": "The lower limit of the number of instances in the current configuration",
                         "description_zh": "当前配置的实例数量下限",
                         "example": "1",
                         "format": "int32",
@@ -2067,7 +2374,7 @@
                       },
                       "sessionTtlSeconds": {
                         "backendName": "sessionTtlSeconds",
-                        "description_en": "The maximum session idle time in the current configuration, in seconds",
+                        "description_en": "The maximum idle time for a session in the current configuration, in seconds",
                         "description_zh": "当前配置的会话空闲上限，单位为秒",
                         "example": "3600",
                         "format": "int32",
@@ -2096,7 +2403,7 @@
                       },
                       "type": {
                         "backendName": "type",
-                        "description_en": "The type of the session policy",
+                        "description_en": "The session policy type",
                         "description_zh": "会话策略类型",
                         "enum": [
                           "DISABLED",
@@ -2123,14 +2430,14 @@
               },
               "sandboxPhaseCounts": {
                 "additionalProperties": {
-                  "description_en": "The number of instances for the corresponding sandbox phase",
+                  "description_en": "The number of instances for the corresponding sandbox runtime phase",
                   "description_zh": "对应 Sandbox 运行阶段的实例数量",
                   "example": "1",
                   "format": "int64",
                   "type": "integer"
                 },
                 "backendName": "sandboxPhaseCounts",
-                "description_en": "The instance counts of managed Harness agents by sandbox phase. Valid values for the current keys: PENDING (creating or initializing), RUNNING (running), HIBERNATING (hibernating), HIBERNATED (hibernated), RESUMING (resuming), TERMINATING (terminating), and FAILED (failed at runtime). Only phases that actually occur are returned, and missing keys are treated as 0. This field is a dynamic mapping and new keys may be added in the future. The frontend can use FAILED > 0 to determine whether abnormal instances exist",
+                "description_en": "The instance counts of managed Harness agents by sandbox phase. Current keys include PENDING (creating or initializing), RUNNING (running), HIBERNATING (hibernating), HIBERNATED (hibernated), RESUMING (resuming), TERMINATING (terminating), and FAILED (runtime failure). Only actual phases are returned, and missing keys are treated as 0. This field is a dynamic mapping and new keys may be added later. The frontend can check if FAILED > 0 to determine whether abnormal instances exist",
                 "description_zh": "按 Sandbox Phase 统计托管 Harness Agent的实例数量。当前 Key：PENDING（创建或初始化中）、RUNNING（运行中）、HIBERNATING（休眠中）、HIBERNATED（已休眠）、RESUMING（恢复中）、TERMINATING（销毁中）、FAILED（运行时失败）。仅返回实际出现的 Phase，缺失 Key 按 0 处理。该字段为动态映射，后续可能新增 Key，前端可用 FAILED > 0 判断是否存在异常实例",
                 "title_en": "按 Sandbox Phase 统计托管智能体的实例数量。当前 Key：PENDING（创建或初始化中）、RUNNING（运行中）、HIBERNATING（休眠中）、HIBERNATED（已休眠）、RESUMING（恢复中）、TERMINATING（销毁中）、FAILED（运行时失败）。仅返回实际出现的 Phase，缺失 Key 按 0 处理。该字段为动态映射，后续可能新增 Key，前端可用 FAILED > 0 判断是否存在异常实例。",
                 "title_zh": "按 Sandbox Phase 统计托管智能体的实例数量。当前 Key：PENDING（创建或初始化中）、RUNNING（运行中）、HIBERNATING（休眠中）、HIBERNATED（已休眠）、RESUMING（恢复中）、TERMINATING（销毁中）、FAILED（运行时失败）。仅返回实际出现的 Phase，缺失 Key 按 0 处理。该字段为动态映射，后续可能新增 Key，前端可用 FAILED > 0 判断是否存在异常实例。",
@@ -2154,7 +2461,7 @@
                     },
                     "fromTemplate": {
                       "backendName": "fromTemplate",
-                      "description_en": "Indicates whether the skill is from a fixed template. This field is read-only. Template items cannot be removed",
+                      "description_en": "Indicates whether the skill is from a fixed template. This field is read-only, and template items cannot be removed",
                       "description_zh": "是否来自固定模板，只读；模板项不可移除",
                       "example": "false",
                       "title_en": "是否来自固定模板，只读；模板项不可移除",
@@ -2181,7 +2488,7 @@
                     },
                     "sourceType": {
                       "backendName": "sourceType",
-                      "description_en": "The source type of the skill",
+                      "description_en": "The source type of the skill. Valid values: REFERENCE (references the AI Registry) and STATIC (statically provided with the package)",
                       "description_zh": "Skill 来源类型：REFERENCE 引用 AI Registry、STATIC 随包静态提供",
                       "enum": [
                         "REFERENCE",
@@ -2198,7 +2505,7 @@
                     },
                     "version": {
                       "backendName": "version",
-                      "description_en": "The current target version compatible with legacy clients. New clients use resolvedVersion and determine the runtime effective version based on appliedVersion",
+                      "description_en": "The current target version for legacy client compatibility. New clients use resolvedVersion and determine the effective runtime version based on appliedVersion",
                       "description_zh": "兼容旧客户端的当前目标版本；新客户端使用 resolvedVersion，并以 appliedVersion 判断运行时生效版本",
                       "example": "1.0.0",
                       "title_en": "旧版兼容的当前目标版本，新客户端使用 resolvedVersion",
@@ -2212,7 +2519,7 @@
                       "properties": {
                         "type": {
                           "backendName": "type",
-                          "description_en": "The type of the version selector",
+                          "description_en": "The type of the version selector. Valid values: LABEL (select by tag) and VERSION (select by specific version)",
                           "description_zh": "版本选择器类型：LABEL 按标签、VERSION 按具体版本",
                           "enum": [
                             "LABEL",
@@ -2229,7 +2536,7 @@
                         },
                         "value": {
                           "backendName": "value",
-                          "description_en": "The value of the selector. When the type is LABEL, this is the tag name, such as latest. When the type is VERSION, this is the specific version number",
+                          "description_en": "The value of the selector. For LABEL, this is the tag name, such as latest. For VERSION, this is the specific version number",
                           "description_zh": "选择器取值：LABEL 时为标签名（如 latest），VERSION 时为具体版本号",
                           "example": "latest",
                           "title_en": "选择器取值：LABEL 时为标签名（如 latest），VERSION 时为具体版本号",
@@ -2336,12 +2643,12 @@
                 "properties": {
                   "aiRegistry": {
                     "backendName": "aiRegistry",
-                    "description_en": "The AI Registry template configuration",
+                    "description_en": "The AI registry template configuration",
                     "description_zh": "AI 注册表模板配置",
                     "properties": {
                       "name": {
                         "backendName": "name",
-                        "description_en": "The name of the template in the AI Registry",
+                        "description_en": "The name of the template in the AI registry",
                         "description_zh": "AI 注册表中模板的名称",
                         "example": "code-review-template",
                         "required": true,
@@ -2349,7 +2656,7 @@
                       },
                       "version": {
                         "backendName": "version",
-                        "description_en": "The version of the template in the AI Registry",
+                        "description_en": "The version of the template in the AI registry",
                         "description_zh": "AI 注册表中模板的版本",
                         "example": "1.0.0",
                         "title_en": "模板版本，创建时省略则解析并固定 latest，更新时保持原版本",
@@ -2437,7 +2744,7 @@
           },
           "success": {
             "backendName": "success",
-            "description_en": "Indicates whether the request succeeded",
+            "description_en": "Indicates whether the request is successful",
             "description_zh": "请求是否成功",
             "example": "true",
             "type": "boolean"
