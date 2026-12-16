@@ -3,7 +3,7 @@
   "cmd_full_name": "rds describe-audit-storage-price",
   "cmd_name": "describe-audit-storage-price",
   "deprecated": false,
-  "description_en": "Queries the list price of log storage, the recent storage usage, and the estimated cost assuming constant capacity for an ApsaraDB RDS for MySQL instance",
+  "description_en": "Queries the list price of log storage, the latest storage usage, and the estimated cost assuming constant capacity for an ApsaraDB RDS for MySQL instance",
   "description_zh": "查询 RDS MySQL 实例的日志存储目录单价、最近存储用量及容量保持不变时的预估费用",
   "kebab_example": "aliyun rds describe-audit-storage-price --db-instance-id rm-example --api-version 2014-08-15 --region cn-hangzhou",
   "method": "GET|POST",
@@ -35,7 +35,7 @@
     },
     {
       "example": "1.5",
-      "help_en": "The assumed storage capacity used for estimation, in GB. 1 GB = 2^30 bytes. Valid values: 0 to 1000000000, with up to 9 decimal places. If this parameter is not passed, the most recent billable usage sample is used. If no sample is available, the estimated amount is not returned",
+      "help_en": "The assumed storage capacity used for estimation, in GB. 1 GB equals 2^30 bytes. Valid values: 0 to 1000000000, with up to 9 decimal places. If this parameter is not specified, the latest billable usage sample is used. If no sample is available, no estimated amount is returned",
       "help_zh": "用于试算的假设存储容量，单位 GB；1 GB=2^30 Bytes。取值0～1000000000，最多9位小数。不传时使用最近可计费用量样本；无样本时不返回估算金额",
       "location": "query",
       "maximum": "1000000000",
@@ -66,7 +66,7 @@
   ],
   "pathPattern": "",
   "product_code": "Rds",
-  "protocol": "HTTPS",
+  "protocol": "HTTP|HTTPS",
   "responses": {
     "200": {
       "schema": {
@@ -80,7 +80,7 @@
           },
           "BillableStorageBytes": {
             "backendName": "data.billableStorageBytes",
-            "description_en": "The billable storage bytes in the most recent sample. If AssumedStorageGB is not passed, this value is divided by 2^30 to serve as the estimated capacity. This is not a bill amount",
+            "description_en": "The billable storage bytes in the latest sample. If AssumedStorageGB is not specified, this value is divided by 2^30 to serve as the estimated capacity. This is not a bill amount",
             "description_zh": "最近样本中的可计费存储字节数。不传 AssumedStorageGB 时用此值除以2^30作为估算容量；不是账单金额",
             "example": "1073741824",
             "format": "int64",
@@ -88,7 +88,7 @@
           },
           "Currency": {
             "backendName": "data.currency",
-            "description_en": "The currency of the list price. Valid values: CNY for the China site and USD for the International site. The currency is determined by the site of the calling account and the actual quote, and is not converted based on the browser language",
+            "description_en": "The currency of the list price. CNY for the China site and USD for the International site. The currency is determined by the site of the calling account and the actual quote, and is not converted based on the browser language",
             "description_zh": "目录价币种。国内站 CNY；国际站 USD。由调用账号站点及实际报价确定，不按浏览器语言转换",
             "example": "CNY",
             "type": "string"
@@ -110,21 +110,21 @@
           },
           "EstimateSource": {
             "backendName": "data.estimateSource",
-            "description_en": "The source of the estimated capacity. Valid values:\nASSUMED: Uses AssumedStorageGB from the request.\nLATEST_SAMPLE: Uses the most recent billable usage sample.\nNONE: No estimated capacity is available, and the cost is not returned",
+            "description_en": "The source of the estimated capacity. Valid values:\nASSUMED: Uses AssumedStorageGB from the request.\nLATEST_SAMPLE: Uses the latest billable usage sample.\nNONE: No estimated capacity is available, and no cost is returned",
             "description_zh": "估算容量来源。ASSUMED：使用请求中的AssumedStorageGB；LATEST_SAMPLE：使用最近可计费用量样本；NONE：无估算容量，不返回费用",
             "example": "ASSUMED",
             "type": "string"
           },
           "EstimatedCost": {
             "backendName": "data.estimatedCost",
-            "description_en": "The linear estimated cost assuming constant capacity, as a decimal string. It is calculated as EstimatedStorageGB × UnitPrice × EstimateHours, and the currency is specified by Currency. This is not a bill or discounted price. This field is omitted if the price is unavailable or no capacity is available",
+            "description_en": "The linear estimated cost assuming constant capacity as a decimal string. It is calculated as EstimatedStorageGB × UnitPrice × EstimateHours, and the currency is specified by Currency. This is not a bill or discounted price. This field is omitted if the price is unavailable or no capacity is available",
             "description_zh": "容量保持不变时的线性预估费用，十进制字符串。等于EstimatedStorageGB×UnitPrice×EstimateHours，币种为Currency；不是账单或折后价格。价格不可用或没有容量时省略",
             "example": "0.27",
             "type": "string"
           },
           "EstimatedStorageGB": {
             "backendName": "data.estimatedStorageGB",
-            "description_en": "The capacity used for this estimation, as a decimal string in GB. If EstimateSource is ASSUMED, this is the requested value. If EstimateSource is LATEST_SAMPLE, this is BillableStorageBytes/2^30. This field is omitted if no capacity is available",
+            "description_en": "The capacity used for this estimation as a decimal string, in GB. If EstimateSource is ASSUMED, this is the requested value. If EstimateSource is LATEST_SAMPLE, this is BillableStorageBytes divided by 2^30. This field is omitted if no capacity is available",
             "description_zh": "本次用于估算的容量，十进制字符串，单位GB。ASSUMED时为请求值；LATEST_SAMPLE时为BillableStorageBytes/2^30；无容量时省略",
             "example": "1.5",
             "type": "string"
@@ -154,7 +154,7 @@
           },
           "PriceUnit": {
             "backendName": "data.priceUnit",
-            "description_en": "The unit of the list price. Valid values: CNY/(GBhour) or USD/(GBhour). 1 GB = 2^30 bytes",
+            "description_en": "The unit of the list price. Valid values: CNY/(GBhour) or USD/(GBhour). 1 GB equals 2^30 bytes",
             "description_zh": "目录单价单位：CNY/(GBhour) 或 USD/(GBhour)。1 GB=2^30 Bytes",
             "example": "CNY/(GB*hour)",
             "type": "string"
@@ -168,7 +168,7 @@
           },
           "RequestId": {
             "backendName": "requestId",
-            "description_en": "The request ID. It is used to troubleshoot call issues",
+            "description_en": "The request ID",
             "description_zh": "请求 ID。用于定位调用问题",
             "example": "00000000-0000-0000-0000-000000000000",
             "type": "string"
@@ -199,7 +199,7 @@
           },
           "StorageBytes": {
             "backendName": "data.storageBytes",
-            "description_en": "The physical storage bytes of all DATA files in the most recent sample. This field is not returned if no sample is available. This is not a cost",
+            "description_en": "The physical storage bytes of all DATA files in the latest sample. This field is not returned if no sample is available. This is not a cost",
             "description_zh": "最近样本中的全部 DATA 文件物理存储字节数。尚无样本时不返回；不是费用",
             "example": "1073741824",
             "format": "int64",
@@ -207,14 +207,14 @@
           },
           "UnitPrice": {
             "backendName": "data.unitPrice",
-            "description_en": "The list price of SQL analysis storage, as a decimal string. For the unit, see PriceUnit. This is not the discounted transaction price",
+            "description_en": "The list price of SQL analysis storage as a decimal string. For the unit, see PriceUnit. This is not the discounted transaction price",
             "description_zh": "SQL分析存储目录单价，十进制字符串；单位见 PriceUnit，不是折后成交价",
             "example": "0.00025",
             "type": "string"
           },
           "UsageStatus": {
             "backendName": "data.usageStatus",
-            "description_en": "The usage sample status. Valid values:\nPENDING: No sample has been collected.\nCURRENT: The most recent sample.\nSTALE: The most recent sample has expired.\nPENDING does not mean zero usage",
+            "description_en": "The usage sample status. Valid values:\nPENDING: No sample has been collected.\nCURRENT: The latest sample.\nSTALE: The latest sample has expired.\nPENDING does not indicate zero usage",
             "description_zh": "用量样本状态。PENDING：尚未采集到样本；CURRENT：最近样本；STALE：最近样本已过期。PENDING 不是零用量",
             "example": "CURRENT",
             "type": "string"
