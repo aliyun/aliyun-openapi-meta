@@ -3,7 +3,7 @@
   "cmd_full_name": "agentloop update-optimize-task",
   "cmd_name": "update-optimize-task",
   "deprecated": false,
-  "description_en": "Updates the status and type-related configurations of a specified optimization task",
+  "description_en": "Updates the status and type-specific configurations of a specified optimization task",
   "description_zh": "更新指定优化任务的状态和类型相关配置",
   "kebab_example": "aliyun agentloop update-optimize-task --agent-space my-agent-space --optimize-task-name efficiency-analysis --status Disabled --config '{\"key\":\"2\"}' --client-token a1b2c3d4-1234-5678-90ab-cdef12345678 --region cn-hangzhou",
   "method": "PUT",
@@ -15,6 +15,7 @@
     "api_version": "2026-05-20",
     "body_mapping": {
       "config": "config",
+      "expected_update_time": "expectedUpdateTime",
       "status": "status"
     },
     "content_type": "application/json",
@@ -28,7 +29,7 @@
   "parameters": [
     {
       "example": "my-agent-space",
-      "help_en": "The AgentSpace name",
+      "help_en": "The name of the AgentSpace",
       "help_zh": "AgentSpace 名称",
       "importance_score": 1.0,
       "location": "path",
@@ -42,7 +43,7 @@
     },
     {
       "example": "efficiency-analysis",
-      "help_en": "The optimization task name",
+      "help_en": "The name of the optimization task",
       "help_zh": "优化任务名称",
       "importance_score": 1.0,
       "location": "path",
@@ -56,7 +57,7 @@
     },
     {
       "example": "{\"ioVersion\":2,\"inputs\":{\"experienceLibrary\":{\"type\":\"dataset\",\"dataset\":\"experiences\"},\"trajectory\":{\"type\":\"sls\",\"project\":\"my-project\",\"logstore\":\"agent-trajectory\",\"format\":\"atif\"},\"prompt\":{\"type\":\"inline\",\"format\":\"markdown\",\"content\":\"# Guidance\\\\nExtract evidence-backed tool contracts.\"}},\"outputs\":{\"changePlan\":{\"type\":\"dataset\",\"dataset\":\"experience-plans\"}},\"operators\":[\"tool_contract\"],\"application\":{\"mode\":\"manual\"}}",
-      "help_en": "The type-related configurations. For ExperienceMining or SkillOptimize, optional prompts support only inline Markdown. The main text is saved to inputs.prompt.content, which must be a non-empty UTF-8 string of up to 16 KiB",
+      "help_en": "The type-specific configurations. Optional prompts for ExperienceMining or SkillOptimize support only inline Markdown. The content is saved to inputs.prompt.content (non-empty UTF-8, up to 16 KiB)",
       "help_zh": "类型相关配置；ExperienceMining/SkillOptimize 的可选提示词仅支持 inline Markdown，正文保存至 inputs.prompt.content（非空 UTF-8，最多 16 KiB）",
       "location": "body",
       "name": "config",
@@ -72,9 +73,23 @@
       }
     },
     {
+      "example": "2026-12-14T06:00:00.123456Z",
+      "help_en": "The original updateTime value returned by the most recent task query. If the version has changed, a 409 OptimizeTaskUpdateConflict error is returned",
+      "help_zh": "传入最近一次任务查询返回的 updateTime 原值。版本已变化时返回 409 OptimizeTaskUpdateConflict",
+      "location": "body",
+      "name": "expected_update_time",
+      "options": [
+        "--expected-update-time"
+      ],
+      "param_style": "json",
+      "raw_name": "expectedUpdateTime",
+      "required": false,
+      "type": "string"
+    },
+    {
       "example": "Disabled",
-      "help_en": "The task status. Valid values: Enabled, Disabled",
-      "help_zh": "任务状态：Enabled 或 Disabled",
+      "help_en": "Valid values: Enabled, Disabled, and Draft. When a task transitions from Draft to another status, it must pass executable configuration validation. An RSIOptimize task can return to the draft state by submitting Draft and replacing the configuration simultaneously",
+      "help_zh": "支持 Enabled、Disabled 和 Draft。任务从 Draft 转为其他状态时须通过可执行配置校验。RSIOptimize 任务可通过同时提交 Draft 和替换配置重新进入草稿",
       "importance_score": 1.0,
       "location": "body",
       "name": "status",
@@ -110,6 +125,22 @@
         "description_en": "The response data",
         "description_zh": "响应数据",
         "properties": {
+          "extra": {
+            "additionalProperties": {
+              "description_en": "The value corresponding to a single key in the task update receipt. For example, revision indicates the configuration version number after saving",
+              "description_zh": "任务更新回执中单个键对应的值。例如 revision 表示保存后的配置版本号",
+              "example": "19",
+              "title_en": "任务更新回执字段值",
+              "title_zh": "任务更新回执字段值",
+              "type": "any"
+            },
+            "description_en": "The version number and update time returned when saving managed backtesting configurations. Idempotent replays return the original receipt from the first save",
+            "description_zh": "保存受管回测配置时返回版本号和更新时间。幂等重放返回首次保存的原始回执",
+            "example": "{\"revision\":19,\"updateTime\":\"2026-12-15T06:00:00.123456Z\"}",
+            "title_en": "任务更新回执",
+            "title_zh": "任务更新回执",
+            "type": "object"
+          },
           "requestId": {
             "description_en": "The request ID",
             "description_zh": "请求 Id",
@@ -127,8 +158,8 @@
   },
   "v1_body_parameters": [
     {
-      "help_en": "The status and type-related configurations to update",
-      "help_zh": "待更新的优化任务状态和类型相关配置",
+      "help_en": "Specifies at least one of the status or config parameters. The configuration is determined by the existing task type, such as RSIOptimize, IssueGeneration, FixIssue, or PackageRolloutScan",
+      "help_zh": "status 和 config 至少提供一项。配置由现有任务类型决定，例如 RSIOptimize、IssueGeneration、FixIssue 或 PackageRolloutScan",
       "name": "body",
       "param_style": "json",
       "position": "body",
@@ -138,7 +169,7 @@
   ],
   "v1_parameters": [
     {
-      "help_en": "The AgentSpace name",
+      "help_en": "The name of the AgentSpace",
       "help_zh": "AgentSpace 名称",
       "importance_score": 1.0,
       "name": "agentSpace",
@@ -147,8 +178,8 @@
       "type": "string"
     },
     {
-      "help_en": "The status and type-related configurations to update",
-      "help_zh": "待更新的优化任务状态和类型相关配置",
+      "help_en": "Specifies at least one of the status or config parameters. The configuration is determined by the existing task type, such as RSIOptimize, IssueGeneration, FixIssue, or PackageRolloutScan",
+      "help_zh": "status 和 config 至少提供一项。配置由现有任务类型决定，例如 RSIOptimize、IssueGeneration、FixIssue 或 PackageRolloutScan",
       "name": "body",
       "param_style": "json",
       "position": "body",
@@ -165,7 +196,7 @@
       "type": "string"
     },
     {
-      "help_en": "The optimization task name",
+      "help_en": "The name of the optimization task",
       "help_zh": "优化任务名称",
       "importance_score": 1.0,
       "name": "optimizeTaskName",
