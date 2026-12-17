@@ -1,11 +1,11 @@
 {
-  "camel_example": "",
+  "camel_example": "aliyun websitebuild BatchUpsertAppDatabaseRecords --region cn-hangzhou --Table products --ConflictKey external_sync_key --Limit 50 --OnExisting require_revision --BizId WS20261215090000000001 --Records '[{\"external_sync_key\":\"catalog-001\",\"title\":\"再生纸袋\",\"slug\":\"paper-bag\",\"status\":\"draft\"}]' --version 2025-04-29 --method POST --force",
   "cmd_full_name": "websitebuild batch-upsert-app-database-records",
   "cmd_name": "batch-upsert-app-database-records",
   "deprecated": false,
   "description_en": "Writes site content in batches",
   "description_zh": "站点内容批量写入",
-  "kebab_example": "",
+  "kebab_example": "aliyun websitebuild batch-upsert-app-database-records --biz-id WS20261215090000000001 --table products --records '[{\"external_sync_key\":\"catalog-001\",\"title\":\"再生纸袋\",\"slug\":\"paper-bag\",\"status\":\"draft\"}]' --conflict-key external_sync_key --limit 50 --on-existing require_revision --region cn-hangzhou",
   "method": "POST",
   "multi_version": false,
   "name": "BatchUpsertAppDatabaseRecords",
@@ -13,16 +13,18 @@
     "action": "BatchUpsertAppDatabaseRecords",
     "api_style": "RPC",
     "api_version": "2025-04-29",
+    "content_type": "application/x-www-form-urlencoded",
     "method": "POST",
     "operation_type": "write",
     "protocol": "HTTPS",
+    "req_body_type": "formData",
     "system_operation_type": "set",
     "url": ""
   },
   "parameters": [
     {
       "example": "WS20261215090000000001",
-      "help_en": "The business ID of the target site. Use a site that the current account has permissions to manage and that has the standard CMS initialized",
+      "help_en": "The business ID of the target site. Use a site that is managed by the current account and has the standard CMS initialized",
       "help_zh": "目标站点的业务 ID。请使用当前账号有权管理且已初始化标准 CMS 的站点",
       "location": "query",
       "name": "biz_id",
@@ -35,7 +37,7 @@
     },
     {
       "example": "products",
-      "help_en": "The name of the site content table. Use lowercase table names. The available options depend on the operation. For example, products represents items",
+      "help_en": "The name of the site content table. Use lowercase letters for the table name. The valid values depend on the operation. For example, products represents products",
       "help_zh": "站点内容表名，使用小写表名。可选范围取决于操作，例如 products 表示商品",
       "location": "query",
       "name": "table",
@@ -53,9 +55,9 @@
           "type": "any"
         }
       },
-      "help_en": "Each element is a record that contains the fields corresponding to the conflict key. When an existing versioned record is matched and updated, provide ExpectedRevision in the element",
-      "help_zh": "每个元素是一条记录，包含冲突键对应的字段。命中带版本的现有记录并更新时，在该元素中提供 ExpectedRevision",
-      "location": "query",
+      "help_en": "The array of records. The fields must be included in the write whitelist",
+      "help_zh": "记录 数组，字段须在写入白名单内",
+      "location": "formData",
       "name": "records",
       "options": [
         "--records"
@@ -80,7 +82,7 @@
     },
     {
       "example": "50",
-      "help_en": "The maximum number of records to process in this request. The maximum value is 200",
+      "help_en": "The maximum number of records to process in this request. Maximum value: 200",
       "help_zh": "本次处理的记录数上限，最多 200 条",
       "location": "query",
       "name": "limit",
@@ -93,7 +95,7 @@
     },
     {
       "example": "require_revision",
-      "help_en": "The processing method when a valid record is matched. require_revision updates the record by version, and skip skips existing versioned records",
+      "help_en": "The action to take when an active record is matched. require_revision updates the record by version. skip skips existing versioned records",
       "help_zh": "命中有效记录时的处理方式。require_revision 按版本更新，skip 跳过已存在的带版本记录",
       "location": "query",
       "name": "on_existing",
@@ -134,10 +136,16 @@
               },
               "Results": {
                 "backendName": "results",
-                "description_en": "The processing results of individual records. Locate the input record by the original sequence number and determine whether it was successful based on the status",
+                "description_en": "The processing result of each record. You can locate the input record by its original index and determine whether the operation was successful based on the status",
                 "description_zh": "逐条处理结果。根据原始序号定位输入记录，根据状态判断是否成功",
                 "items": {
-                  "description_en": "The processing results of individual records. Locate the input record by the original sequence number and determine whether it was successful based on the status",
+                  "additionalProperties": {
+                    "description_en": "The field value in each write result. If a version conflict occurs, currentRevision indicates the current version number",
+                    "description_zh": "逐条写入结果中的字段值。版本冲突时，currentRevision 表示当前版本号",
+                    "example": "2",
+                    "type": "any"
+                  },
+                  "description_en": "The processing result of each record. You can locate the input record by its original index and determine whether the operation was successful based on the status",
                   "description_zh": "逐条处理结果。根据原始序号定位输入记录，根据状态判断是否成功",
                   "example": "{\"index\":0,\"id\":\"c45ac3e8-e885-4b8f-91c9-b5b9a3103c21\",\"status\":\"CREATED\"}",
                   "type": "object"
@@ -146,7 +154,7 @@
               },
               "SkippedCount": {
                 "backendName": "skippedCount",
-                "description_en": "The number of records skipped according to the processing strategy",
+                "description_en": "The number of records skipped based on the processing policy",
                 "description_zh": "按处理策略跳过的记录数",
                 "example": "1",
                 "format": "int32",
@@ -180,7 +188,7 @@
           },
           "RequestId": {
             "backendName": "requestId",
-            "description_en": "The unique identifier of the request, which can be used for troubleshooting",
+            "description_en": "The unique identifier of the request. You can use this ID for troubleshooting",
             "description_zh": "本次请求的唯一标识，可用于排查问题",
             "example": "2BF206B1-8ACB-48D1-9578-3BEF56881FC9",
             "type": "string"
