@@ -1,0 +1,712 @@
+{
+  "cmd_full_name": "cms list-subscription-and-notify-strategies",
+  "cmd_name": "list-subscription-and-notify-strategies",
+  "components": {
+    "schemas": {
+      "FilterSetting": {
+        "description_en": "The filter configuration",
+        "description_zh": "过滤配置",
+        "properties": {
+          "conditions": {
+            "backendName": "conditions",
+            "description_en": "The subscription conditions",
+            "description_zh": "订阅条件",
+            "items": {
+              "description_en": "The individual condition",
+              "description_zh": "单个条件",
+              "properties": {
+                "field": {
+                  "backendName": "field",
+                  "description_en": "The JSON path of the event field, which supports dot notation for nested fields",
+                  "description_zh": "事件字段的 JSON 路径，支持点号嵌套",
+                  "example": "labels.alertname\t",
+                  "title": "字段",
+                  "type": "string"
+                },
+                "op": {
+                  "backendName": "op",
+                  "description_en": "The comparison operator",
+                  "description_zh": "比较符",
+                  "enumValueTitles": {
+                    "CONTAIN": "CONTAIN",
+                    "EQ": "EQ",
+                    "IN": "IN"
+                  },
+                  "example": "EQ",
+                  "title": "比较符",
+                  "type": "string"
+                },
+                "value": {
+                  "backendName": "value",
+                  "description_en": "The matching value. Separate multiple values with commas when the operator is IN or NOT_IN",
+                  "description_zh": "匹配值，IN/NOT_IN 时逗号分隔多个值",
+                  "example": "CRITICAL",
+                  "title": "值",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 100,
+            "title": "订阅条件",
+            "type": "array"
+          },
+          "expression": {
+            "backendName": "expression",
+            "description_en": "The expression. Specify either expression or relation. If expression is not empty, it takes precedence and relation is ignored. If expression is empty or not specified, relation (AND or OR) is used to perform a simple logical AND or OR operation on all conditions. The condition number corresponds to the index of the conditions array, starting from 1. Each condition evaluates whether a single event field matches based on field (the event field path, which supports dot notation for nested fields such as resource.tags.pod), op (the operator, such as CONTAIN, EQ, or IN), and value (the matching value)",
+            "description_zh": "expression 和 relation 二选一使用。如果 expression 非空，它优先生效，relation 被忽略；如果 expression 为空或不传，则用 relation（AND 或 OR）对所有条件做简单全量与/或运算。条件编号对应 conditions 数组的下标（从 1 开始），每个条件通过 field（事件字段路径，支持点号嵌套如 resource.tags.pod）、op（操作符，如 CONTAIN、EQ、IN 等）、value（匹配值）来评估单个事件字段是否匹配",
+            "example": "1 and 2 or 3",
+            "title": "表达式",
+            "type": "string"
+          },
+          "relation": {
+            "backendName": "relation",
+            "description_en": "The logical relationship between conditions. This parameter takes effect when expression is empty",
+            "description_zh": "条件间逻辑关系。expression 为空时生效",
+            "enumValueTitles": {
+              "AND": "AND",
+              "OR": "OR"
+            },
+            "example": "AND",
+            "title": "条件间关系",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "NotifyStrategyForSNSView": {
+        "description_en": "Used for the SubscriptionAndNotifyStrategyForView.notifyStrategy subfield",
+        "description_zh": "用于 SubscriptionAndNotifyStrategyForView.notifyStrategy 子字段",
+        "properties": {
+          "createTime": {
+            "backendName": "createTime",
+            "description_en": "The creation time",
+            "description_zh": "创建时间",
+            "example": "1700000000",
+            "title": "创建时间",
+            "type": "string"
+          },
+          "customTemplateEntries": {
+            "backendName": "customTemplateEntries",
+            "description_en": "The notification channel templates",
+            "description_zh": "通知渠道模板",
+            "items": {
+              "properties": {
+                "targetType": {
+                  "backendName": "targetType",
+                  "description_en": "The notification type",
+                  "description_zh": "通知类型",
+                  "example": "default",
+                  "title": "通知类型",
+                  "type": "string"
+                },
+                "templateUuid": {
+                  "backendName": "templateUuid",
+                  "description_en": "The template UUID",
+                  "description_zh": "模板UUID",
+                  "example": "example-id-001",
+                  "title": "模板UUID",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "title": "通知渠道模板",
+            "type": "array"
+          },
+          "description": {
+            "backendName": "description",
+            "description_en": "The description",
+            "description_zh": "描述",
+            "example": "示例描述",
+            "title": "描述",
+            "type": "string"
+          },
+          "enable": {
+            "backendName": "enabled",
+            "description_en": "Indicates whether the notification policy is enabled",
+            "description_zh": "是否启用",
+            "example": "true",
+            "title": "是否启用",
+            "type": "boolean"
+          },
+          "enableIncidentManagement": {
+            "backendName": "enableIncidentManagement",
+            "description_en": "Indicates whether incident management is enabled",
+            "description_zh": "是否启用事件管理",
+            "example": "true",
+            "title": "是否启用事件管理",
+            "type": "boolean"
+          },
+          "groupingSetting": {
+            "backendName": "groupingSetting",
+            "description_en": "The grouping settings",
+            "description_zh": "合并设置",
+            "properties": {
+              "groupingKeys": {
+                "backendName": "groupingKeys",
+                "description_en": "The grouping keys",
+                "description_zh": "合并keys",
+                "items": {
+                  "description_en": "The grouping key, which is an event field name. Events with the same value are grouped into a single notification",
+                  "description_zh": "合并 key，即事件字段名，同值事件会合并为一条通知",
+                  "example": "severity",
+                  "type": "string"
+                },
+                "title": "合并keys",
+                "type": "array"
+              },
+              "periodMin": {
+                "backendName": "periodMin",
+                "description_en": "The check period in minutes",
+                "description_zh": "检查周期分钟数",
+                "example": "1",
+                "format": "int32",
+                "title": "检查周期分钟数",
+                "type": "integer"
+              },
+              "silenceSec": {
+                "backendName": "silenceSec",
+                "description_en": "The silence duration in seconds",
+                "description_zh": "沉默秒数",
+                "example": "1",
+                "format": "int32",
+                "title": "沉默秒数",
+                "type": "integer"
+              },
+              "times": {
+                "backendName": "times",
+                "description_en": "The number of times the condition is triggered",
+                "description_zh": "触发次数",
+                "example": "1",
+                "format": "int32",
+                "title": "触发次数",
+                "type": "integer"
+              }
+            },
+            "title": "合并设置",
+            "type": "object"
+          },
+          "ignoreRestoredNotification": {
+            "backendName": "ignoreRestoredNotification",
+            "description_en": "Indicates whether to send a notification upon recovery",
+            "description_zh": "恢复是否通知",
+            "example": "true",
+            "title": "恢复是否通知",
+            "type": "boolean"
+          },
+          "incidentResponsePlanId": {
+            "backendName": "incidentResponsePlanId",
+            "description_en": "The associated response plan UUID, which equals notifyStrategyId",
+            "description_zh": "关联响应计划 uuid（= notifyStrategyId）",
+            "example": "example-id-001",
+            "title": "关联响应计划 uuid（= notifyStrategyId）",
+            "type": "string"
+          },
+          "mode": {
+            "backendName": "mode",
+            "description_en": "The lifecycle mode. Within SNS, this value is always BundleStrategy",
+            "description_zh": "生命周期模式（SNS 内必为 BundleStrategy）",
+            "example": "示例值",
+            "title": "生命周期模式（SNS 内必为 BundleStrategy）",
+            "type": "string"
+          },
+          "notifyStrategyId": {
+            "backendName": "notifyStrategyId",
+            "description_en": "The notification policy ID",
+            "description_zh": "通知策略 ID",
+            "example": "example-id-001",
+            "title": "uuid（= SNS uuid，D8）",
+            "type": "string"
+          },
+          "notifyStrategyName": {
+            "backendName": "name",
+            "description_en": "The name",
+            "description_zh": "名称",
+            "example": "示例名称",
+            "title": "名称",
+            "type": "string"
+          },
+          "routes": {
+            "backendName": "routes",
+            "description_en": "The notification channel routing settings",
+            "description_zh": "通知渠道路由设置",
+            "items": {
+              "properties": {
+                "channels": {
+                  "backendName": "channels",
+                  "description_en": "The notification channels",
+                  "description_zh": "通知渠道",
+                  "items": {
+                    "properties": {
+                      "channelType": {
+                        "backendName": "channelType",
+                        "description_en": "The channel type",
+                        "description_zh": "渠道类型",
+                        "enum": [
+                          "DING",
+                          "WEIXIN",
+                          "FEISHU",
+                          "SLACK",
+                          "TEAMS",
+                          "CONTACT",
+                          "GROUP",
+                          "DUTY",
+                          "WEBHOOK",
+                          "DING_COOL_APP"
+                        ],
+                        "example": "DING",
+                        "title": "渠道类型",
+                        "type": "string"
+                      },
+                      "enabledSubChannels": {
+                        "backendName": "enabledSubChannels",
+                        "description_en": "The enabled notification types",
+                        "description_zh": "启用通知类型",
+                        "items": {
+                          "description_en": "The enabled notification subchannel type. This parameter is required only when channelType is set to CONTACT, GROUP, or DUTY",
+                          "description_zh": "启用的通知子渠道类型，仅当 channelType 为 CONTACT/GROUP/DUTY 时需要指定",
+                          "example": "SMS",
+                          "type": "string"
+                        },
+                        "title": "启用通知类型",
+                        "type": "array"
+                      },
+                      "receivers": {
+                        "backendName": "receivers",
+                        "description_en": "The channel receivers",
+                        "description_zh": "渠道接收方",
+                        "items": {
+                          "description_en": "The receiver identifier, such as a webhook UUID, robot UUID, or contact ID",
+                          "description_zh": "接收方标识，如 webhook uuid、robot uuid 或联系人 ID",
+                          "example": "my-contact",
+                          "type": "string"
+                        },
+                        "title": "渠道接收方",
+                        "type": "array"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "title": "通知渠道",
+                  "type": "array"
+                },
+                "digitalEmployeeName": {
+                  "backendName": "digitalEmployeeName",
+                  "description_en": "The digital employee name",
+                  "description_zh": "数字员工名",
+                  "example": "示例名称",
+                  "title": "数字员工名",
+                  "type": "string"
+                },
+                "effectTimeRange": {
+                  "backendName": "effectTimeRange",
+                  "description_en": "The effective time range",
+                  "description_zh": "生效时段",
+                  "properties": {
+                    "dayInWeek": {
+                      "backendName": "dayInWeek",
+                      "description_en": "The effective days (Monday to Sunday)",
+                      "description_zh": "生效天(周一到周日)",
+                      "items": {
+                        "description_en": "The effective day. Values 0 through 6 represent Sunday through Saturday",
+                        "description_zh": "生效天，0-6 表示周日到周六",
+                        "example": "1",
+                        "format": "int32",
+                        "type": "integer"
+                      },
+                      "title": "生效天(周一到周日)",
+                      "type": "array"
+                    },
+                    "endTimeInMinute": {
+                      "backendName": "endTimeInMinute",
+                      "description_en": "The start time (in minutes)",
+                      "description_zh": "开始时间(分钟数)",
+                      "example": "1",
+                      "format": "int32",
+                      "maximum": "1439",
+                      "minimum": "0",
+                      "title": "结束时间(分钟数)",
+                      "type": "integer"
+                    },
+                    "startTimeInMinute": {
+                      "backendName": "startTimeInMinute",
+                      "description_en": "The start time (in minutes)",
+                      "description_zh": "开始时间(分钟数)",
+                      "example": "1",
+                      "format": "int32",
+                      "maximum": "1438",
+                      "minimum": "0",
+                      "title": "开始时间(分钟数)",
+                      "type": "integer"
+                    },
+                    "timeZone": {
+                      "backendName": "timeZone",
+                      "description_en": "The time zone",
+                      "description_zh": "时区",
+                      "example": "1700000000",
+                      "title": "时区",
+                      "type": "string"
+                    }
+                  },
+                  "title": "生效时段",
+                  "type": "object"
+                },
+                "enableRca": {
+                  "backendName": "enableRca",
+                  "description_en": "Indicates whether root cause analysis (RCA) is enabled",
+                  "description_zh": "是否启用 RCA",
+                  "example": "true",
+                  "title": "是否启用 RCA",
+                  "type": "boolean"
+                },
+                "filterSetting": {
+                  "$ref": "#/components/schemas/FilterSetting",
+                  "backendName": "filterSetting",
+                  "description_en": "The route-level filter",
+                  "description_zh": "路由级 filter",
+                  "title": "路由级 filter"
+                },
+                "severities": {
+                  "backendName": "severities",
+                  "description_en": "The severity filter",
+                  "description_zh": "等级过滤",
+                  "items": {
+                    "description_en": "The severity level. Valid values: CRITICAL, WARNING, and INFO",
+                    "description_zh": "严重级别，可选值：CRITICAL、WARNING、INFO",
+                    "example": "CRITICAL",
+                    "type": "string"
+                  },
+                  "title": "等级过滤",
+                  "type": "array"
+                }
+              },
+              "type": "object"
+            },
+            "title": "通知渠道路由设置",
+            "type": "array"
+          },
+          "syncFromType": {
+            "backendName": "syncFromType",
+            "description_en": "The sync source. For SNS creation, this value is always OBS",
+            "description_zh": "同步来源（SNS 新建必为 OBS）",
+            "example": "default",
+            "title": "同步来源（SNS 新建必为 OBS）",
+            "type": "string"
+          },
+          "updateTime": {
+            "backendName": "updateTime",
+            "description_en": "The update time",
+            "description_zh": "更新时间",
+            "example": "1700000000",
+            "title": "更新时间",
+            "type": "string"
+          },
+          "userId": {
+            "backendName": "userId",
+            "description_en": "The user ID",
+            "description_zh": "用户id",
+            "example": "example-id-001",
+            "title": "用户id",
+            "type": "string"
+          },
+          "workspace": {
+            "backendName": "workspace",
+            "description_en": "The workspace identifier",
+            "description_zh": "工作空间标识",
+            "example": "示例值",
+            "title": "workspace",
+            "type": "string"
+          }
+        },
+        "title": "SNS 内嵌的通知策略查看视图",
+        "type": "object"
+      },
+      "SubscriptionAndNotifyStrategyForListView": {
+        "description_en": "The output view of the aggregate entity, including associated fields such as notifyStrategyUuid, subscriptionUuid, migrationBatchId, and version",
+        "description_zh": "\"聚合实体的输出视图：自身关联字段（notifyStrategyUuid / subscriptionUuid / migrationBatchId / version 等）",
+        "properties": {
+          "createTime": {
+            "backendName": "createTime",
+            "description_en": "The creation time",
+            "description_zh": "创建时间",
+            "example": "1700000000",
+            "title": "创建时间",
+            "type": "string"
+          },
+          "description": {
+            "backendName": "description",
+            "description_en": "The description",
+            "description_zh": "描述",
+            "example": "示例描述",
+            "title": "描述",
+            "type": "string"
+          },
+          "enabled": {
+            "backendName": "enabled",
+            "description_en": "Indicates whether the policy is enabled",
+            "description_zh": "是否启用",
+            "example": "true",
+            "title": "是否启用",
+            "type": "boolean"
+          },
+          "migrationBatchId": {
+            "backendName": "migrationBatchId",
+            "description_en": "The migration batch ID. This field is empty for user-created entries and has a value for migration artifacts",
+            "description_zh": "迁移批次 ID（用户自建为空；迁移产物有值）",
+            "example": "example-id-001",
+            "title": "迁移批次 ID（用户自建为空；迁移产物有值）",
+            "type": "string"
+          },
+          "migrationMeta": {
+            "backendName": "migrationMeta",
+            "description_en": "The migration metadata JSON string",
+            "description_zh": "迁移元数据 JSON 字符串",
+            "example": "示例值",
+            "title": "迁移元数据 JSON 字符串",
+            "type": "string"
+          },
+          "name": {
+            "backendName": "name",
+            "description_en": "The name",
+            "description_zh": "名称",
+            "example": "示例名称",
+            "title": "名称",
+            "type": "string"
+          },
+          "notifyStrategy": {
+            "$ref": "#/components/schemas/NotifyStrategyForSNSView",
+            "backendName": "notifyStrategy",
+            "description_en": "The notification policy snapshot",
+            "description_zh": "通知策略快照",
+            "title": "通知策略快照"
+          },
+          "notifyStrategyUuid": {
+            "backendName": "notifyStrategyUuid",
+            "description_en": "The UUID of the associated notifyStrategy, which is shared with the responsePlan UUID",
+            "description_zh": "关联的 notifyStrategy uuid（与 responsePlan uuid 共享）",
+            "example": "example-id-001",
+            "title": "关联的 notifyStrategy uuid（与 responsePlan uuid 共享）",
+            "type": "string"
+          },
+          "subscriptionUuid": {
+            "backendName": "subscriptionUuid",
+            "description_en": "The UUID of the directly bound primary subscription, which has a 1:1 association in the NOTIFY mode",
+            "description_zh": "直接绑定的主订阅 uuid（NOTIFY 形态下的 1:1 关联）",
+            "example": "example-id-001",
+            "title": "直接绑定的主订阅 uuid（NOTIFY 形态下的 1:1 关联）",
+            "type": "string"
+          },
+          "updateTime": {
+            "backendName": "updateTime",
+            "description_en": "The update time",
+            "description_zh": "更新时间",
+            "example": "1700000000",
+            "title": "更新时间",
+            "type": "string"
+          },
+          "userId": {
+            "backendName": "userId",
+            "description_en": "The user ID of the owner",
+            "description_zh": "所有者 userId",
+            "example": "example-id-001",
+            "title": "所有者 userId",
+            "type": "string"
+          },
+          "uuid": {
+            "backendName": "uuid",
+            "description_en": "The UUID of the aggregate entity",
+            "description_zh": "聚合实体 uuid",
+            "example": "example-id-001",
+            "title": "聚合实体 uuid",
+            "type": "string"
+          },
+          "version": {
+            "backendName": "version",
+            "description_en": "The optimistic lock version number",
+            "description_zh": "乐观锁版本号",
+            "example": "1",
+            "format": "int32",
+            "title": "乐观锁版本号",
+            "type": "integer"
+          },
+          "workspace": {
+            "backendName": "workspace",
+            "description_en": "The workspace identifier",
+            "description_zh": "工作空间标识",
+            "example": "示例值",
+            "title": "工作空间标识",
+            "type": "string"
+          }
+        },
+        "title": "订阅与通知策略详情视图",
+        "type": "object"
+      }
+    }
+  },
+  "deprecated": false,
+  "description_en": "Queries the subscription and notification policies in a specified workspace by using paging",
+  "description_zh": "分页查询指定工作空间中的订阅与通知策略",
+  "kebab_example": "",
+  "method": "GET",
+  "multi_version": true,
+  "name": "ListSubscriptionAndNotifyStrategies",
+  "operation": {
+    "action": "ListSubscriptionAndNotifyStrategies",
+    "api_style": "ROA",
+    "api_version": "2024-03-30",
+    "method": "GET",
+    "operation_type": "read",
+    "protocol": "HTTPS",
+    "system_operation_type": "list",
+    "url": "/api/eventbase/strategy/subscription-and-notify/listV2"
+  },
+  "parameters": [
+    {
+      "example": "workspace-test-001",
+      "help_en": "The identifier of the workspace",
+      "help_zh": "要查询的工作空间标识",
+      "importance_score": 1.0,
+      "location": "query",
+      "name": "workspace",
+      "options": [
+        "--workspace"
+      ],
+      "raw_name": "workspace",
+      "required": true,
+      "type": "string"
+    },
+    {
+      "example": "20",
+      "help_en": "The maximum number of entries to return per page. If you do not specify this parameter or specify a value less than or equal to 0, the default value 20 is used. If you specify a value greater than 100, the value 100 is used",
+      "help_zh": "每页最多返回的记录数。未填写或传入小于等于 0 的值时，使用默认值 20。大于 100 时按 100 处理",
+      "importance_score": 1.0,
+      "location": "query",
+      "name": "max_results",
+      "options": [
+        "--max-results"
+      ],
+      "raw_name": "maxResults",
+      "required": false,
+      "type": "int"
+    },
+    {
+      "example": "eyJwIjoyLCJzIjoyMH0",
+      "help_en": "The pagination token. This parameter is optional when you query the first page. To query the next page, pass the `nextToken` value returned in the previous response",
+      "help_zh": "分页令牌。查询首页时可省略。查询下一页时，将上一页响应中的 `nextToken` 原样传入",
+      "importance_score": 0.52380952381,
+      "location": "query",
+      "name": "next_token",
+      "options": [
+        "--next-token"
+      ],
+      "raw_name": "nextToken",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "example": "核心",
+      "help_en": "The search keyword for the subscription and notification policy name. Fuzzy matching is supported",
+      "help_zh": "订阅与通知策略名称的搜索关键词，支持模糊匹配",
+      "importance_score": 0.142857142857,
+      "location": "query",
+      "name": "name",
+      "options": [
+        "--name"
+      ],
+      "raw_name": "name",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "example": "updateTime",
+      "help_en": "The field used to sort the results. `createTime` sorts the results by creation time, and `updateTime` sorts the results by update time. If this parameter is not specified, the results are sorted by creation time",
+      "help_zh": "排序字段。`createTime` 按创建时间排序，`updateTime` 按更新时间排序。省略时按创建时间排序",
+      "location": "query",
+      "name": "order_by",
+      "options": [
+        "--order-by"
+      ],
+      "raw_name": "orderBy",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "example": "asc",
+      "help_en": "The sort order. `asc` indicates ascending order, and `desc` indicates descending order. If this parameter is not specified, the results are sorted in descending order",
+      "help_zh": "排序方向。`asc` 表示升序，`desc` 表示降序。省略时按降序排列",
+      "location": "query",
+      "name": "order_desc",
+      "options": [
+        "--order-desc"
+      ],
+      "raw_name": "orderDesc",
+      "required": false,
+      "type": "string"
+    }
+  ],
+  "pathPattern": "/api/eventbase/strategy/subscription-and-notify/listV2",
+  "product_code": "Cms",
+  "protocol": "HTTPS",
+  "responses": {
+    "200": {
+      "schema": {
+        "description_en": "Schema of Response",
+        "description_zh": "Schema of Response",
+        "properties": {
+          "maxResults": {
+            "backendName": "maxResults",
+            "description_en": "The maximum number of entries returned in the current request",
+            "description_zh": "MaxResults本次请求所返回的最大记录条数",
+            "example": "20",
+            "format": "int32",
+            "title_en": "MaxResults本次请求所返回的最大记录条数",
+            "title_zh": "MaxResults本次请求所返回的最大记录条数",
+            "type": "integer"
+          },
+          "nextToken": {
+            "backendName": "nextToken",
+            "description_en": "The pagination token used to query the next page. To query the next page, pass this value as the `nextToken` parameter in the next request. If an empty string is returned, no more pages are available",
+            "description_zh": "用于查询下一页的分页令牌。查询下一页时，将该值原样传入请求中的 `nextToken`。返回空字符串时，停止翻页",
+            "example": "eyJwIjoyLCJzIjoyMH0",
+            "type": "string"
+          },
+          "requestId": {
+            "backendName": "requestId",
+            "description_en": "Id of the request",
+            "description_zh": "Id of the request",
+            "example": "3e1b8cb2-32eb-4b56-99dd-36b891cf4ec4",
+            "title_en": "Id of the request",
+            "title_zh": "Id of the request",
+            "type": "string"
+          },
+          "subscriptionAndNotifyStrategyList": {
+            "backendName": "dataList",
+            "description_en": "The list of subscription and notification policies returned on the current page",
+            "description_zh": "本页返回的订阅与通知策略列表",
+            "itemName": "数据节点",
+            "items": {
+              "$ref": "#/components/schemas/SubscriptionAndNotifyStrategyForListView",
+              "description_en": "The information about a subscription and notification policy",
+              "description_zh": "一条订阅与通知策略的列表信息"
+            },
+            "type": "array"
+          },
+          "totalCount": {
+            "backendName": "totalLong",
+            "description_en": "The total number of entries. The actual total number is returned on the first page, and -1 is returned on subsequent pages",
+            "description_zh": "TotalCount首页返回真实总数，后续页固定 -1",
+            "example": "58",
+            "format": "int64",
+            "title_en": "TotalCount首页返回真实总数，后续页固定 -1",
+            "title_zh": "TotalCount首页返回真实总数，后续页固定 -1",
+            "type": "integer"
+          }
+        },
+        "title_en": "Schema of Response",
+        "title_zh": "Schema of Response",
+        "type": "object"
+      }
+    }
+  }
+}
