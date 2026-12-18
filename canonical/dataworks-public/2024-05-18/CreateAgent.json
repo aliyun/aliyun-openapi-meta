@@ -26,7 +26,6 @@
       "example": "my-agent",
       "help_en": "The name of the agent. The name must be unique within the current account",
       "help_zh": "Agent 名称，在当前账号下唯一",
-      "importance_score": 1.0,
       "location": "formData",
       "name": "name",
       "options": [
@@ -40,7 +39,6 @@
       "example": "我的助手",
       "help_en": "The display name of the agent",
       "help_zh": "Agent 展示名称",
-      "importance_score": 0.2,
       "location": "formData",
       "name": "display_name",
       "options": [
@@ -64,6 +62,57 @@
       "type": "string"
     },
     {
+      "fields": [
+        {
+          "example": "plan",
+          "help_en": "The default execution mode. Valid values: plan, default, auto-edit, auto, and yolo",
+          "help_zh": "默认执行模式。支持 plan、default、auto-edit、auto、yolo",
+          "name": "mode",
+          "options": [
+            "--mode"
+          ],
+          "raw_name": "Mode",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "example": "qwen4-max",
+          "help_en": "Saves the identifier of the default model used by the agent. The actual model selection is subject to the available models in the directory at execution time",
+          "help_zh": "保存 Agent 默认使用的模型标识。实际选模以执行时目录中的可用模型为准",
+          "name": "model",
+          "options": [
+            "--model"
+          ],
+          "raw_name": "Model",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "example": "high",
+          "help_en": "The default reasoning effort. Valid values: none, default, low, medium, high, xhigh, and max",
+          "help_zh": "默认思考深度。支持 none、default、low、medium、high、xhigh、max",
+          "name": "reasoning_effort",
+          "options": [
+            "--reasoning-effort"
+          ],
+          "raw_name": "ReasoningEffort",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "help_en": "Saves the default model, execution mode, and reasoning effort for the agent. Each field is independently optional. When passed together with the legacy Model, the fields filled in this object override the corresponding legacy values",
+      "help_zh": "为 Agent 保存默认模型、执行模式和思考深度。各字段独立可选。与旧 Model 同时传入时，使用本对象中已填写的字段覆盖对应旧值",
+      "location": "formData",
+      "name": "initial_config_options",
+      "options": [
+        "--initial-config-options"
+      ],
+      "param_style": "json",
+      "raw_name": "InitialConfigOptions",
+      "required": false,
+      "type": "object"
+    },
+    {
       "example": "{\n          \"modelName\": \"dataworks-public-bailian/qwen-max\"\n        }",
       "help_en": "The model configuration",
       "help_zh": "模型配置",
@@ -84,7 +133,6 @@
       "example": "你是一个数据分析助手。",
       "help_en": "The system prompt",
       "help_zh": "系统提示词",
-      "importance_score": 0.2,
       "location": "formData",
       "name": "system_prompt",
       "options": [
@@ -99,7 +147,7 @@
         "fields": [
           {
             "example": "web_search",
-            "help_en": "The name of the built-in toolset. This parameter is required when Kind is set to BUILTIN_TOOLSET. Use a name supported by the target server. Omit this parameter when Kind is set to MCP_TOOLSET",
+            "help_en": "The name of the built-in toolset. Required when Kind is BUILTIN_TOOLSET. Use a name supported by the target server. Omit when Kind is MCP_TOOLSET",
             "help_zh": "内置工具集名称，Kind=BUILTIN_TOOLSET 时必填，使用目标服务端支持的名称；Kind=MCP_TOOLSET 时省略",
             "name": "builtin_name",
             "options": [
@@ -115,7 +163,7 @@
               "MCP_TOOLSET"
             ],
             "example": "MCP_TOOLSET",
-            "help_en": "The type of the tool. A valid tool reference must specify BUILTIN_TOOLSET or MCP_TOOLSET. For the former, BuiltinName must also be specified. For the latter, McpServerName must also be specified. The target server validates the reference based on the tool type",
+            "help_en": "The tool type. A valid tool reference must specify BUILTIN_TOOLSET or MCP_TOOLSET. For the former, BuiltinName must also be specified. For the latter, McpServerName must also be specified. The target server validates the reference based on the tool type",
             "help_zh": "工具类型。有效工具引用须填写 BUILTIN_TOOLSET 或 MCP_TOOLSET；前者需同时填写 BuiltinName，后者需同时填写 McpServerName。由目标服务端按工具类型校验",
             "name": "kind",
             "options": [
@@ -130,7 +178,7 @@
               "type": "string"
             },
             "example": "[\"only-this-tool\"]",
-            "help_en": "The list of selected MCP tool names. If this parameter is omitted or set to an empty array, tools are not filtered by name. Each item must be an actual tool name that exists in the target service",
+            "help_en": "The list of selected MCP tool names. If omitted or an empty array, no filtering by tool name is applied. Each item must be a tool name that actually exists in the target service",
             "help_zh": "选用的 MCP 工具名称列表；省略或空数组表示不按工具名称筛选。每项必须是目标服务中实际存在的工具名称",
             "name": "mcp_items",
             "options": [
@@ -142,7 +190,7 @@
           },
           {
             "example": "mcp-a",
-            "help_en": "The MCP service name. This parameter is required when Kind is set to MCP_TOOLSET. The service must be one that the current invoker has permission to reference and has an active published version",
+            "help_en": "The MCP service name. Required when Kind is MCP_TOOLSET. Must be a service that the current user has permission to reference and that has an available published version",
             "help_zh": "MCP 服务名称，Kind=MCP_TOOLSET 时必填，必须为当前调用者有权引用且具备可用发布版本的服务",
             "name": "mcp_server_name",
             "options": [
@@ -154,7 +202,7 @@
           },
           {
             "example": "search_tables",
-            "help_en": "A reserved field for legacy models. Specifying only Name does not constitute a valid tool configuration and cannot replace Kind, BuiltinName, or McpServerName",
+            "help_en": "A reserved field for the legacy model. Specifying Name alone does not constitute a valid tool configuration and cannot replace Kind, BuiltinName, or McpServerName",
             "help_zh": "旧模型保留字段。单独填写 Name 不构成有效工具配置，不能代替 Kind、BuiltinName 或 McpServerName",
             "name": "name",
             "options": [
@@ -168,7 +216,7 @@
         "type": "object"
       },
       "example": "[{\"Kind\":\"MCP_TOOLSET\",\"McpServerName\":\"mcp-a\",\"McpItems\":[\"only-this-tool\"]}]",
-      "help_en": "The list of tool references. This uses the same tool type configuration as UpdateAgent. Each item must include Kind and the corresponding configuration, and cannot only include Name. Replace the MCP service and tool names in the examples with actual values available to the current identity",
+      "help_en": "The list of tool references. Uses the same tool type configuration as UpdateAgent. Each item must specify Kind and the corresponding configuration, and cannot only specify Name. The MCP service and tool names in the examples should be replaced with real values available to the current identity",
       "help_zh": "工具引用列表。与 UpdateAgent 使用相同的工具类型配置；每项需填写 Kind 及对应配置，不能只填写 Name。示例中的 MCP 服务和工具名称应替换为当前身份可用的真实值",
       "location": "formData",
       "name": "tools",
@@ -225,7 +273,7 @@
           },
           {
             "example": "1",
-            "help_en": "The release version number of the custom skill",
+            "help_en": "The published version number of the custom skill",
             "help_zh": "自定义 Skill 发布版本号",
             "minimum": "1",
             "name": "version",
@@ -252,9 +300,8 @@
         "type": "object"
       },
       "example": "[{\"Source\":\"OFFICIAL\",\"SkillId\":\"dataworks-semantic\"}]",
-      "help_en": "The list of skill references. An official reference only includes Source=OFFICIAL and SkillId. A custom reference uses Name, and you can explicitly specify an existing integer Version. Official references do not include version selection fields",
+      "help_en": "The list of skill references. Official references only include Source=OFFICIAL and SkillId. Custom references use Name, and can explicitly specify an existing integer Version. Official references do not carry version selection fields",
       "help_zh": "Skill 引用列表。官方引用只包含 Source=OFFICIAL 和 SkillId；自定义引用使用 Name，可显式填写已有的整数 Version。官方引用不携带版本选择字段",
-      "importance_score": 0.8,
       "location": "formData",
       "name": "skills",
       "options": [
@@ -298,7 +345,7 @@
           },
           {
             "example": "1",
-            "help_en": "The release version number of the custom expert suite",
+            "help_en": "The published version number of the custom expert suite",
             "help_zh": "自定义专家套件发布版本号",
             "minimum": "1",
             "name": "version",
@@ -327,7 +374,6 @@
       "example": "[{\"Source\":\"OFFICIAL\",\"SuiteId\":\"dataworks-data-analysis-extension\"},{\"SuiteId\":\"suite_example\",\"Version\":1}]",
       "help_en": "The list of expert suite references",
       "help_zh": "专家套件引用列表",
-      "importance_score": 1.0,
       "location": "formData",
       "name": "expert_suites",
       "options": [
@@ -356,7 +402,7 @@
         ],
         "type": "object"
       },
-      "help_en": "The list of sub-agents that can be called by this agent",
+      "help_en": "The list of sub-agents that this agent can call",
       "help_zh": "可被本 Agent 调用的子 Agent 列表",
       "location": "formData",
       "name": "callable_agents",
@@ -370,9 +416,8 @@
     },
     {
       "example": "false",
-      "help_en": "Specifies whether to publish the agent immediately after creation. Valid values:\ntrue: Saves the draft and then requests to publish it.\nfalse or omitted: Only saves the draft.\nSaving and publishing are not atomic operations. If publishing fails, the draft may already exist. Call GetAgent to read it back before retrying",
+      "help_en": "Specifies whether to publish immediately after creation. Valid values:\ntrue: Saves the draft and then requests publication.\nfalse or omitted: Only saves the draft.\nSaving and publishing are not atomic operations. If publishing fails, the draft may already exist. Call GetAgent to read it back before retrying",
       "help_zh": "是否创建后立即发布。true：保存草稿后请求发布；false 或省略：只保存草稿。保存与发布不是原子操作，发布失败时草稿可能已存在，重试前先 GetAgent 回读",
-      "importance_score": 1.0,
       "location": "formData",
       "name": "publish_immediately",
       "options": [
@@ -386,7 +431,6 @@
       "example": "{}",
       "help_en": "The extended metadata in key-value pairs",
       "help_zh": "扩展元数据（键值对）",
-      "importance_score": 1.0,
       "location": "formData",
       "name": "metadata",
       "options": [
@@ -409,7 +453,6 @@
       "example": "TENANT",
       "help_en": "The visibility level.<br>\n`TENANT`: Visible within the account.<br>\n`PROJECT`: Visible to specified projects.<br>\n`USER`: Visible to specified users",
       "help_zh": "可见性级别。<br>\n`TENANT`：账号内可见；<br>\n`PROJECT`：指定项目可见；<br>\n`USER`：指定用户可见",
-      "importance_score": 1.0,
       "location": "formData",
       "name": "visibility",
       "options": [
@@ -425,7 +468,7 @@
           "element": {
             "type": "string"
           },
-          "help_en": "The list of visible project IDs. This parameter takes effect when Visibility is set to `PROJECT`",
+          "help_en": "The list of visible project IDs. Takes effect when Visibility is `PROJECT`",
           "help_zh": "可见的项目 ID 列表，Visibility 为 `PROJECT` 时生效",
           "name": "project_ids",
           "options": [
@@ -439,7 +482,7 @@
           "element": {
             "type": "string"
           },
-          "help_en": "The list of visible user IDs. This parameter takes effect when Visibility is set to `USER`",
+          "help_en": "The list of visible user IDs. Takes effect when Visibility is `USER`",
           "help_zh": "可见的用户 ID 列表，Visibility 为 `USER` 时生效",
           "name": "user_ids",
           "options": [
@@ -450,7 +493,7 @@
           "type": "array"
         }
       ],
-      "help_en": "The visibility scope. The corresponding field is used based on the Visibility value",
+      "help_en": "The visibility scope. The corresponding fields are used based on Visibility",
       "help_zh": "可见性范围，按 Visibility 取对应字段",
       "location": "formData",
       "name": "visibility_scope",
@@ -486,7 +529,7 @@
                   "properties": {
                     "PackageVersion": {
                       "backendName": "packageVersion",
-                      "description_en": "The official suite artifact version",
+                      "description_en": "The artifact version of the official suite",
                       "description_zh": "官方套件制品版本",
                       "example": "0.1.0.202610211408",
                       "title_en": "官方套件制品版本",
@@ -513,7 +556,7 @@
                     },
                     "Version": {
                       "backendName": "version",
-                      "description_en": "The custom suite release version",
+                      "description_en": "The release version number of the custom suite",
                       "description_zh": "自定义套件发布版本号",
                       "example": "1",
                       "format": "int32",
@@ -557,9 +600,46 @@
                 "title_zh": "最近修改时间",
                 "type": "integer"
               },
+              "InitialConfigOptions": {
+                "backendName": "initialConfigOptions",
+                "description_en": "The default configurations of the agent after this save operation. Sessions and single-turn prompts can overwrite the settings by field",
+                "description_zh": "返回本次保存后的 Agent 默认配置。会话与单轮 Prompt 可以按字段覆盖",
+                "properties": {
+                  "Mode": {
+                    "backendName": "mode",
+                    "description_en": "The default execution mode",
+                    "description_zh": "默认执行模式",
+                    "example": "plan",
+                    "title_en": "默认执行模式",
+                    "title_zh": "默认执行模式",
+                    "type": "string"
+                  },
+                  "Model": {
+                    "backendName": "model",
+                    "description_en": "The default model identifier",
+                    "description_zh": "默认模型标识",
+                    "example": "qwen4-max",
+                    "title_en": "默认模型标识",
+                    "title_zh": "默认模型标识",
+                    "type": "string"
+                  },
+                  "ReasoningEffort": {
+                    "backendName": "reasoningEffort",
+                    "description_en": "The default reasoning effort",
+                    "description_zh": "默认思考深度",
+                    "example": "high",
+                    "title_en": "默认思考深度",
+                    "title_zh": "默认思考深度",
+                    "type": "string"
+                  }
+                },
+                "title_en": "已保存的初始模型配置",
+                "title_zh": "已保存的初始模型配置",
+                "type": "object"
+              },
               "Name": {
                 "backendName": "name",
-                "description_en": "The name of the agent",
+                "description_en": "The agent name",
                 "description_zh": "Agent 名称",
                 "example": "my-agent",
                 "type": "string"
@@ -582,7 +662,7 @@
                     },
                     "PackageVersion": {
                       "backendName": "packageVersion",
-                      "description_en": "The official skill artifact version",
+                      "description_en": "The artifact version of the official skill",
                       "description_zh": "官方 Skill 制品版本",
                       "example": "0.6.0.202608201110",
                       "title_en": "官方 Skill 制品版本",
@@ -609,7 +689,7 @@
                     },
                     "Version": {
                       "backendName": "version",
-                      "description_en": "The release version number of the custom skill",
+                      "description_en": "The published version number of the custom skill",
                       "description_zh": "自定义 Skill 发布版本号",
                       "example": "1",
                       "format": "int32",
