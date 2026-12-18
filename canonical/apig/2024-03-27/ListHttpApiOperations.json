@@ -2366,7 +2366,7 @@
             "$ref": "#/components/schemas/AiBasicGuardrailConfig",
             "backendName": "aiBasicGuardrailConfig",
             "descriptionEn": "Optional settings for an AiBasicGuardrail policy, at the same level as enable. display is read-only eligibility; responseEnabled controls response inspection, and responseMode only processes async. Omitting response fields or this object on update preserves saved values. Without saved values, responses are inspected and no response mode is sent. To toggle the policy, change the policy-level enable field and retain the API's other required parameters; this object is not required.",
-            "description_en": "The optional configuration object used exclusively for the AiBasicGuardrail policy, which is at the same level as the enable parameter of the policy item. The display field is a read-only display qualification. The responseEnabled field controls Detection and Response, and the responseMode field only processes async. If an update omits response fields or the configuration object, the saved values are retained. If no saved values exist, Detection and Response is enabled by default and no response pattern is declared. To only enable or disable protection, modify the outer enable parameter and retain other required API parameters. You do not need to resubmit this object",
+            "description_en": "The optional configuration object used only for the AiBasicGuardrail policy. This object is at the same level as the enable field of the policy item. The display field indicates read-only display eligibility. The responseEnabled field controls response detection, and the responseMode field only processes asynchronous requests. If an update omits the response fields or the configuration object, the saved values are retained. If no saved values exist, Detection and Response is enabled by default and no response pattern is declared. To only enable or disable protection, modify the outer enable field and retain other required API parameters. You do not need to pass this object",
             "description_zh": "仅用于 AiBasicGuardrail 策略的可选配置对象，与策略项 enable 同级。display 是只读展示资格；responseEnabled 控制响应检测，responseMode 仅处理 async。更新省略响应字段或配置对象时保留已保存值；无已保存值时默认检测响应且不声明响应模式。仅启停防护时修改外层 enable 并保留 API 的其他必要参数，无需补传本对象",
             "example": "{\"responseEnabled\":true}",
             "nullable": true,
@@ -2432,7 +2432,7 @@
           "policyReference": {
             "$ref": "#/components/schemas/HttpApiPolicyReference",
             "backendName": "policyReference",
-            "description_en": "The read-only compatibility reference. GetHttpApi returns the policyId or policyAttachmentId for ModelAPI AiTokenRateLimit. This reference must be stripped before persistence in the write path and is not used as a bind or unbind instruction",
+            "description_en": "The read-only compatibility reference. GetHttpApi returns the policyId or policyAttachmentId for ModelAPI AiTokenRateLimit. This reference must be removed before the write path is persisted and must not be used as a bind or unbind instruction",
             "description_zh": "只读兼容引用：GetHttpApi 为 ModelAPI AiTokenRateLimit 返回的 policyId/policyAttachmentId；写路径持久化前必须剥离，不作为绑定/解绑指令",
             "nullable": true,
             "onlyRead": true,
@@ -2454,6 +2454,16 @@
               }
             },
             "type": "object"
+          },
+          "systemParametersConfig": {
+            "$ref": "#/components/schemas/HttpRouteSystemParameters",
+            "backendName": "systemParametersConfig",
+            "descriptionEn": "Configuration for type=SystemParameters on an ordinary HTTP route on a Professional dedicated gateway. Required when enabled and optional when disabled. The policy takes effect when the route is published.",
+            "description_en": "The SystemParameters policy used only for standard HTTP routes of the dedicated gateway in the Professional Edition. You must provide the configuration object when the policy is enabled and can omit it when the policy is disabled. The policy takes effect when the route is published",
+            "description_zh": "仅用于专业版独享网关普通 HTTP Route 的 type=SystemParameters 策略。启用时须提供配置对象，禁用时可省略。策略随路由发布生效",
+            "notResourceProperty": true,
+            "nullable": true,
+            "title": "路由系统参数配置"
           },
           "type": {
             "backendName": "type",
@@ -2834,6 +2844,71 @@
         "title": "A short description of struct",
         "type": "object"
       },
+      "HttpRouteSystemParameterMapping": {
+        "description_en": "The routing system parameter mapping that specifies the sources of system parameters and the parameter names in backend requests",
+        "description_zh": "指定系统参数来源及后端请求中的参数名称",
+        "properties": {
+          "name": {
+            "backendName": "name",
+            "descriptionEn": "If omitted or empty, the defaults for APIID, APIName, RouteId, RouteName, ConsumerID, ConsumerName, and ConsumerExtInfo are x-apig-api-id, x-apig-api-name, x-apig-route-id, x-apig-route-name, x-apig-consumer-id, x-apig-consumer-name, and x-apig-consumer-ext-info, respectively. Headers and query parameters share these defaults. Host, pseudo-headers, X-Mse-Consumer, and X-Mse-Consumer-Id are reserved.",
+            "description_en": "If omitted or empty, APIID, APIName, RouteId, RouteName, ConsumerID, ConsumerName, and ConsumerExtInfo use x-apig-api-id, x-apig-api-name, x-apig-route-id, x-apig-route-name, x-apig-consumer-id, x-apig-consumer-name, and x-apig-consumer-ext-info, respectively. Header and query parameters share the default names. The header cannot be Host, a pseudo-header, X-Mse-Consumer, or X-Mse-Consumer-Id",
+            "description_zh": "省略或为空时，APIID、APIName、RouteId、RouteName、ConsumerID、ConsumerName、ConsumerExtInfo 分别使用 x-apig-api-id、x-apig-api-name、x-apig-route-id、x-apig-route-name、x-apig-consumer-id、x-apig-consumer-name、x-apig-consumer-ext-info。Header 与 Query 共用默认名。Header 不能使用 Host、伪 Header、X-Mse-Consumer 或 X-Mse-Consumer-Id",
+            "example": "x-apig-route-name",
+            "title": "后端参数名称",
+            "type": "string"
+          },
+          "source": {
+            "backendName": "source",
+            "descriptionEn": "APIID and APIName identify the HTTP API in the matched route snapshot. RouteId and RouteName are the resource ID and published logical name of that route. ConsumerID, ConsumerName, and ConsumerExtInfo are the ID, name, and extension information of the authenticated consumer. An empty source value preserves the original request value.",
+            "description_en": "APIID and APIName use the published ID and name of the HTTP API to which the matched route belongs. RouteId and RouteName use the resource ID and published logical name of the route. ConsumerID, ConsumerName, and ConsumerExtInfo use the ID, name, and extended information of the successfully authenticated consumer. If the source value is empty, the original request value is retained",
+            "description_zh": "APIID 和 APIName 取命中路由所属 HTTP API 的已发布 ID 和名称。RouteId 和 RouteName 取该路由的资源 ID 和已发布逻辑名称。ConsumerID、ConsumerName、ConsumerExtInfo 取本次认证成功的消费者 ID、名称和扩展信息。来源值为空时保留请求原值",
+            "docRequired": true,
+            "enum": [
+              "APIID",
+              "APIName",
+              "RouteId",
+              "RouteName",
+              "ConsumerID",
+              "ConsumerName",
+              "ConsumerExtInfo"
+            ],
+            "example": "RouteName",
+            "title": "路由系统参数来源",
+            "type": "string"
+          }
+        },
+        "title": "路由系统参数映射",
+        "type": "object"
+      },
+      "HttpRouteSystemParameters": {
+        "descriptionEn": "Map system parameters to a backend request. Configure each source at most once across headers and query parameters.",
+        "description_en": "Writes system parameters to backend requests. Each source can be configured only once across headers and query parameters",
+        "description_zh": "将系统参数写入后端请求。每个 source 在 Header 和 Query 中合计只能配置一次",
+        "properties": {
+          "headerParameters": {
+            "backendName": "headerParameters",
+            "description_en": "The mappings written to the headers of backend requests",
+            "description_zh": "写入后端请求 Header 的映射",
+            "items": {
+              "$ref": "#/components/schemas/HttpRouteSystemParameterMapping"
+            },
+            "title": "写入后端请求 Header 的映射",
+            "type": "array"
+          },
+          "queryParameters": {
+            "backendName": "queryParameters",
+            "description_en": "The mappings written to the query parameters of backend requests",
+            "description_zh": "写入后端请求 Query 的映射",
+            "items": {
+              "$ref": "#/components/schemas/HttpRouteSystemParameterMapping"
+            },
+            "title": "写入后端请求 Query 的映射",
+            "type": "array"
+          }
+        },
+        "title": "路由系统参数映射配置",
+        "type": "object"
+      },
       "TaskScenarioRouting": {
         "description_en": "The task scenario-based routing configuration that specifies the execution model for each scenario and the fallback model for unmatched requests",
         "description_zh": "为每个场景指定执行模型，并为未匹配场景的请求指定兜底模型",
@@ -2999,7 +3074,7 @@
       "example": "/v1",
       "help_en": "The path prefix used to search for API operations",
       "help_zh": "按路径前缀匹配搜索接口",
-      "importance_score": 0.000583771162,
+      "importance_score": 0.006640841173,
       "location": "query",
       "name": "path_like",
       "options": [
@@ -3013,7 +3088,7 @@
       "example": "GetUser",
       "help_en": "The API operation name prefix used to search for API operations",
       "help_zh": "按接口名称前缀搜索接口",
-      "importance_score": 0.004670169294,
+      "importance_score": 0.00498063088,
       "location": "query",
       "name": "name_like",
       "options": [
@@ -3027,7 +3102,7 @@
       "example": "1",
       "help_en": "The page number. Pages start from 1. Default value: 1",
       "help_zh": "分页页码，从1开始，不填默认1",
-      "importance_score": 0.995329830706,
+      "importance_score": 0.991698948533,
       "location": "query",
       "name": "page_number",
       "options": [
@@ -3041,7 +3116,7 @@
       "example": "10",
       "help_en": "The number of entries per page. Valid values: 1 to 100. Default value: 10",
       "help_zh": "分页大小，有效范围[1, 100]，不填默认10",
-      "importance_score": 0.995913601868,
+      "importance_score": 0.992252351965,
       "location": "query",
       "name": "page_size",
       "options": [
@@ -3055,7 +3130,7 @@
       "example": "getUserInfo",
       "help_en": "The exact name of the API operation used for the search",
       "help_zh": "按照名称精确搜索",
-      "importance_score": 0.000583771162,
+      "importance_score": 0.000553403431,
       "location": "query",
       "name": "name",
       "options": [
@@ -3082,7 +3157,7 @@
       "example": "cs-xxx",
       "help_en": "Specifies whether to include the list of authorization rules for a specified consumer in a specified environment for each API operation in the response. You must also specify the withConsumerInEnvironmentId parameter",
       "help_zh": "响应中每个接口信息携带指定环境ID下的指定消费者的授权规则列表。需要额外指定withConsumerInEnvironmentId字段",
-      "importance_score": 0.000583771162,
+      "importance_score": 0.001660210293,
       "location": "query",
       "name": "with_consumer_info_by_id",
       "options": [
@@ -3109,6 +3184,7 @@
       "example": "pl-xxx",
       "help_en": "The ID of the plugin used to retrieve plugin release information",
       "help_zh": "插件ID，根据此插件ID获取插件发布信息",
+      "importance_score": 0.000553403431,
       "location": "query",
       "name": "with_plugin_attachment_by_plugin_id",
       "options": [
@@ -3122,6 +3198,7 @@
       "example": "true",
       "help_en": "Specifies whether the request is for a deployment scenario",
       "help_zh": "是否为部署场景",
+      "importance_score": 0.002767017156,
       "location": "query",
       "name": "for_deploy",
       "options": [
@@ -3135,7 +3212,7 @@
       "example": "gw-001",
       "help_en": "The ID of the gateway used as a filter",
       "help_zh": "网关ID过滤器",
-      "importance_score": 0.992410974898,
+      "importance_score": 0.98505810736,
       "location": "query",
       "name": "gateway_id",
       "options": [
@@ -3149,6 +3226,7 @@
       "example": "true",
       "help_en": "Specifies whether to enable the authentication filter",
       "help_zh": "启用认证过滤器",
+      "importance_score": 0.000553403431,
       "location": "query",
       "name": "enable_auth",
       "options": [
