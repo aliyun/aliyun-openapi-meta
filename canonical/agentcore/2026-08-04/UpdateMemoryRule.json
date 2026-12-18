@@ -3,7 +3,7 @@
   "cmd_full_name": "agentcore update-memory-rule",
   "cmd_name": "update-memory-rule",
   "deprecated": false,
-  "description_en": "Updates the name, description, enabled status, or extraction strategy of a memory rule. At least one field to update must be provided. Fields that are not provided retain their original values",
+  "description_en": "Updates the name, description, enabled status, or extraction strategy of a memory rule. You must specify at least one field to update. Unspecified fields remain unchanged",
   "description_zh": "更新记忆规则的名称、描述、启用状态或抽取策略。至少提供一个更新字段；未提供的字段保持原值",
   "kebab_example": "aliyun agentcore update-memory-rule --workspace-id ws-2f5f9c5a8d0e4c3b --memory-store-name customer-memory --rule-id rule-2f5f9c5a8d0e4c3b --biz-body '{\"name\":\"长期偏好\",\"description\":\"提取用户明确表达的长期偏好。\",\"strategy\":{\"instruction\":\"仅保留用户明确表达的长期偏好。\",\"type\":\"auto\"},\"enabled\":true}' --region cn-hangzhou",
   "method": "PUT",
@@ -24,8 +24,9 @@
   "parameters": [
     {
       "example": "ws-2f5f9c5a8d0e4c3b",
-      "help_en": "The workspace ID",
-      "help_zh": "所属 Workspace",
+      "help_en": "The ID of the workspace to which the memory store belongs",
+      "help_zh": "记忆库所属的工作空间标识",
+      "importance_score": 1.0,
       "location": "path",
       "name": "workspace_id",
       "options": [
@@ -39,6 +40,7 @@
       "example": "customer-memory",
       "help_en": "The name of the memory store",
       "help_zh": "记忆库名称",
+      "importance_score": 1.0,
       "location": "path",
       "name": "memory_store_name",
       "options": [
@@ -50,8 +52,9 @@
     },
     {
       "example": "rule-2f5f9c5a8d0e4c3b",
-      "help_en": "ruleId",
-      "help_zh": "ruleId",
+      "help_en": "The unique ID of the memory rule",
+      "help_zh": "记忆规则的唯一标识",
+      "importance_score": 1.0,
       "location": "path",
       "name": "rule_id",
       "options": [
@@ -65,8 +68,8 @@
       "fields": [
         {
           "example": "提取用户明确表达的长期偏好。",
-          "help_en": "description",
-          "help_zh": "description",
+          "help_en": "The description of the memory rule. The description can be up to 1,024 characters in length",
+          "help_zh": "记忆规则的描述，最多 1024 个字符",
           "name": "description",
           "options": [
             "--description"
@@ -76,8 +79,8 @@
           "type": "string"
         },
         {
-          "help_en": "enabled",
-          "help_zh": "enabled",
+          "help_en": "Specifies whether the rule is enabled",
+          "help_zh": "规则是否启用",
           "name": "enabled",
           "options": [
             "--enabled"
@@ -88,8 +91,8 @@
         },
         {
           "example": "长期偏好",
-          "help_en": "name",
-          "help_zh": "name",
+          "help_en": "The name of the memory rule. The name must be 1 to 128 characters in length",
+          "help_zh": "记忆规则名称，长度为 1～128 个字符",
           "name": "name",
           "options": [
             "--name"
@@ -102,8 +105,8 @@
           "fields": [
             {
               "example": "仅保留用户明确表达的长期偏好。",
-              "help_en": "If omitted, the original value is retained. An empty string clears the value",
-              "help_zh": "省略保留原值，空字符串清空",
+              "help_en": "The extraction requirements to update. If omitted, the original value is retained. If an empty string is provided, the value is cleared. The auto type does not support non-empty instructions. When switching to auto, you must clear existing instructions",
+              "help_zh": "需要更新的抽取要求；省略保留原值，空字符串清空。auto 类型不支持非空指令，切换到 auto 时需同时清空已有指令",
               "name": "instruction",
               "options": [
                 "--instruction"
@@ -121,8 +124,8 @@
                 "session_summary"
               ],
               "example": "auto",
-              "help_en": "type",
-              "help_zh": "type",
+              "help_en": "The type of the memory extraction strategy. Valid values: auto (automatic extraction, which currently generates semantic memories), semantic (semantic memory), skill (skill memory), user_profile (user preference), and session_summary (session summary)",
+              "help_zh": "记忆抽取策略类型：auto 为自动抽取且当前生成 semantic 类型记忆，semantic 为语义记忆，skill 为技能，user_profile 为用户偏好，session_summary 为会话摘要",
               "name": "type",
               "options": [
                 "--type"
@@ -132,8 +135,8 @@
               "type": "string"
             }
           ],
-          "help_en": "Performs a partial merge. Omitted fields retain their original values",
-          "help_zh": "局部合并，省略的字段保留原值",
+          "help_en": "The memory extraction strategy, including the strategy type and custom extraction requirements",
+          "help_zh": "记忆抽取策略，包括策略类型和自定义抽取要求",
           "name": "strategy",
           "options": [
             "--strategy"
@@ -141,10 +144,66 @@
           "raw_name": "strategy",
           "required": false,
           "type": "object"
+        },
+        {
+          "fields": [
+            {
+              "example": "60",
+              "help_en": "The time interval after which extraction is triggered. Timing starts when the server receives the earliest message to be extracted in the same session. Subsequent messages do not reset the timer. Extraction is not triggered if there are no messages to be extracted. Unit: seconds. Valid values: 10 to 3,000. Default value: 20",
+              "help_zh": "从服务端收到同一会话中最早一条待抽取消息时开始计时，达到指定间隔时触发。后续消息不重置计时。没有待抽取消息时不触发。单位为秒，取值范围为 10～3000，自定义时缺省为 20",
+              "maximum": "3000",
+              "minimum": "10",
+              "name": "interval_seconds",
+              "options": [
+                "--interval-seconds"
+              ],
+              "raw_name": "intervalSeconds",
+              "required": false,
+              "type": "int"
+            },
+            {
+              "example": "5",
+              "help_en": "The threshold for the cumulative number of messages to be extracted in the same session. Each message is counted once, regardless of the role and message type. Valid values: 1 to 50. Default value: 6",
+              "help_zh": "同一会话中待抽取的消息累计达到该条数时触发。每条消息计一次，不区分角色和消息类型。取值范围为 1～50，自定义时缺省为 6",
+              "maximum": "50",
+              "minimum": "1",
+              "name": "message_count",
+              "options": [
+                "--message-count"
+              ],
+              "raw_name": "messageCount",
+              "required": false,
+              "type": "int"
+            },
+            {
+              "example": "1024",
+              "help_en": "The threshold for the cumulative number of tokens in the text of messages to be extracted in the same session. Valid values: 100 to 500,000. Default value: 5,000",
+              "help_zh": "同一会话中待抽取消息的文本累计达到该 Token 数时触发。取值范围为 100～500000，自定义时缺省为 5000",
+              "maximum": "500000",
+              "minimum": "100",
+              "name": "token_count",
+              "options": [
+                "--token-count"
+              ],
+              "raw_name": "tokenCount",
+              "required": false,
+              "type": "int"
+            }
+          ],
+          "help_en": "If omitted, the original configuration is retained. If an object is passed, the original configuration is completely replaced. Missing conditions are filled with the default values of 6 messages, 5,000 tokens, and 20 seconds. Extraction is triggered when any condition is met. If an empty object {} is passed, the system default strategy is restored",
+          "help_zh": "省略时保留原配置。传入对象时整体替换原配置，缺少的条件按 6 条、5000 Token、20 秒补齐，任一条件满足即触发抽取。传入空对象 {} 恢复系统默认策略",
+          "name": "trigger",
+          "options": [
+            "--trigger"
+          ],
+          "raw_name": "trigger",
+          "required": false,
+          "type": "object"
         }
       ],
-      "help_en": "The JSON request body",
-      "help_zh": "JSON 请求正文",
+      "help_en": "The request body for this operation",
+      "help_zh": "本次操作的请求内容",
+      "importance_score": 1.0,
       "location": "formData",
       "name": "body",
       "options": [
@@ -165,8 +224,8 @@
         "properties": {
           "code": {
             "backendName": "code",
-            "description_en": "code",
-            "description_zh": "code",
+            "description_en": "The code returned for the request",
+            "description_zh": "请求处理结果代码",
             "example": "SUCCESS",
             "title_en": "结果代码",
             "title_zh": "结果代码",
@@ -174,13 +233,13 @@
           },
           "data": {
             "backendName": "data",
-            "description_en": "data",
-            "description_zh": "data",
+            "description_en": "The processing result of the request",
+            "description_zh": "本次请求的处理结果",
             "properties": {
               "createdAt": {
                 "backendName": "createdAt",
-                "description_en": "createdAt",
-                "description_zh": "createdAt",
+                "description_en": "The creation time in RFC 3339 format with a time zone",
+                "description_zh": "创建时间，采用带时区的 RFC 3339 格式",
                 "example": "2026-09-23T10:00:00Z",
                 "required": true,
                 "title_en": "创建时间",
@@ -189,8 +248,8 @@
               },
               "description": {
                 "backendName": "description",
-                "description_en": "description",
-                "description_zh": "description",
+                "description_en": "The description of the memory rule. The description can be up to 1,024 characters in length",
+                "description_zh": "记忆规则的描述，最多 1024 个字符",
                 "example": "提取用户明确表达的长期偏好。",
                 "title_en": "用途描述",
                 "title_zh": "用途描述",
@@ -198,8 +257,8 @@
               },
               "enabled": {
                 "backendName": "enabled",
-                "description_en": "enabled",
-                "description_zh": "enabled",
+                "description_en": "Specifies whether the rule is enabled",
+                "description_zh": "规则是否启用",
                 "required": true,
                 "title_en": "规则是否启用",
                 "title_zh": "规则是否启用",
@@ -207,8 +266,8 @@
               },
               "memoryStoreId": {
                 "backendName": "memoryStoreId",
-                "description_en": "memoryStoreId",
-                "description_zh": "memoryStoreId",
+                "description_en": "The unique identifier of the memory store",
+                "description_zh": "记忆库的唯一标识",
                 "example": "ms-2f5f9c5a8d0e4c3b",
                 "required": true,
                 "title_en": "记忆库标识",
@@ -217,8 +276,8 @@
               },
               "name": {
                 "backendName": "name",
-                "description_en": "name",
-                "description_zh": "name",
+                "description_en": "The name of the memory rule. The name must be 1 to 128 characters in length",
+                "description_zh": "记忆规则名称，长度为 1～128 个字符",
                 "example": "长期偏好",
                 "required": true,
                 "title_en": "规则名称",
@@ -227,8 +286,8 @@
               },
               "ruleId": {
                 "backendName": "ruleId",
-                "description_en": "ruleId",
-                "description_zh": "ruleId",
+                "description_en": "The unique ID of the memory rule",
+                "description_zh": "记忆规则的唯一标识",
                 "example": "rule-2f5f9c5a8d0e4c3b",
                 "required": true,
                 "title_en": "记忆规则标识",
@@ -237,13 +296,13 @@
               },
               "strategy": {
                 "backendName": "strategy",
-                "description_en": "strategy",
-                "description_zh": "strategy",
+                "description_en": "The memory extraction strategy, including the strategy type and custom extraction requirements",
+                "description_zh": "记忆抽取策略，包括策略类型和自定义抽取要求",
                 "properties": {
                   "instruction": {
                     "backendName": "instruction",
-                    "description_en": "The strategy-level instruction. It takes effect together with the store-level instruction. If a conflict occurs, this field takes precedence",
-                    "description_zh": "策略级指令；与库级指令共同生效，冲突时本字段优先",
+                    "description_en": "The custom extraction requirements used to limit the content to be retained. If a conflict occurs with the memory store extraction instruction, this rule takes precedence. Non-empty instructions are not supported for the auto type",
+                    "description_zh": "自定义抽取要求，用于限定需要保留的内容。与记忆库提取指令冲突时，以本规则设置为准。auto 类型不支持非空指令",
                     "example": "仅保留用户明确表达的长期偏好。",
                     "title_en": "自定义抽取要求",
                     "title_zh": "自定义抽取要求",
@@ -251,8 +310,8 @@
                   },
                   "type": {
                     "backendName": "type",
-                    "description_en": "type",
-                    "description_zh": "type",
+                    "description_en": "The type of the memory extraction strategy. Valid values: auto (automatic extraction, which currently generates semantic memories), semantic (semantic memory), skill (skill memory), user_profile (user preference), and session_summary (session summary)",
+                    "description_zh": "记忆抽取策略类型：auto 为自动抽取且当前生成 semantic 类型记忆，semantic 为语义记忆，skill 为技能，user_profile 为用户偏好，session_summary 为会话摘要",
                     "enum": [
                       "auto",
                       "semantic",
@@ -260,6 +319,13 @@
                       "user_profile",
                       "session_summary"
                     ],
+                    "enumValueTitles": {
+                      "auto": "自动抽取",
+                      "semantic": "语义记忆",
+                      "session_summary": "会话摘要",
+                      "skill": "技能记忆",
+                      "user_profile": "用户偏好"
+                    },
                     "example": "auto",
                     "required": true,
                     "title_en": "策略类型",
@@ -272,10 +338,59 @@
                 "title_zh": "抽取策略",
                 "type": "object"
               },
+              "trigger": {
+                "backendName": "trigger",
+                "description_en": "The custom conditions returned after default values are populated. Extraction is triggered when any condition is met. This field is not returned when the system default policy is used",
+                "description_zh": "返回补齐缺省值后的全部自定义条件，任一条件满足即触发抽取。使用系统默认策略时不返回此字段",
+                "properties": {
+                  "intervalSeconds": {
+                    "backendName": "intervalSeconds",
+                    "description_en": "The time interval after which extraction is triggered. Timing starts when the server receives the earliest message to be extracted in the same session. Subsequent messages do not reset the timer. Extraction is not triggered if there are no messages to be extracted. Unit: seconds. Valid values: 10 to 3,000. Default value: 20",
+                    "description_zh": "从服务端收到同一会话中最早一条待抽取消息时开始计时，达到指定间隔时触发。后续消息不重置计时。没有待抽取消息时不触发。单位为秒，取值范围为 10～3000，自定义时缺省为 20",
+                    "example": "60",
+                    "format": "int32",
+                    "maximum": "3000",
+                    "minimum": "10",
+                    "nullable": false,
+                    "title_en": "触发间隔",
+                    "title_zh": "触发间隔",
+                    "type": "integer"
+                  },
+                  "messageCount": {
+                    "backendName": "messageCount",
+                    "description_en": "The threshold for the cumulative number of messages to be extracted in the same session. Each message is counted once, regardless of the role and message type. Valid values: 1 to 50. Default value: 6",
+                    "description_zh": "同一会话中待抽取的消息累计达到该条数时触发。每条消息计一次，不区分角色和消息类型。取值范围为 1～50，自定义时缺省为 6",
+                    "example": "5",
+                    "format": "int32",
+                    "maximum": "50",
+                    "minimum": "1",
+                    "nullable": false,
+                    "title_en": "消息条数阈值",
+                    "title_zh": "消息条数阈值",
+                    "type": "integer"
+                  },
+                  "tokenCount": {
+                    "backendName": "tokenCount",
+                    "description_en": "The threshold for the cumulative number of tokens in the text of messages to be extracted in the same session. Valid values: 100 to 500,000. Default value: 5,000",
+                    "description_zh": "同一会话中待抽取消息的文本累计达到该 Token 数时触发。取值范围为 100～500000，自定义时缺省为 5000",
+                    "example": "1024",
+                    "format": "int32",
+                    "maximum": "500000",
+                    "minimum": "100",
+                    "nullable": false,
+                    "title_en": "Token 数阈值",
+                    "title_zh": "Token 数阈值",
+                    "type": "integer"
+                  }
+                },
+                "title_en": "自动触发条件",
+                "title_zh": "自动触发条件",
+                "type": "object"
+              },
               "updatedAt": {
                 "backendName": "updatedAt",
-                "description_en": "updatedAt",
-                "description_zh": "updatedAt",
+                "description_en": "The last update time in RFC 3339 format with a time zone",
+                "description_zh": "最近更新时间，采用带时区的 RFC 3339 格式",
                 "example": "2026-09-23T10:00:00Z",
                 "required": true,
                 "title_en": "最近更新时间",
@@ -289,8 +404,8 @@
           },
           "httpStatusCode": {
             "backendName": "httpStatusCode",
-            "description_en": "httpStatusCode",
-            "description_zh": "httpStatusCode",
+            "description_en": "The HTTP status code returned for the request",
+            "description_zh": "请求处理结果对应的 HTTP 状态码",
             "example": "200",
             "format": "int32",
             "title_en": "HTTP 状态码",
@@ -299,8 +414,8 @@
           },
           "message": {
             "backendName": "message",
-            "description_en": "message",
-            "description_zh": "message",
+            "description_en": "The description of the request processing result",
+            "description_zh": "请求处理结果的说明",
             "example": "success",
             "title_en": "结果说明",
             "title_zh": "结果说明",
@@ -308,8 +423,8 @@
           },
           "requestId": {
             "backendName": "requestId",
-            "description_en": "requestId",
-            "description_zh": "requestId",
+            "description_en": "The unique identifier of the request. Provide this value when troubleshooting API call issues",
+            "description_zh": "本次请求的唯一标识，排查调用问题时可提供此值",
             "example": "01A00000-0000-0000-0000-000000000001",
             "title_en": "请求标识",
             "title_zh": "请求标识",
@@ -317,8 +432,8 @@
           },
           "success": {
             "backendName": "success",
-            "description_en": "success",
-            "description_zh": "success",
+            "description_en": "Indicates whether the request was successful",
+            "description_zh": "请求是否成功",
             "title_en": "请求是否成功",
             "title_zh": "请求是否成功",
             "type": "boolean"
