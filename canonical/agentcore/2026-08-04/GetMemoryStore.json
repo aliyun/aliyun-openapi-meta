@@ -22,7 +22,7 @@
   "parameters": [
     {
       "example": "ws-2f5f9c5a8d0e4c3b",
-      "help_en": "The AgentCore workspace ID",
+      "help_en": "The ID of the AgentCore workspace",
       "help_zh": "AgentCore 工作空间 ID",
       "importance_score": 1.0,
       "location": "path",
@@ -81,7 +81,7 @@
               },
               "description": {
                 "backendName": "description",
-                "description_en": "The description of the MemoryStore",
+                "description_en": "The MemoryStore description",
                 "description_zh": "MemoryStore 描述",
                 "example": "用于保存用户的长期偏好。",
                 "title_en": "用途描述",
@@ -122,7 +122,7 @@
                   },
                   "mode": {
                     "backendName": "mode",
-                    "description_en": "The encryption mode. Valid values: NONE (resource-level KMS encryption is disabled), PLATFORM_MANAGED (platform-managed), and CUSTOMER_MANAGED (customer-managed)",
+                    "description_en": "The encryption mode. Valid values: NONE (resource-level KMS encryption is disabled), PLATFORM_MANAGED (platform-managed encryption), and CUSTOMER_MANAGED (customer-managed encryption)",
                     "description_zh": "不启用资源级 KMS 加密为 NONE，平台管理为 PLATFORM_MANAGED，客户管理为 CUSTOMER_MANAGED",
                     "example": "NONE",
                     "title_en": "加密模式",
@@ -131,7 +131,7 @@
                   },
                   "scope": {
                     "backendName": "scope",
-                    "description_en": "The verified coverage. This field is omitted in NONE mode. Valid values: OTS_BASE_TABLES (independent base tables have passed verification) and UNVERIFIED (coverage is pending verification)",
+                    "description_en": "The verified coverage. This field is omitted in NONE mode. Valid values: OTS_BASE_TABLES (independent base tables are verified) and UNVERIFIED (coverage is pending verification)",
                     "description_zh": "NONE 模式省略此字段。OTS_BASE_TABLES 表示独立基表通过核验，UNVERIFIED 表示覆盖待核验",
                     "example": "OTS_BASE_TABLES",
                     "title_en": "已核验覆盖范围",
@@ -163,6 +163,31 @@
                 "title_zh": "自定义提取要求",
                 "type": "string"
               },
+              "importProgress": {
+                "backendName": "importProgress",
+                "description_en": "The historical backfill and incremental consumption progress returned when an SLS source is bound",
+                "description_zh": "绑定 SLS 来源时返回历史回填和增量消费进度",
+                "properties": {
+                  "status": {
+                    "backendName": "status",
+                    "description_en": "The import phase. Valid values: PENDING (waiting for initialization), BACKFILLING (backfilling in progress), FOLLOWING (historical data has transitioned to incremental consumption), and RETRYING (retrying due to dependency errors)",
+                    "description_zh": "PENDING 表示等待初始化，BACKFILLING 表示回填中，FOLLOWING 表示历史已转入增量消费，RETRYING 表示依赖错误正在重试",
+                    "enum": [
+                      "PENDING",
+                      "BACKFILLING",
+                      "FOLLOWING",
+                      "RETRYING"
+                    ],
+                    "example": "FOLLOWING",
+                    "title_en": "导入阶段",
+                    "title_zh": "导入阶段",
+                    "type": "string"
+                  }
+                },
+                "title_en": "SLS 导入进度",
+                "title_zh": "SLS 导入进度",
+                "type": "object"
+              },
               "memoryCount": {
                 "backendName": "memoryCount",
                 "description_en": "The number of valid memories. You can query this by calling GetMemoryStore",
@@ -184,12 +209,120 @@
               },
               "memoryStoreName": {
                 "backendName": "memoryStoreName",
-                "description_en": "The name of the MemoryStore. It cannot be modified after creation",
+                "description_en": "The MemoryStore name. It cannot be modified after creation",
                 "description_zh": "MemoryStore 名称；创建后不可修改",
                 "example": "customer-memory",
                 "title_en": "记忆库名称",
                 "title_zh": "记忆库名称",
                 "type": "string"
+              },
+              "source": {
+                "backendName": "source",
+                "description_en": "The automatic import source bound during creation. This field is returned only for memory spaces configured with external imports",
+                "description_zh": "创建时绑定的自动导入来源。仅配置外部导入的记忆空间返回此字段",
+                "properties": {
+                  "resource": {
+                    "backendName": "resource",
+                    "description_en": "Required when source is specified. Select the AgentLoop AgentSpace and trajectory filter conditions",
+                    "description_zh": "指定 source 时必填。选择 AgentLoop AgentSpace 和轨迹筛选条件",
+                    "properties": {
+                      "agentIds": {
+                        "backendName": "agentIds",
+                        "description_en": "Exact match for the primary agent name. If this parameter is omitted or an empty array is passed, all agents are imported",
+                        "description_zh": "精确匹配主 Agent 名。省略或传空数组表示导入全部 Agent",
+                        "items": {
+                          "description_en": "The name of the primary agent that generates the trajectory",
+                          "description_zh": "生成轨迹的主 Agent 名称",
+                          "example": "support-agent",
+                          "title_en": "轨迹生产者",
+                          "title_zh": "轨迹生产者",
+                          "type": "string"
+                        },
+                        "title_en": "轨迹生产者 Agent 筛选",
+                        "title_zh": "轨迹生产者 Agent 筛选",
+                        "type": "array"
+                      },
+                      "agentNames": {
+                        "backendName": "agentNames",
+                        "description_en": "Matches any agent name in the trajectory. If this parameter is omitted or an empty array is passed, all agents are matched",
+                        "description_zh": "匹配轨迹中的任一 Agent 名称。省略或传空数组表示全部",
+                        "items": {
+                          "description_en": "The name of an agent in the trajectory",
+                          "description_zh": "轨迹中一个 Agent 的名称",
+                          "example": "support-agent",
+                          "title_en": "轨迹 Agent 名称",
+                          "title_zh": "轨迹 Agent 名称",
+                          "type": "string"
+                        },
+                        "title_en": "轨迹 Agent 名称筛选",
+                        "title_zh": "轨迹 Agent 名称筛选",
+                        "type": "array"
+                      },
+                      "agentSpace": {
+                        "backendName": "agentSpace",
+                        "description_en": "Required when source is specified. Enter the name of the AgentLoop space to which the source belongs. It must be in the same region as the workspace to which the memory space belongs. The backend parses the trajectory storage location",
+                        "description_zh": "指定 source 时必填。填写来源所属的 AgentLoop 空间名称，须与记忆空间所属 Workspace 同地域。后台解析轨迹存储位置",
+                        "example": "support-demo",
+                        "title_en": "AgentSpace 名称",
+                        "title_zh": "AgentSpace 名称",
+                        "type": "string"
+                      },
+                      "beginTime": {
+                        "backendName": "beginTime",
+                        "description_en": "Read by trajectory reception time in ISO 8601 format. If this parameter is omitted, the import starts from the creation time of the memory space",
+                        "description_zh": "按轨迹接收时间读取，格式为 ISO 8601。省略时从记忆空间创建时间开始",
+                        "example": "2026-12-02T06:00:00Z",
+                        "title_en": "导入起始时间",
+                        "title_zh": "导入起始时间",
+                        "type": "string"
+                      },
+                      "minStepCount": {
+                        "backendName": "minStepCount",
+                        "description_en": "A non-negative integer. If this parameter is omitted, no limit is applied",
+                        "description_zh": "非负整数。省略表示不限制",
+                        "example": "3",
+                        "format": "int32",
+                        "title_en": "轨迹最小步数",
+                        "title_zh": "轨迹最小步数",
+                        "type": "integer"
+                      },
+                      "serviceNames": {
+                        "backendName": "serviceNames",
+                        "description_en": "Matches any service name. A single asterisk at the end of the name is supported. If this parameter is omitted or an empty array is passed, all services are matched",
+                        "description_zh": "匹配任一服务名，支持名称末尾的一个星号。省略或传空数组表示全部服务",
+                        "items": {
+                          "description_en": "A single service name or a service name prefix ending with an asterisk",
+                          "description_zh": "单个服务名或以星号结尾的服务名前缀",
+                          "example": "support-service",
+                          "title_en": "服务名",
+                          "title_zh": "服务名",
+                          "type": "string"
+                        },
+                        "title_en": "服务名筛选",
+                        "title_zh": "服务名筛选",
+                        "type": "array"
+                      }
+                    },
+                    "title_en": "轨迹来源",
+                    "title_zh": "轨迹来源",
+                    "type": "object"
+                  },
+                  "type": {
+                    "backendName": "type",
+                    "description_en": "Required when source is specified. Valid values: TRAJECTORY (imports AgentLoop trajectories)",
+                    "description_zh": "指定 source 时必填，取值为 TRAJECTORY，表示导入 AgentLoop 轨迹",
+                    "enum": [
+                      "TRAJECTORY"
+                    ],
+                    "example": "TRAJECTORY",
+                    "title_en": "来源类型",
+                    "title_zh": "来源类型",
+                    "type": "string"
+                  }
+                },
+                "title_en": "外部导入来源",
+                "title_zh": "外部导入来源",
+                "type": "object"
               },
               "status": {
                 "backendName": "status",
@@ -225,7 +358,7 @@
               },
               "workspaceId": {
                 "backendName": "workspaceId",
-                "description_en": "The AgentCore workspace ID",
+                "description_en": "The ID of the AgentCore workspace",
                 "description_zh": "AgentCore 工作空间 ID",
                 "example": "ws-2f5f9c5a8d0e4c3b",
                 "title_en": "工作空间标识",
