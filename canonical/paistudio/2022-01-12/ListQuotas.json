@@ -256,6 +256,29 @@
         "title": "资源节点规格数量",
         "type": "object"
       },
+      "NonBlockingScheduleConfig": {
+        "description_en": "The configuration that specifies whether to block child quota scheduling",
+        "description_zh": "是否block子Quota调度配置",
+        "properties": {
+          "Enabled": {
+            "backendName": "Enabled",
+            "description_en": "Specifies whether it is enabled",
+            "description_zh": "是否启用",
+            "example": "true",
+            "title": "是否启用",
+            "type": "boolean"
+          },
+          "EnabledBy": {
+            "backendName": "EnabledBy",
+            "description_en": "The quota that enables this configuration",
+            "description_zh": "由xx quota启用",
+            "example": "quota12344",
+            "title": "由xx quota启用",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "OversoldUsageConfig": {
         "description_en": "The off-peak resource usage configuration",
         "description_zh": "闲时资源使用配置",
@@ -562,13 +585,13 @@
           "ACS": {
             "$ref": "#/components/schemas/ACS",
             "backendName": "ACS",
-            "description_en": "The ACS-related configuration",
+            "description_en": "The ACS configurations",
             "description_zh": "ACS相关配置",
             "title": "ACS conf\n(Deprecated)"
           },
           "ClusterId": {
             "backendName": "ClusterId",
-            "description_en": "The cluster ID of the quota",
+            "description_en": "The ID of the cluster to which the quota belongs",
             "description_zh": "Quota所在集群ID",
             "example": "ceeb3724255364***",
             "title": "Quota所在集群Id",
@@ -583,7 +606,7 @@
           },
           "DefaultGPUDriver": {
             "backendName": "DefaultGPUDriver",
-            "description_en": "The default GPU driver version of the resource quota",
+            "description_en": "The default GPU driver version for the resource quota",
             "description_zh": "资源配额默认的驱动版本",
             "example": "470.199.02",
             "title": "资源配额默认的驱动版本",
@@ -606,7 +629,7 @@
           },
           "EnableSelfQuotaPreemption": {
             "backendName": "EnableSelfQuotaPreemption",
-            "description_en": "Specifies whether self-quota guaranteed resource preemption is enabled",
+            "description_en": "Specifies whether guaranteed resource preemption is enabled for the current quota",
             "description_zh": "开启本Quota保障资源抢占",
             "title": "开启本Quota保障资源抢占",
             "type": "boolean"
@@ -626,15 +649,29 @@
           },
           "IsEncryptedResource": {
             "backendName": "IsEncryptedResource",
-            "description_en": "Specifies whether the resource is encrypted",
+            "description_en": "Specifies whether the resources are encrypted",
             "description_zh": "是否为加密资源",
             "example": "False",
             "type": "boolean"
           },
+          "NodeBindingModes": {
+            "backendName": "NodeBindingModes",
+            "description_en": "The node binding modes",
+            "description_zh": "节点绑定模式",
+            "items": {
+              "type": "string"
+            },
+            "title": "节点绑定模式",
+            "type": "array"
+          },
+          "NonBlockingScheduleConfig": {
+            "$ref": "#/components/schemas/NonBlockingScheduleConfig",
+            "backendName": "NonBlockingScheduleConfig"
+          },
           "OversoldUsageConfig": {
             "$ref": "#/components/schemas/OversoldUsageConfig",
             "backendName": "OversoldUsageInfo",
-            "description_en": "The oversold resource usage configuration",
+            "description_en": "The idle resource usage configuration",
             "description_zh": "闲时资源使用配置"
           },
           "ResourceSpecs": {
@@ -1257,7 +1294,7 @@
     }
   },
   "deprecated": false,
-  "description_en": "Queries a list of resource quotas",
+  "description_en": "Retrieves a list of resource quotas",
   "description_zh": "您可以通过ListQuotas获取资源配额列表",
   "kebab_example": "aliyun paistudio list-quotas --quota-name quotajradxh43rgb --resource-type ECS --layout-mode Tree --parent-quota-id quotajradxh43rgb --quota-ids quota1ci8g793pgm,quotajradxh43rgb --workspace-ids 21345,38727 --statuses Creating --page-number 1 --page-size 20 --sort-by status --order desc --labels official=true,gpu=false --verbose true --workspace-name myshellprod --has-resource true --versions 1.0 --cluster-type RayCluster --gpu-type V100 --api-version 2022-01-12 --region cn-hangzhou",
   "method": "GET",
@@ -1278,7 +1315,7 @@
       "example": "quotajradxh43rgb",
       "help_en": "Filters the results by QuotaName. Fuzzy match is supported",
       "help_zh": "按照QuotaName过滤，支持模糊匹配",
-      "importance_score": 0.018499405358,
+      "importance_score": 0.023021263876,
       "location": "query",
       "name": "quota_name",
       "options": [
@@ -1292,7 +1329,7 @@
       "example": "ECS",
       "help_en": "The resource type of the quota. Valid values: Lingjun, ECS, and ACS. Default value: ECS",
       "help_zh": "Quota资源类型（Lingjun/ECS/ACS），默认值ECS",
-      "importance_score": 0.04383065002,
+      "importance_score": 0.0417650151,
       "location": "query",
       "name": "resource_type",
       "options": [
@@ -1306,7 +1343,7 @@
       "example": "Tree",
       "help_en": "The display mode. Valid values: tree and list",
       "help_zh": "展示方式，可以为树形或列表",
-      "importance_score": 0.032697476306,
+      "importance_score": 0.034013956029,
       "location": "query",
       "name": "layout_mode",
       "options": [
@@ -1318,9 +1355,9 @@
     },
     {
       "example": "quotajradxh43rgb",
-      "help_en": "Filters the results by ParentQuotaId.\n\nIf this parameter is not specified, all quotas under the tenant are returned, including the root quota and child quotas.\n\nIf this parameter is left empty, all root quotas are returned.\n\nIf this parameter is specified, all child quotas of the specified ParentQuotaId are returned",
+      "help_en": "Filters the results by ParentQuotaId.\n\nIf this parameter is not specified, all quotas under the tenant are listed, including root quotas and child quotas.\n\nIf this parameter is left empty, all root quotas are listed.\n\nIf this parameter is specified, all child quotas of the specified ParentQuotaId are listed",
       "help_zh": "按ParentQuotaId过滤：\n\n不传，列出租户下所有Quota，包含根Quota和子Quota。\n\n传空，列出所有的根Quota。\n\n传非空，列出指定ParentQuotaId的所有子Quota",
-      "importance_score": 0.000419131246,
+      "importance_score": 0.000396829487,
       "location": "query",
       "name": "parent_quota_id",
       "options": [
@@ -1332,9 +1369,9 @@
     },
     {
       "example": "quota1ci8g793pgm,quotajradxh43rgb",
-      "help_en": "Filters the results by quota ID. Separate multiple IDs with commas (,). Only exact match is supported. You can specify up to 100 IDs at a time",
+      "help_en": "Filters the results by QuotaIds. Separate multiple IDs with commas (,). Only exact match is supported. A maximum of 100 IDs can be specified at a time",
       "help_zh": "逗号分隔，按QuotaIds过滤，只支持精确匹配，最多同时支持100个",
-      "importance_score": 0.278229799184,
+      "importance_score": 0.262489821581,
       "location": "query",
       "name": "quota_ids",
       "options": [
@@ -1346,9 +1383,9 @@
     },
     {
       "example": "21345,38727",
-      "help_en": "Filters the results by workspace ID. Separate multiple IDs with commas (,). Only exact match is supported. You can specify up to 10 IDs at a time",
+      "help_en": "Filters the results by WorkspaceIds. Separate multiple IDs with commas (,). Only exact match is supported. A maximum of 10 IDs can be specified at a time",
       "help_zh": "逗号分隔，按WorkspaceIds过滤，只支持精确匹配，最多同时支持10个",
-      "importance_score": 0.658009860063,
+      "importance_score": 0.67776930292,
       "location": "query",
       "name": "workspace_ids",
       "options": [
@@ -1360,9 +1397,9 @@
     },
     {
       "example": "Creating",
-      "help_en": "Filters the results by quota status. Separate multiple statuses with commas (,). Only exact match is supported",
+      "help_en": "Filters the results by quota statuses. Separate multiple statuses with commas (,). Only exact match is supported",
       "help_zh": "逗号分隔按照Quota Statuses过滤，只支持精确匹配",
-      "importance_score": 6.2869687e-05,
+      "importance_score": 5.6689927e-05,
       "location": "query",
       "name": "statuses",
       "options": [
@@ -1376,7 +1413,7 @@
       "example": "1",
       "help_en": "The page number. Minimum value: 1",
       "help_zh": "查询第几页数据，最小值为1",
-      "importance_score": 0.962141970231,
+      "importance_score": 0.958348364753,
       "location": "query",
       "name": "page_number",
       "options": [
@@ -1388,9 +1425,9 @@
     },
     {
       "example": "20",
-      "help_en": "The number of entries to return on each page. Minimum value: 1",
+      "help_en": "The number of entries per page. Minimum value: 1",
       "help_zh": "设置查询的分页大小，最小值为1",
-      "importance_score": 0.971677206071,
+      "importance_score": 0.96979972995,
       "location": "query",
       "name": "page_size",
       "options": [
@@ -1404,7 +1441,7 @@
       "example": "status",
       "help_en": "The field by which to sort the returned results. Valid values:\n\nQuotaName\n\nStatus\n\nCPU\n\nMemory\n\nGPU\n\nGmtCreatedTime\n\nGmtModifiedTime",
       "help_zh": "返回结果的排序字段名，枚举值：\n\nQuotaName\n\nStatus\n\nCPU\n\nMemory\n\nGPU\n\nGmtCreatedTime\n\nGmtModifiedTime",
-      "importance_score": 0.000880175616,
+      "importance_score": 0.00034529319,
       "location": "query",
       "name": "sort_by",
       "options": [
@@ -1418,7 +1455,7 @@
       "example": "desc",
       "help_en": "The sort order. Valid values: desc and asc",
       "help_zh": "排列顺序：desc或者asc",
-      "importance_score": 0.000874936475,
+      "importance_score": 0.00034529319,
       "location": "query",
       "name": "order",
       "options": [
@@ -1445,7 +1482,7 @@
       "example": "true",
       "help_en": "Specifies whether to display details. Valid values:\ntrue: Displays details.\nfalse: Does not display details",
       "help_zh": "是否显示详情。取值如下：\ntrue：显示详情。\nfalse：不显示详情",
-      "importance_score": 0.635685882088,
+      "importance_score": 0.652547439161,
       "location": "query",
       "name": "verbose",
       "options": [
@@ -1459,7 +1496,7 @@
       "example": "myshellprod",
       "help_en": "The name of the associated workspace",
       "help_zh": "所关联的工作空间名称",
-      "importance_score": 0.000298631013,
+      "importance_score": 0.000319525041,
       "location": "query",
       "name": "workspace_name",
       "options": [
@@ -1473,7 +1510,7 @@
       "example": "true",
       "help_en": "Specifies whether the quota contains resources",
       "help_zh": "是否包含资源",
-      "importance_score": 0.000953523584,
+      "importance_score": 0.000556592008,
       "location": "query",
       "name": "has_resource",
       "options": [
@@ -1487,7 +1524,7 @@
       "example": "1.0",
       "help_en": "Filters the results by version information",
       "help_zh": "按照版本信息搜索",
-      "importance_score": 0.002258069586,
+      "importance_score": 0.000979189643,
       "location": "query",
       "name": "versions",
       "options": [
@@ -1514,7 +1551,7 @@
       "example": "V100",
       "help_en": "The GPU type",
       "help_zh": "GPU 类型",
-      "importance_score": 0.004186073317,
+      "importance_score": 0.00379822509,
       "location": "query",
       "name": "gpu_type",
       "options": [
