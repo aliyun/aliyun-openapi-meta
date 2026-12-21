@@ -3,7 +3,7 @@
   "cmd_full_name": "aideepsign embed-streaming-text-watermark",
   "cmd_name": "embed-streaming-text-watermark",
   "deprecated": false,
-  "description_en": "Embeds invisible watermarks into text in streaming output frame by frame",
+  "description_en": "Embeds invisible watermarks frame by frame into the text of streaming output",
   "description_zh": "对流式输出的文本逐帧嵌入不可见水印",
   "kebab_example": "aliyun aideepsign embed-streaming-text-watermark --content 5paH5q2j... --reasoning-content 5oCn6YeP... --prompt 6K+35L2c... --watermarked-content ... --watermarked-reasoning-content ... --content-committed-bytes 1024 --reasoning-committed-bytes 4096 --is-final false --reasoning-closed false --api-version 2026-05-11 --region cn-hangzhou",
   "method": "GET|POST",
@@ -22,8 +22,9 @@
   "parameters": [
     {
       "example": "5paH5q2j...",
-      "help_en": "The cumulative original body text up to the current point, encoded in Base64. At least one of this parameter and `ReasoningContent` must be non-empty. The total size of all decoded text must not exceed 256 KiB",
+      "help_en": "The cumulative original body text up to the current point, encoded in Base64. At least one of this parameter and ReasoningContent must be non-empty. The total size of all decoded text must be less than or equal to 256 KiB",
       "help_zh": "截至当前的累计正文原文，Base64；与 `ReasoningContent` 至少一个非空，合计 ≤256 KiB",
+      "importance_score": 1.0,
       "location": "query",
       "name": "content",
       "options": [
@@ -48,7 +49,7 @@
     },
     {
       "example": "6K+35L2c...",
-      "help_en": "The prompt, encoded in Base64. The size must not exceed 64 KiB. The value must be identical to that of the first frame in every subsequent frame",
+      "help_en": "The prompt, encoded in Base64. The size must be less than or equal to 64 KiB. The value must be identical to the first frame in every subsequent frame",
       "help_zh": "提示词，Base64 ≤64 KiB；每帧必须与首帧一致",
       "location": "query",
       "name": "prompt",
@@ -61,7 +62,7 @@
     },
     {
       "example": "...",
-      "help_en": "The cumulative watermarked body text from the previous frame response. Pass this value back exactly as received. Leave it empty for the first frame. The size must not exceed 260 KiB",
+      "help_en": "The cumulative watermarked body text from the previous frame response. Pass this value back exactly as received. Leave it empty for the first frame. The size must be less than or equal to 260 KiB",
       "help_zh": "上一帧响应的累计水印正文，原样带回；首帧传空。≤260 KiB",
       "location": "query",
       "name": "watermarked_content",
@@ -117,7 +118,7 @@
         "true"
       ],
       "example": "false",
-      "help_en": "Specifies whether the current frame is the final frame. Set this parameter to true for the final frame so that the algorithm finalizes and flushes all buffered content",
+      "help_en": "Specifies whether this is the final frame. Set this parameter to true for the final frame so that the algorithm finalizes and flushes all buffered content",
       "help_zh": "最后一帧必须为 true，算法将缓冲内容全部定稿冲出",
       "location": "query",
       "name": "is_final",
@@ -134,7 +135,7 @@
         "true"
       ],
       "example": "false",
-      "help_en": "Specifies whether the reasoning channel was finalized in the previous frame response. Pass this value back exactly as received in each frame. Set this parameter to false for the first frame",
+      "help_en": "The reasoning finalization flag from the previous frame response. Pass this value back exactly as received in each frame. Set this parameter to false for the first frame",
       "help_zh": "上一帧响应的 reasoning 定稿标记，每帧原样带回；首帧 false",
       "location": "query",
       "name": "reasoning_closed",
@@ -144,6 +145,20 @@
       "raw_name": "ReasoningClosed",
       "required": false,
       "type": "bool"
+    },
+    {
+      "example": "my-team-key-01",
+      "help_en": "The optional custom subkey. The key must be 4 to 128 characters in length and can contain letters, digits, and hyphens (-). Underscores are not allowed. If you do not specify this parameter, the server automatically assigns a key based on the tenant. You must use the same key for embedding and extraction to successfully detect the watermark",
+      "help_zh": "可选自带密钥（4-128 位字母/数字/-，不含下划线）；不传=服务端按租户自动分配的密钥；嵌入与提取须传同一把才能检出",
+      "location": "query",
+      "max_length": "128",
+      "name": "subkey",
+      "options": [
+        "--subkey"
+      ],
+      "raw_name": "Subkey",
+      "required": false,
+      "type": "string"
     }
   ],
   "pathPattern": "",
@@ -157,14 +172,14 @@
         "properties": {
           "Code": {
             "backendName": "Code",
-            "description_en": "The business error code. A value of \"OK\" is returned if the request is successful",
+            "description_en": "The business error code. \"OK\" is returned if the request is successful",
             "description_zh": "业务错误码。请求成功时返回 \"OK\"",
             "example": "OK",
             "type": "string"
           },
           "Content": {
             "backendName": "Content",
-            "description_en": "The cumulative watermarked body text, encoded in Base64. Use this text to completely replace the published text",
+            "description_en": "The cumulative watermarked body text, encoded in Base64. Use this value to entirely replace the published text",
             "description_zh": "累计水印正文，Base64；整体替换已发布文本",
             "example": "...",
             "title_en": "累计水印输出（Base64）。整体替换已发布文本，切勿追加",
