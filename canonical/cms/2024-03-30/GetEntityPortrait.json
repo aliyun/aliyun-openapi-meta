@@ -2,7 +2,7 @@
   "cmd_full_name": "cms get-entity-portrait",
   "cmd_name": "get-entity-portrait",
   "deprecated": false,
-  "description_en": "Retrieves the profile of an entity",
+  "description_en": "Retrieves the cognitive profile of an entity",
   "description_zh": "获取实体画像",
   "kebab_example": "aliyun cms get-entity-portrait --workspace prod-cn-beijing --entity-type acs.ack.cluster --entity-id c1a2b3c4d5e6f7890 --api-version 2024-03-30 --region cn-hangzhou",
   "method": "GET",
@@ -47,7 +47,7 @@
     },
     {
       "example": "c1a2b3c4d5e6f7890",
-      "help_en": "The entity identifier",
+      "help_en": "The entity ID",
       "help_zh": "实体标识",
       "location": "path",
       "name": "entity_id",
@@ -60,7 +60,7 @@
     },
     {
       "example": "infrastructure,workload",
-      "help_en": "The comma-separated cognitive dimension identifiers. If you do not specify this parameter, all dimensions are returned. Valid values:\nuser_input: User input. Facts provided by the user, which serve as the foundation for other dimensions.\ninfrastructure: Infrastructure and runtime foundation.\ncompute: Computing power supply and elasticity.\nworkload: Applications and workloads.\ndelivery: CI/CD and changes.\ndependency: External dependencies.\nsecurity: Security, identity, and compliance.\nresilience: Resilience, backup and recovery.\nobservability: Observability overwrite and diagnostics capabilities.\nacs.ack.cluster and k8s.cluster currently use the same set of dimensions",
+      "help_en": "The comma-separated IDs of cognitive dimensions. If you do not specify this parameter, all dimensions are returned. Valid values: user_input (user input and user-provided facts, serving as the foundation for other dimensions), infrastructure (infrastructure and runtime foundation), compute (computing power supply and elasticity), workload (applications and workloads), delivery (CI/CD and changes), dependency (external dependencies), security (security, identity, and compliance), resilience (resilience, backup and recovery), and observability (observability overwrite and diagnostics capabilities). acs.ack.cluster and k8s.cluster currently use the same set of dimensions",
       "help_zh": "逗号分隔的认知维度标识，不传则返回全部维度。可选值为 user_input（用户输入，用户提供的事实，作为其余维度的底座）、infrastructure（基础设施与运行底座）、compute（算力供给与弹性）、workload（应用与工作负载）、delivery（CI/CD 与变更）、dependency（外部依赖）、security（安全、身份与合规）、resilience（韧性、备份与恢复）、observability（可观测覆盖与诊断能力）。acs.ack.cluster 与 k8s.cluster 当前使用同一组",
       "location": "query",
       "name": "dims",
@@ -78,12 +78,12 @@
   "responses": {
     "200": {
       "schema": {
-        "description_en": "The profile of the entity across cognitive dimensions, including the original architecture text, extraction progress, and summary",
+        "description_en": "The cognitive profile of the entity across dimensions, including the architecture source text, extraction progress, and summary",
         "description_zh": "该实体各认知维度的画像，包含架构原文、提取进展和总结",
         "properties": {
           "entityId": {
             "backendName": "entity_id",
-            "description_en": "The entity identifier",
+            "description_en": "The entity ID",
             "description_zh": "实体标识",
             "example": "c1a2b3c4d5e6f7890",
             "title_en": "实体标识",
@@ -101,7 +101,7 @@
           },
           "sections": {
             "backendName": "sections",
-            "description_en": "The profile sections returned by cognitive dimension. Each section includes the original architecture text, extraction progress, and summary context. The original inspection text is not included here and can be obtained by querying evidence or reasoning",
+            "description_en": "The profile sections grouped by cognitive dimension. Each section includes the architecture source text, extraction progress, and summary context. Inspection source text is not included here and can be obtained by querying evidence or reasoning",
             "description_zh": "按认知维度返回的画像。每段包含架构原文、提取进展和总结上下文。巡检原文不在这里，通过查询证据或推理获取",
             "example": "[{\"dimension\":\"infrastructure\",\"name\":\"基础设施与运行底座\",\"content\":\"节点池使用按量付费弹性节点。\",\"context\":\"节点池使用按量付费弹性节点。\",\"sourceDocuments\":[{\"docSlug\":\"vpc-plan\",\"title\":\"生产集群 VPC 规划\",\"source\":\"gitops\",\"content\":\"节点池使用按量付费弹性节点。\"}],\"extractionStatus\":\"ready\",\"structuredOutput\":{\"nodePool\":\"spot\"},\"isStale\":false,\"refreshPaused\":false,\"lastRefreshedAt\":\"2026-12-01T06:00:00Z\",\"unconsolidatedUpdates\":[]}]",
             "itemName": "sections",
@@ -109,7 +109,7 @@
               "properties": {
                 "content": {
                   "backendName": "content",
-                  "description_en": "The profile content, which is the same text as the context",
+                  "description_en": "The main profile text, which is identical to the context",
                   "description_zh": "画像正文，与 context 是同一段文字",
                   "example": "节点池使用按量付费弹性节点。",
                   "title_en": "画像正文，与 context 是同一段文字",
@@ -118,7 +118,7 @@
                 },
                 "context": {
                   "backendName": "context",
-                  "description_en": "The profile context after extraction and summarization. This is an empty string if the summary has not been generated",
+                  "description_en": "The profile context after summary extraction. If the summary has not been generated, this parameter is an empty string",
                   "description_zh": "提取总结后的画像上下文。总结尚未写出时为空字符串",
                   "example": "节点池使用按量付费弹性节点。",
                   "title_en": "提取总结后的画像上下文。总结尚未写出时为空字符串",
@@ -127,7 +127,7 @@
                 },
                 "dimension": {
                   "backendName": "dimension",
-                  "description_en": "The dimension identifier",
+                  "description_en": "The dimension ID",
                   "description_zh": "维度标识",
                   "example": "infrastructure",
                   "title_en": "维度标识",
@@ -136,7 +136,7 @@
                 },
                 "extractionStatus": {
                   "backendName": "extraction_status",
-                  "description_en": "The extraction progress. Valid values:\nnone: No original architecture text is available.\npending: The original text is saved, but fact extraction is not complete.\nextracting: Facts are extracted, but the summary is not up to date.\nready: The summary is up to date.\nfailed: The most recent summary refresh failed",
+                  "description_en": "The extraction progress. Valid values: none (no architecture source text is available), pending (the source text is saved but fact extraction is incomplete), extracting (facts are extracted but the summary is not up to date), ready (the summary is up to date), and failed (the most recent summary refresh failed)",
                   "description_zh": "提取进展。none 尚无架构原文；pending 原文已保存、事实尚未抽完；extracting 事实已抽出、总结还不是最新；ready 总结已跟上；failed 最近一次总结刷新失败",
                   "example": "ready",
                   "title_en": "提取进展。none 尚无架构原文；pending 原文已保存、事实尚未抽完；extracting 事实已抽出、总结还不是最新；ready 总结已跟上；failed 最近一次总结刷新失败",
@@ -145,7 +145,7 @@
                 },
                 "factTypes": {
                   "backendName": "fact_types",
-                  "description_en": "The fact types read for this dimension",
+                  "description_en": "The types of facts read for this dimension",
                   "description_zh": "该维度读取的事实类型",
                   "example": "[\"observation\"]",
                   "itemName": "factTypes",
@@ -163,7 +163,7 @@
                 },
                 "isStale": {
                   "backendName": "is_stale",
-                  "description_en": "Specifies whether the profile is stale",
+                  "description_en": "Indicates whether the profile is stale",
                   "description_zh": "画像是否过期",
                   "example": "false",
                   "title_en": "画像是否过期",
@@ -172,7 +172,7 @@
                 },
                 "lastMemorySeenAt": {
                   "backendName": "last_memory_seen_at",
-                  "description_en": "The memory watermark read by the profile. This is null if the profile has not been refreshed",
+                  "description_en": "The memory watermark read by the profile. If the profile has not been refreshed, this parameter is null",
                   "description_zh": "画像已读到的记忆水位。尚未刷新时为 null",
                   "example": "2026-12-01T11:51:00Z",
                   "nullable": true,
@@ -182,7 +182,7 @@
                 },
                 "lastRefreshedAt": {
                   "backendName": "last_refreshed_at",
-                  "description_en": "The time of the last refresh. This is null if the profile has not been refreshed",
+                  "description_en": "The time of the most recent refresh. If the profile has not been refreshed, this parameter is null",
                   "description_zh": "最近一次刷新时间。尚未刷新时为 null",
                   "example": "2026-12-01T06:00:00Z",
                   "nullable": true,
@@ -201,7 +201,7 @@
                 },
                 "refreshPaused": {
                   "backendName": "refresh_paused",
-                  "description_en": "Specifies whether the profile refresh is paused",
+                  "description_en": "Indicates whether the profile refresh is paused",
                   "description_zh": "画像刷新是否暂停",
                   "example": "false",
                   "title_en": "画像刷新是否暂停",
@@ -210,7 +210,7 @@
                 },
                 "sourceDocuments": {
                   "backendName": "source_documents",
-                  "description_en": "The original architecture documents written for this dimension. Multiple documents can exist for the same dimension. Inspection notes are not included here",
+                  "description_en": "The architecture source documents written for this dimension. Multiple documents can exist for the same dimension. Inspection notes are not included here",
                   "description_zh": "该维度已写入的架构原文。同一维度可以有多篇，巡检笔记不在这里",
                   "example": "[{\"docSlug\":\"vpc-plan\",\"title\":\"生产集群 VPC 规划\",\"source\":\"gitops\",\"content\":\"节点池使用按量付费弹性节点。\"}]",
                   "itemName": "sourceDocuments",
@@ -218,7 +218,7 @@
                     "properties": {
                       "content": {
                         "backendName": "content",
-                        "description_en": "The original architecture text at the time of writing",
+                        "description_en": "The original text of the architecture document at the time of writing",
                         "description_zh": "写入时的架构原文",
                         "example": "节点池使用按量付费弹性节点。",
                         "title_en": "写入时的架构原文",
@@ -236,7 +236,7 @@
                       },
                       "source": {
                         "backendName": "source",
-                        "description_en": "The source of the architecture document. This is null if no source is provided",
+                        "description_en": "The source of the architecture document. If no source is provided, this parameter is null",
                         "description_zh": "架构文档来源。未写来源时为 null",
                         "example": "gitops",
                         "nullable": true,
@@ -246,7 +246,7 @@
                       },
                       "title": {
                         "backendName": "title",
-                        "description_en": "The title of the architecture document. This is null if no title is provided",
+                        "description_en": "The title of the architecture document. If no title is provided, this parameter is null",
                         "description_zh": "架构文档标题。未写标题时为 null",
                         "example": "生产集群 VPC 规划",
                         "nullable": true,
@@ -271,7 +271,7 @@
                     "type": "any"
                   },
                   "backendName": "structured_output",
-                  "description_en": "The structured output. This is null if no structured results are available",
+                  "description_en": "The structured output. If no structured result is available, this parameter is null",
                   "description_zh": "结构化输出。没有结构化结果时为 null",
                   "example": "{\"nodePool\":\"spot\"}",
                   "nullable": true,
@@ -286,7 +286,7 @@
                   "example": "[\"layer:arch\",\"dim:security\"]",
                   "itemName": "tags",
                   "items": {
-                    "description_en": "A tag on a dimension, such as the source layer layer:arch or the cognitive dimension dim:security",
+                    "description_en": "A tag for a dimension, such as the source layer layer:arch or the cognitive dimension dim:security",
                     "description_zh": "一个维度上的标签，例如来源层 layer:arch 或认知维度 dim:security",
                     "example": "dim:security",
                     "title_en": "一个维度上的标签，例如来源层 layer:arch 或认知维度 dim:security",
