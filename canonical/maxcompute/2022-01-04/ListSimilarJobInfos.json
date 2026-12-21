@@ -4,7 +4,7 @@
   "cmd_name": "list-similar-job-infos",
   "deprecated": false,
   "description_en": "查看相似性作业列表",
-  "description_zh": "查看相似性作业列表",
+  "description_zh": "在当前租户和地域内，按 SQL 签名或外部调度节点 ID 查询指定提交时间范围内的相似作业。返回已结束、失败或已取消作业的实例、耗时和资源用量",
   "kebab_example": "",
   "method": "GET",
   "multi_version": false,
@@ -21,9 +21,10 @@
   },
   "parameters": [
     {
+      "example": "1767225600",
       "help_en": "The from",
-      "help_zh": "The from",
-      "importance_score": 0.857142857143,
+      "help_zh": "查询区间的起始提交时间，包含该时刻。以 Unix 时间戳表示，单位为秒。须为正数且小于 to，两者相差最多 15 天",
+      "importance_score": 1.0,
       "location": "query",
       "name": "from",
       "options": [
@@ -34,8 +35,9 @@
       "type": "int"
     },
     {
+      "example": "1767312000",
       "help_en": "The to",
-      "help_zh": "The to",
+      "help_zh": "查询区间的截止提交时间，不包含该时刻。以 Unix 时间戳表示，单位为秒。须为正数且大于 from，两者相差最多 15 天",
       "importance_score": 1.0,
       "location": "query",
       "name": "to",
@@ -47,8 +49,10 @@
       "type": "int"
     },
     {
+      "example": "20260101000100000abcdef00001",
       "help_en": "The instanceId",
-      "help_zh": "The instanceId",
+      "help_zh": "用于查找相似作业的参考实例 ID。instanceId 和 id 至少提供一个，同时提供时优先使用 id",
+      "importance_score": 0.75,
       "location": "query",
       "name": "instance_id",
       "options": [
@@ -59,9 +63,10 @@
       "type": "string"
     },
     {
+      "example": "a4b7c9d1e2f30456789ab1cd2ef34560",
       "help_en": "The id",
-      "help_zh": "The id",
-      "importance_score": 0.857142857143,
+      "help_zh": "用于匹配的 SQL 签名或外部调度节点 ID，含义由 type 指定。提供此参数时优先按其值匹配",
+      "importance_score": 1.0,
       "location": "query",
       "name": "id",
       "options": [
@@ -72,8 +77,10 @@
       "type": "string"
     },
     {
+      "example": "signature",
       "help_en": "The type",
-      "help_zh": "The type",
+      "help_zh": "相似作业的匹配方式。signature 表示按 SQL 签名匹配，extNodeId 表示按外部调度节点 ID 匹配。默认 signature",
+      "importance_score": 0.75,
       "location": "query",
       "name": "type",
       "options": [
@@ -84,8 +91,10 @@
       "type": "string"
     },
     {
+      "example": "submittedAtTime",
       "help_en": "The orderColumn",
-      "help_zh": "The orderColumn",
+      "help_zh": "排序字段，默认 submittedAtTime。可选 submittedAtTime、waitingTime、runningTime、cuUsage、memoryUsage、cu 和 inputBytes",
+      "importance_score": 0.75,
       "location": "query",
       "name": "order_column",
       "options": [
@@ -97,7 +106,8 @@
     },
     {
       "help_en": "The ascOrder",
-      "help_zh": "The ascOrder",
+      "help_zh": "排序方向。true 表示升序，false 表示降序。默认 false",
+      "importance_score": 0.75,
       "location": "query",
       "name": "asc_order",
       "options": [
@@ -108,9 +118,10 @@
       "type": "bool"
     },
     {
+      "example": "1",
       "help_en": "The pageNumber",
-      "help_zh": "The pageNumber",
-      "importance_score": 0.857142857143,
+      "help_zh": "查询页码，从 1 开始，默认 1",
+      "importance_score": 1.0,
       "location": "query",
       "name": "page_number",
       "options": [
@@ -121,8 +132,9 @@
       "type": "int"
     },
     {
+      "example": "10",
       "help_en": "The pageSize",
-      "help_zh": "The pageSize",
+      "help_zh": "每页条数，须为正整数，默认 10",
       "importance_score": 1.0,
       "location": "query",
       "name": "page_size",
@@ -140,96 +152,137 @@
   "responses": {
     "200": {
       "schema": {
+        "description_zh": "PopResult<ListJobInfoDTO<SimilarJobInfo>>",
         "properties": {
           "data": {
             "backendName": "data",
+            "description_zh": "匹配的作业列表及分页信息",
             "properties": {
               "jobInfoList": {
                 "backendName": "jobInfoList",
+                "description_zh": "本页的相似作业",
                 "itemName": "jobInfoList",
                 "items": {
                   "properties": {
                     "cu": {
                       "backendName": "cu",
+                      "description_zh": "综合 CPU 和内存用量折算的 CU 时，保留两位小数。两种用量均未采集时返回 -1",
+                      "example": "1.00",
                       "format": "double",
                       "type": "number"
                     },
                     "cuUsage": {
                       "backendName": "cuUsage",
+                      "description_zh": "累计 CPU 用量，单位为百分之一核秒。-1 表示该用量未采集",
+                      "example": "360000",
                       "format": "int64",
                       "type": "integer"
                     },
                     "extNodeId": {
                       "backendName": "extNodeId",
+                      "description_zh": "外部调度系统中的节点 ID",
+                      "example": "12345678",
                       "type": "string"
                     },
                     "extNodeName": {
                       "backendName": "extNodeName",
+                      "description_zh": "外部调度系统中的节点名称",
+                      "example": "daily_refresh",
                       "type": "string"
                     },
                     "inputBytes": {
                       "backendName": "inputBytes",
+                      "description_zh": "作业扫描的输入数据量，单位为字节",
+                      "example": "1048576",
                       "format": "double",
                       "type": "number"
                     },
                     "instanceId": {
                       "backendName": "instanceId",
+                      "description_zh": "作业实例 ID",
+                      "example": "20260101000100000abcdef00001",
                       "type": "string"
                     },
                     "jobOwner": {
                       "backendName": "jobOwner",
+                      "description_zh": "提交作业的账号标识",
+                      "example": "ALIYUN$example@example.com",
                       "type": "string"
                     },
                     "jobType": {
                       "backendName": "jobType",
+                      "description_zh": "作业类型",
+                      "example": "SQL",
                       "type": "string"
                     },
                     "memoryUsage": {
                       "backendName": "memoryUsage",
+                      "description_zh": "累计内存用量，单位为 MiB·秒。-1 表示该用量未采集",
+                      "example": "14745600",
                       "format": "int64",
                       "type": "integer"
                     },
                     "priority": {
                       "backendName": "priority",
+                      "description_zh": "作业优先级",
+                      "example": "9",
                       "format": "int64",
                       "type": "integer"
                     },
                     "project": {
                       "backendName": "project",
+                      "description_zh": "作业所属的 MaxCompute 项目名称",
+                      "example": "example_project",
                       "type": "string"
                     },
                     "quotaNickname": {
                       "backendName": "quotaNickname",
+                      "description_zh": "作业所在计算 Quota 的名称",
+                      "example": "example_quota",
                       "type": "string"
                     },
                     "quotaType": {
                       "backendName": "quotaType",
+                      "description_zh": "计算 Quota 类型",
+                      "example": "subscription",
                       "type": "string"
                     },
                     "runningTime": {
                       "backendName": "runningTime",
+                      "description_zh": "作业运行时长，单位为秒",
+                      "example": "35",
                       "format": "int64",
                       "type": "integer"
                     },
                     "signature": {
                       "backendName": "signature",
+                      "description_zh": "用于识别相似 SQL 作业的签名",
+                      "example": "a4b7c9d1e2f30456789ab1cd2ef34560",
                       "type": "string"
                     },
                     "status": {
                       "backendName": "status",
+                      "description_zh": "作业状态。terminated 表示正常结束，cancelled 表示已取消，failed 表示失败",
+                      "example": "terminated",
                       "type": "string"
                     },
                     "submittedAtTime": {
                       "backendName": "submittedAtTime",
+                      "description_zh": "作业提交时间，以 Unix 时间戳表示，单位为秒",
+                      "example": "1767225900",
                       "format": "int64",
                       "type": "integer"
                     },
                     "taskName": {
                       "backendName": "taskName",
+                      "description_zh": "MaxCompute 作业内部的任务名称",
+                      "example": "AnonymousSQLTask",
                       "type": "string"
                     },
                     "waitingTime": {
                       "backendName": "waitingTime",
+                      "description_zh": "作业等待时长，单位为秒",
+                      "example": "12",
                       "format": "int64",
                       "type": "integer"
                     }
@@ -240,16 +293,22 @@
               },
               "pageNumber": {
                 "backendName": "pageNumber",
+                "description_zh": "当前页码",
+                "example": "1",
                 "format": "int64",
                 "type": "integer"
               },
               "pageSize": {
                 "backendName": "pageSize",
+                "description_zh": "本次查询使用的每页条数",
+                "example": "10",
                 "format": "int64",
                 "type": "integer"
               },
               "totalCount": {
                 "backendName": "totalCount",
+                "description_zh": "满足条件的作业总数",
+                "example": "24",
                 "format": "int64",
                 "type": "integer"
               }
@@ -258,19 +317,27 @@
           },
           "errorCode": {
             "backendName": "errorCode",
+            "description_zh": "请求失败时返回的错误码",
+            "example": "InvalidArgument",
             "type": "string"
           },
           "errorMsg": {
             "backendName": "errorMsg",
+            "description_zh": "请求失败时返回的错误信息",
+            "example": "The specified parameter is invalid.",
             "type": "string"
           },
           "httpCode": {
             "backendName": "httpCode",
+            "description_zh": "本次请求的 HTTP 状态码",
+            "example": "200",
             "format": "int32",
             "type": "integer"
           },
           "requestId": {
             "backendName": "requestId",
+            "description_zh": "本次 API 请求的唯一标识。排查调用问题时可提供该标识",
+            "example": "0be3e0aa16667684362147582e038f",
             "type": "string"
           }
         },

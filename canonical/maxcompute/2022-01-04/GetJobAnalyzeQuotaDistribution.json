@@ -3,7 +3,7 @@
   "cmd_full_name": "maxcompute get-job-analyze-quota-distribution",
   "cmd_name": "get-job-analyze-quota-distribution",
   "deprecated": false,
-  "description_zh": "Get jobanalyzequotadistribution",
+  "description_zh": "查询指定计算 Quota 在某个时点的作业资源分布，分别统计等待和运行作业的数量与 CU。提供作业实例和项目时，可同时查看该作业的占比",
   "kebab_example": "",
   "method": "GET",
   "multi_version": false,
@@ -19,8 +19,9 @@
   },
   "parameters": [
     {
+      "example": "1234567890123456",
       "help_en": "The tenantId",
-      "help_zh": "The tenantId",
+      "help_zh": "MaxCompute 租户 ID。省略时使用请求上下文中的租户",
       "location": "query",
       "name": "tenant_id",
       "options": [
@@ -31,8 +32,9 @@
       "type": "string"
     },
     {
+      "example": "cn-hangzhou",
       "help_en": "The region",
-      "help_zh": "The region",
+      "help_zh": "MaxCompute 地域 ID。省略时使用请求上下文中的地域",
       "location": "query",
       "name": "region",
       "options": [
@@ -43,8 +45,9 @@
       "type": "string"
     },
     {
+      "example": "example_project",
       "help_en": "The project",
-      "help_zh": "The project",
+      "help_zh": "作业所属的 MaxCompute 项目名称。传入 instanceId 时必填",
       "location": "query",
       "name": "project",
       "options": [
@@ -55,8 +58,9 @@
       "type": "string"
     },
     {
+      "example": "20251124000100000abcdef00001",
       "help_en": "The instanceId",
-      "help_zh": "The instanceId",
+      "help_zh": "用于查询资源占比的作业实例 ID。省略时仅返回 Quota 维度的分布",
       "location": "query",
       "name": "instance_id",
       "options": [
@@ -67,8 +71,9 @@
       "type": "string"
     },
     {
+      "example": "1764000000",
       "help_en": "The timestamp",
-      "help_zh": "The timestamp",
+      "help_zh": "要查询的观测时点，以 Unix 时间戳表示，单位为秒。查询过去 45 天内的时点",
       "location": "query",
       "name": "timestamp",
       "options": [
@@ -79,8 +84,9 @@
       "type": "int"
     },
     {
+      "example": "example_quota",
       "help_en": "The quotaNickname",
-      "help_zh": "The quotaNickname",
+      "help_zh": "计算 Quota 的名称",
       "location": "query",
       "name": "quota_nickname",
       "options": [
@@ -97,41 +103,57 @@
   "responses": {
     "200": {
       "schema": {
+        "description_zh": "PopResult<JobAnalyzeQuotaDistribution>",
         "properties": {
           "data": {
             "backendName": "data",
+            "description_zh": "计算 Quota 在观测时点的作业优先级分布",
             "properties": {
               "currentTime": {
                 "backendName": "currentTime",
+                "description_zh": "实际返回数据的采样时点，以 Unix 时间戳表示，单位为秒。按分钟对齐",
+                "example": "1764000000",
                 "format": "int64",
                 "type": "integer"
               },
               "quotaNickname": {
                 "backendName": "quotaNickname",
+                "description_zh": "计算 Quota 的名称",
+                "example": "example_quota",
                 "type": "string"
               },
               "running": {
                 "backendName": "running",
+                "description_zh": "运行作业的资源与数量分布。该状态没有 CU 数据时不返回",
                 "properties": {
                   "currentJob": {
                     "backendName": "currentJob",
+                    "description_zh": "指定作业在该时点的资源信息。仅在传入实例且有该状态的用量时返回",
                     "properties": {
                       "cu": {
                         "backendName": "cu",
+                        "description_zh": "该作业占用的 CU 数量",
+                        "example": "16",
                         "format": "int32",
                         "type": "integer"
                       },
                       "instanceId": {
                         "backendName": "instanceId",
+                        "description_zh": "作业实例 ID，可从作业列表取得",
+                        "example": "20251124000100000abcdef00001",
                         "type": "string"
                       },
                       "percent": {
                         "backendName": "percent",
+                        "description_zh": "该作业的 CU 数量占同一状态合计 CU 的百分比",
+                        "example": "25",
                         "format": "double",
                         "type": "number"
                       },
                       "priority": {
                         "backendName": "priority",
+                        "description_zh": "作业优先级，范围为 0 到 9",
+                        "example": "5",
                         "format": "int32",
                         "type": "integer"
                       }
@@ -140,26 +162,35 @@
                   },
                   "distribution": {
                     "backendName": "distribution",
+                    "description_zh": "按作业优先级拆分的明细",
                     "itemName": "distribution",
                     "items": {
                       "properties": {
                         "cu": {
                           "backendName": "cu",
+                          "description_zh": "该优先级、该状态的作业合计 CU 数量",
+                          "example": "64",
                           "format": "int32",
                           "type": "integer"
                         },
                         "jobCount": {
                           "backendName": "jobCount",
+                          "description_zh": "该优先级、该状态的作业数量",
+                          "example": "5",
                           "format": "int32",
                           "type": "integer"
                         },
                         "percent": {
                           "backendName": "percent",
+                          "description_zh": "该优先级的 CU 数量占同一状态合计 CU 的百分比",
+                          "example": "100",
                           "format": "double",
                           "type": "number"
                         },
                         "priority": {
                           "backendName": "priority",
+                          "description_zh": "作业优先级，范围为 0 到 9",
+                          "example": "5",
                           "format": "int32",
                           "type": "integer"
                         }
@@ -170,11 +201,15 @@
                   },
                   "totalCu": {
                     "backendName": "totalCu",
+                    "description_zh": "该状态的作业合计占用的 CU 数量",
+                    "example": "64",
                     "format": "int32",
                     "type": "integer"
                   },
                   "totalJobCount": {
                     "backendName": "totalJobCount",
+                    "description_zh": "该状态的作业总数",
+                    "example": "5",
                     "format": "int32",
                     "type": "integer"
                   }
@@ -183,26 +218,36 @@
               },
               "waiting": {
                 "backendName": "waiting",
+                "description_zh": "等待作业的资源与数量分布。该状态没有 CU 数据时不返回",
                 "properties": {
                   "currentJob": {
                     "backendName": "currentJob",
+                    "description_zh": "指定作业在该时点的资源信息。仅在传入实例且有该状态的用量时返回",
                     "properties": {
                       "cu": {
                         "backendName": "cu",
+                        "description_zh": "该作业等待分配的 CU 数量",
+                        "example": "4",
                         "format": "int32",
                         "type": "integer"
                       },
                       "instanceId": {
                         "backendName": "instanceId",
+                        "description_zh": "作业实例 ID，可从作业列表取得",
+                        "example": "20251124000100000abcdef00001",
                         "type": "string"
                       },
                       "percent": {
                         "backendName": "percent",
+                        "description_zh": "该作业的 CU 数量占同一状态合计 CU 的百分比",
+                        "example": "25",
                         "format": "double",
                         "type": "number"
                       },
                       "priority": {
                         "backendName": "priority",
+                        "description_zh": "作业优先级，范围为 0 到 9",
+                        "example": "5",
                         "format": "int32",
                         "type": "integer"
                       }
@@ -211,26 +256,35 @@
                   },
                   "distribution": {
                     "backendName": "distribution",
+                    "description_zh": "按作业优先级拆分的明细",
                     "itemName": "distribution",
                     "items": {
                       "properties": {
                         "cu": {
                           "backendName": "cu",
+                          "description_zh": "该优先级、该状态的作业合计 CU 数量",
+                          "example": "16",
                           "format": "int32",
                           "type": "integer"
                         },
                         "jobCount": {
                           "backendName": "jobCount",
+                          "description_zh": "该优先级、该状态的作业数量",
+                          "example": "3",
                           "format": "int32",
                           "type": "integer"
                         },
                         "percent": {
                           "backendName": "percent",
+                          "description_zh": "该优先级的 CU 数量占同一状态合计 CU 的百分比",
+                          "example": "100",
                           "format": "double",
                           "type": "number"
                         },
                         "priority": {
                           "backendName": "priority",
+                          "description_zh": "作业优先级，范围为 0 到 9",
+                          "example": "5",
                           "format": "int32",
                           "type": "integer"
                         }
@@ -241,11 +295,15 @@
                   },
                   "totalCu": {
                     "backendName": "totalCu",
+                    "description_zh": "该状态的作业合计等待分配的 CU 数量",
+                    "example": "16",
                     "format": "int32",
                     "type": "integer"
                   },
                   "totalJobCount": {
                     "backendName": "totalJobCount",
+                    "description_zh": "该状态的作业总数",
+                    "example": "3",
                     "format": "int32",
                     "type": "integer"
                   }
@@ -257,19 +315,27 @@
           },
           "errorCode": {
             "backendName": "errorCode",
+            "description_zh": "请求失败时返回的错误码",
+            "example": "InvalidArgument",
             "type": "string"
           },
           "errorMsg": {
             "backendName": "errorMsg",
+            "description_zh": "请求失败时返回的错误信息",
+            "example": "The specified parameter is invalid.",
             "type": "string"
           },
           "httpCode": {
             "backendName": "httpCode",
+            "description_zh": "本次请求的 HTTP 状态码",
+            "example": "200",
             "format": "int32",
             "type": "integer"
           },
           "requestId": {
             "backendName": "requestId",
+            "description_zh": "本次 API 请求的唯一标识。排查调用问题时可提供该标识",
+            "example": "0be3e0aa16667684362147582e038f",
             "type": "string"
           }
         },

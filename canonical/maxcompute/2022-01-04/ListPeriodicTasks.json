@@ -4,7 +4,7 @@
   "cmd_name": "list-periodic-tasks",
   "deprecated": false,
   "description_en": "查看周期性任务列表",
-  "description_zh": "查看周期性任务列表",
+  "description_zh": "分页查询项目内的周期调度任务，支持按 Schema、任务名称前缀和状态筛选。需要查看调度配置时，使用返回的任务名称调用 GetPeriodicTask",
   "kebab_example": "",
   "method": "GET",
   "multi_version": false,
@@ -21,8 +21,9 @@
   },
   "parameters": [
     {
+      "example": "example_project",
       "help_en": "The project",
-      "help_zh": "The project",
+      "help_zh": "MaxCompute 项目名称",
       "importance_score": 1.0,
       "location": "path",
       "name": "project",
@@ -34,9 +35,10 @@
       "type": "string"
     },
     {
+      "example": "default",
       "help_en": "The schema",
-      "help_zh": "The schema",
-      "importance_score": 0.166666666667,
+      "help_zh": "周期任务所在的 Schema 名称。不传时，按项目级作用域查询",
+      "importance_score": 0.857142857143,
       "location": "query",
       "name": "schema",
       "options": [
@@ -47,8 +49,10 @@
       "type": "string"
     },
     {
+      "example": "daily_",
       "help_en": "The taskNamePrefix",
-      "help_zh": "The taskNamePrefix",
+      "help_zh": "任务名称前缀，仅支持字母、数字和下划线",
+      "importance_score": 0.714285714286,
       "location": "query",
       "name": "task_name_prefix",
       "options": [
@@ -59,8 +63,10 @@
       "type": "string"
     },
     {
+      "example": "ACTIVE",
       "help_en": "The status",
-      "help_zh": "The status",
+      "help_zh": "按任务状态筛选。ACTIVE 表示已启用，PAUSED 表示已暂停。不传时不按状态筛选",
+      "importance_score": 0.714285714286,
       "location": "query",
       "name": "status",
       "options": [
@@ -71,8 +77,10 @@
       "type": "string"
     },
     {
+      "example": "createTime",
       "help_en": "The sortField",
-      "help_zh": "The sortField",
+      "help_zh": "排序字段。可选 createTime 和 lastModifiedTime，分别按任务创建和最近修改排序",
+      "importance_score": 0.714285714286,
       "location": "query",
       "name": "sort_field",
       "options": [
@@ -84,7 +92,8 @@
     },
     {
       "help_en": "The order",
-      "help_zh": "The order",
+      "help_zh": "排序方向。true 表示升序，false 表示降序，默认 false。指定 sortField 时生效",
+      "importance_score": 0.714285714286,
       "location": "query",
       "name": "order",
       "options": [
@@ -95,8 +104,10 @@
       "type": "bool"
     },
     {
+      "example": "ZXhhbXBsZV9wYWdlXzI%3D",
       "help_en": "The marker",
-      "help_zh": "The marker",
+      "help_zh": "分页游标。首次查询不传，后续传入上一页响应中的 marker",
+      "importance_score": 0.714285714286,
       "location": "query",
       "name": "marker",
       "options": [
@@ -107,8 +118,9 @@
       "type": "string"
     },
     {
+      "example": "10",
       "help_en": "The maxItem",
-      "help_zh": "The maxItem",
+      "help_zh": "每页最多返回的条数。默认 10，取值范围为 1 到 100",
       "importance_score": 1.0,
       "location": "query",
       "name": "max_item",
@@ -126,39 +138,54 @@
   "responses": {
     "200": {
       "schema": {
+        "description_zh": "PopResult<ListResultDTO<PeriodicTaskDTO, MarkerPageInfo>>",
         "properties": {
           "data": {
             "backendName": "data",
+            "description_zh": "周期调度任务列表及分页信息",
             "properties": {
               "dataList": {
                 "backendName": "dataList",
+                "description_zh": "本页的周期调度任务",
                 "itemName": "dataList",
                 "items": {
                   "properties": {
                     "createdTime": {
                       "backendName": "createdTime",
+                      "description_zh": "任务创建时间，以 Unix 时间戳表示，单位为秒。时间缺失时返回 0",
+                      "example": "1767225600",
                       "format": "int64",
                       "type": "integer"
                     },
                     "id": {
                       "backendName": "id",
+                      "description_zh": "周期任务 ID",
+                      "example": "task_example_01",
                       "type": "string"
                     },
                     "lastModifiedTime": {
                       "backendName": "lastModifiedTime",
+                      "description_zh": "任务最近修改时间，以 Unix 时间戳表示，单位为秒。时间缺失时返回 0",
+                      "example": "1767225660",
                       "format": "int64",
                       "type": "integer"
                     },
                     "name": {
                       "backendName": "name",
+                      "description_zh": "周期任务名称",
+                      "example": "daily_refresh",
                       "type": "string"
                     },
                     "owner": {
                       "backendName": "owner",
+                      "description_zh": "创建周期任务的账号标识",
+                      "example": "ALIYUN$example@example.com",
                       "type": "string"
                     },
                     "status": {
                       "backendName": "status",
+                      "description_zh": "周期任务状态。ACTIVE 表示已启用，PAUSED 表示已暂停",
+                      "example": "ACTIVE",
                       "type": "string"
                     }
                   },
@@ -168,10 +195,14 @@
               },
               "marker": {
                 "backendName": "marker",
+                "description_zh": "下一页的分页游标。继续查询时传回请求中的 marker。没有下一页时为空或不返回",
+                "example": "ZXhhbXBsZV9wYWdlXzI%3D",
                 "type": "string"
               },
               "maxItem": {
                 "backendName": "maxItem",
+                "description_zh": "本次查询使用的每页最大条数",
+                "example": "10",
                 "format": "int32",
                 "type": "integer"
               }
@@ -180,19 +211,27 @@
           },
           "errorCode": {
             "backendName": "errorCode",
+            "description_zh": "请求失败时返回的错误码",
+            "example": "InvalidArgument",
             "type": "string"
           },
           "errorMsg": {
             "backendName": "errorMsg",
+            "description_zh": "请求失败时返回的错误信息",
+            "example": "The specified parameter is invalid.",
             "type": "string"
           },
           "httpCode": {
             "backendName": "httpCode",
+            "description_zh": "本次请求的 HTTP 状态码",
+            "example": "200",
             "format": "int32",
             "type": "integer"
           },
           "requestId": {
             "backendName": "requestId",
+            "description_zh": "本次 API 请求的唯一标识。排查调用问题时可提供该标识",
+            "example": "0be3e0aa16667684362147582e038f",
             "type": "string"
           }
         },

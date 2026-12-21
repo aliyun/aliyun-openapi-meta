@@ -3,7 +3,7 @@
   "cmd_full_name": "maxcompute list-top-job-info",
   "cmd_name": "list-top-job-info",
   "deprecated": false,
-  "description_zh": "List topjobinfo",
+  "description_zh": "在指定时间区间按 CPU、内存或运行耗时查询排名。可按作业实例排名，或按作业签名、外部调度节点分组。查询区间最长为 7 天",
   "kebab_example": "",
   "method": "GET",
   "multi_version": false,
@@ -19,8 +19,9 @@
   },
   "parameters": [
     {
+      "example": "1234567890123456",
       "help_en": "The tenantId",
-      "help_zh": "The tenantId",
+      "help_zh": "MaxCompute 租户 ID。省略时使用请求上下文中的租户",
       "location": "query",
       "name": "tenant_id",
       "options": [
@@ -31,8 +32,9 @@
       "type": "string"
     },
     {
+      "example": "cn-hangzhou",
       "help_en": "The region",
-      "help_zh": "The region",
+      "help_zh": "MaxCompute 地域 ID。省略时使用请求上下文中的地域",
       "location": "query",
       "name": "region",
       "options": [
@@ -43,8 +45,9 @@
       "type": "string"
     },
     {
+      "example": "1764000000",
       "help_en": "The startTime",
-      "help_zh": "The startTime",
+      "help_zh": "查询区间的起始时间，以 Unix 时间戳表示，单位为秒。须为正数且小于 endTime",
       "importance_score": 1.0,
       "location": "query",
       "name": "start_time",
@@ -56,8 +59,9 @@
       "type": "int"
     },
     {
+      "example": "1764003600",
       "help_en": "The endTime",
-      "help_zh": "The endTime",
+      "help_zh": "查询区间的截止时间，以 Unix 时间戳表示，单位为秒。须为正数且大于 startTime",
       "importance_score": 1.0,
       "location": "query",
       "name": "end_time",
@@ -73,7 +77,8 @@
         "type": "string"
       },
       "help_en": "The projectList",
-      "help_zh": "The projectList",
+      "help_zh": "用于筛选的项目名称列表，最多 8 个",
+      "importance_score": 0.055555555556,
       "location": "query",
       "name": "project_list",
       "options": [
@@ -89,8 +94,7 @@
         "type": "string"
       },
       "help_en": "The quotaNicknameList",
-      "help_zh": "The quotaNicknameList",
-      "importance_score": 0.037037037037,
+      "help_zh": "用于筛选的计算 Quota 名称列表，最多 8 个",
       "location": "query",
       "name": "quota_nickname_list",
       "options": [
@@ -102,8 +106,9 @@
       "type": "array"
     },
     {
+      "example": "cpu",
       "help_en": "The metric",
-      "help_zh": "The metric",
+      "help_zh": "排名指标。cpu 表示 CPU 用量，memory 表示内存用量，runningTime 表示运行耗时",
       "importance_score": 1.0,
       "location": "path",
       "name": "metric",
@@ -115,9 +120,10 @@
       "type": "string"
     },
     {
+      "example": "total",
       "help_en": "The type",
-      "help_zh": "The type",
-      "importance_score": 0.555555555556,
+      "help_zh": "分组后的统计方式。total 表示合计，avg 表示平均。请显式传入其中之一",
+      "importance_score": 0.722222222222,
       "location": "query",
       "name": "type",
       "options": [
@@ -128,8 +134,9 @@
       "type": "string"
     },
     {
+      "example": "instance",
       "help_en": "The jobInfoType",
-      "help_zh": "The jobInfoType",
+      "help_zh": "排名对象。instance 按作业实例排名，signature 按作业签名分组，extNodeId 按外部调度节点分组。默认 instance",
       "importance_score": 1.0,
       "location": "query",
       "name": "job_info_type",
@@ -141,8 +148,9 @@
       "type": "string"
     },
     {
+      "example": "5",
       "help_en": "The topN",
-      "help_zh": "The topN",
+      "help_zh": "返回排名靠前的条目数。默认 5",
       "importance_score": 1.0,
       "location": "query",
       "name": "topn",
@@ -160,37 +168,52 @@
   "responses": {
     "200": {
       "schema": {
+        "description_zh": "PopResult<ListTopJobInfoDTO>",
         "properties": {
           "data": {
             "backendName": "data",
+            "description_zh": "指定指标的作业排名及查询口径",
             "properties": {
               "jobInfoType": {
                 "backendName": "jobInfoType",
+                "description_zh": "本次排名采用的对象维度",
+                "example": "instance",
                 "type": "string"
               },
               "metric": {
                 "backendName": "metric",
+                "description_zh": "本次排名采用的指标",
+                "example": "cpu",
                 "type": "string"
               },
               "topJobInfoList": {
                 "backendName": "topJobInfoList",
+                "description_zh": "排名结果列表",
                 "itemName": "topJobInfoList",
                 "items": {
                   "properties": {
                     "id": {
                       "backendName": "id",
+                      "description_zh": "排名对象标识。由 jobInfoType 决定是实例 ID、作业签名还是外部调度节点 ID",
+                      "example": "20251124000100000abcdef00001",
                       "type": "string"
                     },
                     "status": {
                       "backendName": "status",
+                      "description_zh": "作业状态。按实例排名时返回，例如 terminated 表示正常结束",
+                      "example": "terminated",
                       "type": "string"
                     },
                     "valueMap": {
                       "additionalProperties": {
+                        "description_zh": "对应键的指标数值",
+                        "example": "360000",
                         "format": "double",
                         "type": "number"
                       },
                       "backendName": "valueMap",
+                      "description_zh": "指标值映射。耗时排名返回 time，资源用量排名返回 cpu 和 memory",
+                      "example": "{\"cpu\":360000,\"memory\":14745600}",
                       "type": "object"
                     }
                   },
@@ -200,6 +223,8 @@
               },
               "type": {
                 "backendName": "type",
+                "description_zh": "本次查询使用的分组统计方式",
+                "example": "total",
                 "type": "string"
               }
             },
@@ -207,19 +232,27 @@
           },
           "errorCode": {
             "backendName": "errorCode",
+            "description_zh": "请求失败时返回的错误码",
+            "example": "InvalidArgument",
             "type": "string"
           },
           "errorMsg": {
             "backendName": "errorMsg",
+            "description_zh": "请求失败时返回的错误信息",
+            "example": "The specified parameter is invalid.",
             "type": "string"
           },
           "httpCode": {
             "backendName": "httpCode",
+            "description_zh": "本次请求的 HTTP 状态码",
+            "example": "200",
             "format": "int32",
             "type": "integer"
           },
           "requestId": {
             "backendName": "requestId",
+            "description_zh": "本次 API 请求的唯一标识。排查调用问题时可提供该标识",
+            "example": "0be3e0aa16667684362147582e038f",
             "type": "string"
           }
         },
