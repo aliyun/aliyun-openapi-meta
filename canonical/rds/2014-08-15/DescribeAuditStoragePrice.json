@@ -22,23 +22,21 @@
   "parameters": [
     {
       "example": "rm-example",
-      "help_en": "The instance ID. It must be an ApsaraDB RDS for MySQL instance that is owned by or authorized for the current caller. The region is determined by the access domain name. Example: rm-example",
+      "help_en": "The ID of the instance. The instance must be an ApsaraDB RDS for MySQL instance that is owned by or authorized for the current caller. The region is determined by the access domain name. Example: rm-example",
       "help_zh": "实例 ID。必须为当前调用者拥有或获授权访问的 RDS MySQL 实例；地域由访问域名确定。示例：rm-example",
-      "importance_score": 1.0,
       "location": "query",
       "name": "db_instance_id",
       "options": [
         "--db-instance-id"
       ],
       "raw_name": "DBInstanceId",
-      "required": true,
+      "required": false,
       "type": "string"
     },
     {
       "example": "1.5",
       "help_en": "The assumed storage capacity used for estimation, in GB. 1 GB equals 2^30 bytes. Valid values: 0 to 1000000000, with up to 9 decimal places. If this parameter is not specified, the latest billable usage sample is used. If no sample is available, no estimated amount is returned",
       "help_zh": "用于试算的假设存储容量，单位 GB；1 GB=2^30 Bytes。取值0～1000000000，最多9位小数。不传时使用最近可计费用量样本；无样本时不返回估算金额",
-      "importance_score": 1.0,
       "location": "query",
       "maximum": "1000000000",
       "minimum": "0",
@@ -54,7 +52,6 @@
       "example": "720",
       "help_en": "The estimation duration, in hours. Valid values: 1 to 8760. Default value: 24. This parameter specifies the estimation interval assuming constant capacity, not the actual billing cycle",
       "help_zh": "估算时长，单位小时，取值1～8760，默认24。表示容量保持不变时的试算区间，不是实际计费账期",
-      "importance_score": 1.0,
       "location": "query",
       "maximum": "8760",
       "minimum": "1",
@@ -65,6 +62,19 @@
       "raw_name": "EstimateHours",
       "required": false,
       "type": "int"
+    },
+    {
+      "example": "bards",
+      "help_en": "The commodity code of the ApsaraDB RDS instance to be purchased. This parameter and DBInstanceId are mutually exclusive. For the China site, supported values include rds, bards, rords, rds_rordspre_public_cn, and rds_serverless_public_cn. For the international site, the corresponding _intl commodities are supported. Use the actual commodity from the buy page. The account site is determined by the gateway identity",
+      "help_zh": "新购前待购 RDS 商品码。与 DBInstanceId 二选一。国内支持 rds、bards、rords、rds_rordspre_public_cn、rds_serverless_public_cn；国际支持对应 _intl 商品。使用售卖页实际商品，账号站点由网关身份确定",
+      "location": "query",
+      "name": "commodity_code",
+      "options": [
+        "--commodity-code"
+      ],
+      "raw_name": "CommodityCode",
+      "required": false,
+      "type": "string"
     }
   ],
   "pathPattern": "",
@@ -76,7 +86,7 @@
         "properties": {
           "Billable": {
             "backendName": "data.billable",
-            "description_en": "The billing eligibility frozen for the hour to which the sample belongs. This field is returned only when a usage sample exists, and does not represent the current activation status",
+            "description_en": "The billing eligibility frozen for the hour to which the sample belongs. This field is returned only when a usage sample exists and does not indicate the current activation status",
             "description_zh": "采样归属小时冻结的计费资格。仅在存在用量样本时返回，不作为当前开通状态",
             "example": "true",
             "type": "boolean"
@@ -91,14 +101,14 @@
           },
           "Currency": {
             "backendName": "data.currency",
-            "description_en": "The currency of the list price. CNY for the China site and USD for the International site. The currency is determined by the site of the calling account and the actual quote, and is not converted based on the browser language",
+            "description_en": "The currency of the list price. Valid values: CNY for the China site and USD for the international site. The currency is determined by the site of the calling account and the actual quote, and is not converted based on the browser language",
             "description_zh": "目录价币种。国内站 CNY；国际站 USD。由调用账号站点及实际报价确定，不按浏览器语言转换",
             "example": "CNY",
             "type": "string"
           },
           "DBInstanceId": {
             "backendName": "data.dbInstanceId",
-            "description_en": "The ID of the queried instance",
+            "description_en": "The ID of the instance queried in this request",
             "description_zh": "本次查询的实例 ID",
             "example": "rm-example",
             "type": "string"
@@ -113,28 +123,28 @@
           },
           "EstimateSource": {
             "backendName": "data.estimateSource",
-            "description_en": "The source of the estimated capacity. Valid values:\nASSUMED: Uses AssumedStorageGB from the request.\nLATEST_SAMPLE: Uses the latest billable usage sample.\nNONE: No estimated capacity is available, and no cost is returned",
+            "description_en": "The source of the estimated capacity. Valid values:\nASSUMED: Uses the AssumedStorageGB value from the request.\nLATEST_SAMPLE: Uses the latest billable usage sample.\nNONE: No estimated capacity is available, and no cost is returned",
             "description_zh": "估算容量来源。ASSUMED：使用请求中的AssumedStorageGB；LATEST_SAMPLE：使用最近可计费用量样本；NONE：无估算容量，不返回费用",
             "example": "ASSUMED",
             "type": "string"
           },
           "EstimatedCost": {
             "backendName": "data.estimatedCost",
-            "description_en": "The linear estimated cost assuming constant capacity as a decimal string. It is calculated as EstimatedStorageGB × UnitPrice × EstimateHours, and the currency is specified by Currency. This is not a bill or discounted price. This field is omitted if the price is unavailable or no capacity is available",
+            "description_en": "The linear estimated cost assuming constant capacity, represented as a decimal string. The value is calculated as EstimatedStorageGB × UnitPrice × EstimateHours, and the currency is specified by Currency. This is not a bill or discounted price. This field is omitted if the price is unavailable or no capacity is available",
             "description_zh": "容量保持不变时的线性预估费用，十进制字符串。等于EstimatedStorageGB×UnitPrice×EstimateHours，币种为Currency；不是账单或折后价格。价格不可用或没有容量时省略",
             "example": "0.27",
             "type": "string"
           },
           "EstimatedStorageGB": {
             "backendName": "data.estimatedStorageGB",
-            "description_en": "The capacity used for this estimation as a decimal string, in GB. If EstimateSource is ASSUMED, this is the requested value. If EstimateSource is LATEST_SAMPLE, this is BillableStorageBytes divided by 2^30. This field is omitted if no capacity is available",
+            "description_en": "The capacity used for this estimation, represented as a decimal string, in GB. If EstimateSource is ASSUMED, this is the requested value. If EstimateSource is LATEST_SAMPLE, this is BillableStorageBytes divided by 2^30. This field is omitted if no capacity is available",
             "description_zh": "本次用于估算的容量，十进制字符串，单位GB。ASSUMED时为请求值；LATEST_SAMPLE时为BillableStorageBytes/2^30；无容量时省略",
             "example": "1.5",
             "type": "string"
           },
           "HourEndUtc": {
             "backendName": "data.hourEndUtc",
-            "description_en": "The end time of the hour to which the usage belongs, as a UTC UNIX timestamp in seconds",
+            "description_en": "The end time of the hour to which the usage belongs, in UTC UNIX timestamp format, in seconds",
             "description_zh": "用量归属小时结束时间，UTC Unix时间戳，单位秒",
             "example": "1796914800",
             "format": "int64",
@@ -142,7 +152,7 @@
           },
           "HourStartUtc": {
             "backendName": "data.hourStartUtc",
-            "description_en": "The start time of the hour to which the usage belongs, as a UTC UNIX timestamp in seconds",
+            "description_en": "The start time of the hour to which the usage belongs, in UTC UNIX timestamp format, in seconds",
             "description_zh": "用量归属小时开始时间，UTC Unix时间戳，单位秒",
             "example": "1796911200",
             "format": "int64",
@@ -150,35 +160,35 @@
           },
           "PriceStatus": {
             "backendName": "data.priceStatus",
-            "description_en": "The price availability status. Valid values:\nAVAILABLE: The list price is retrieved.\nUNAVAILABLE: The price is temporarily unavailable.\nIf the value is UNAVAILABLE, Currency, UnitPrice, PriceUnit, and EstimatedCost are omitted. A zero price is not returned, and the retrieved usage fields are retained",
+            "description_en": "The availability status of the price. Valid values:\nAVAILABLE: The list price is retrieved.\nUNAVAILABLE: The price is temporarily unavailable. If the value is UNAVAILABLE, Currency, UnitPrice, PriceUnit, and EstimatedCost are omitted. A zero price is not returned, and the retrieved usage fields are retained",
             "description_zh": "价格可用状态。AVAILABLE：目录单价已查得；UNAVAILABLE：价格暂不可用。UNAVAILABLE 时省略 Currency、UnitPrice、PriceUnit 和 EstimatedCost，不返回零价格，已取得的用量字段仍保留",
             "example": "AVAILABLE",
             "type": "string"
           },
           "PriceUnit": {
             "backendName": "data.priceUnit",
-            "description_en": "The unit of the list price. Valid values: CNY/(GBhour) or USD/(GBhour). 1 GB equals 2^30 bytes",
+            "description_en": "The unit of the list price. Valid values: CNY/(GBhour) and USD/(GBhour). 1 GB equals 2^30 bytes",
             "description_zh": "目录单价单位：CNY/(GBhour) 或 USD/(GBhour)。1 GB=2^30 Bytes",
             "example": "CNY/(GB*hour)",
             "type": "string"
           },
           "RegionId": {
             "backendName": "data.regionId",
-            "description_en": "The region where the instance resides. It is consistent with the ApsaraDB RDS regional endpoint accessed in this request",
+            "description_en": "The region where the instance resides. It is consistent with the RDS region endpoint accessed in this request",
             "description_zh": "实例所在地域，与本次访问的 RDS 地域接入点一致",
             "example": "cn-beijing",
             "type": "string"
           },
           "RequestId": {
             "backendName": "requestId",
-            "description_en": "The request ID",
+            "description_en": "The ID of the request. It is used to troubleshoot call issues",
             "description_zh": "请求 ID。用于定位调用问题",
             "example": "00000000-0000-0000-0000-000000000000",
             "type": "string"
           },
           "SampleFinishedAtUtc": {
             "backendName": "data.sampleFinishedAtUtc",
-            "description_en": "The actual completion time of the sampling, as a UTC UNIX timestamp in seconds",
+            "description_en": "The actual completion time of the sampling, in UTC UNIX timestamp format, in seconds",
             "description_zh": "实际采样完成时间，UTC Unix时间戳，单位秒",
             "example": "1796915894",
             "format": "int64",
@@ -186,7 +196,7 @@
           },
           "SampleStartedAtUtc": {
             "backendName": "data.sampleStartedAtUtc",
-            "description_en": "The actual start time of the sampling, as a UTC UNIX timestamp in seconds",
+            "description_en": "The actual start time of the sampling, in UTC UNIX timestamp format, in seconds",
             "description_zh": "实际采样开始时间，UTC Unix时间戳，单位秒",
             "example": "1796915892",
             "format": "int64",
@@ -194,7 +204,7 @@
           },
           "SealedAtUtc": {
             "backendName": "data.sealedAtUtc",
-            "description_en": "The time when the billing for the hour to which the usage belongs is finalized, as a UTC UNIX timestamp in seconds",
+            "description_en": "The time when the billing for the hour to which the usage belongs is sealed, in UTC UNIX timestamp format, in seconds",
             "description_zh": "用量归属小时完成封账的时间，UTC Unix时间戳，单位秒",
             "example": "1796915903",
             "format": "int64",
@@ -202,7 +212,7 @@
           },
           "StorageBytes": {
             "backendName": "data.storageBytes",
-            "description_en": "The physical storage bytes of all DATA files in the latest sample. This field is not returned if no sample is available. This is not a cost",
+            "description_en": "The physical storage bytes of all DATA files in the latest sample. This field is not returned if no sample is available. This is not a cost value",
             "description_zh": "最近样本中的全部 DATA 文件物理存储字节数。尚无样本时不返回；不是费用",
             "example": "1073741824",
             "format": "int64",
@@ -210,14 +220,14 @@
           },
           "UnitPrice": {
             "backendName": "data.unitPrice",
-            "description_en": "The list price of SQL analysis storage as a decimal string. For the unit, see PriceUnit. This is not the discounted transaction price",
+            "description_en": "The list price of SQL analysis storage, represented as a decimal string. For the unit, see PriceUnit. This is not the discounted transaction price",
             "description_zh": "SQL分析存储目录单价，十进制字符串；单位见 PriceUnit，不是折后成交价",
             "example": "0.00025",
             "type": "string"
           },
           "UsageStatus": {
             "backendName": "data.usageStatus",
-            "description_en": "The usage sample status. Valid values:\nPENDING: No sample has been collected.\nCURRENT: The latest sample.\nSTALE: The latest sample has expired.\nPENDING does not indicate zero usage",
+            "description_en": "The status of the usage sample. Valid values:\nPENDING: No sample has been collected.\nCURRENT: The latest sample.\nSTALE: The latest sample has expired.\nA PENDING status does not indicate zero usage",
             "description_zh": "用量样本状态。PENDING：尚未采集到样本；CURRENT：最近样本；STALE：最近样本已过期。PENDING 不是零用量",
             "example": "CURRENT",
             "type": "string"
