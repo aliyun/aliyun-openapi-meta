@@ -3,7 +3,7 @@
   "cmd_full_name": "wyota list-user-invitation-codes",
   "cmd_name": "list-user-invitation-codes",
   "deprecated": false,
-  "description_en": "Performs a paging query for user-specific terminal management invitation codes under the current Alibaba Cloud account to check the usage status, validity period, and attached terminals of specified invitation codes",
+  "description_en": "Performs a paging query for user-specific terminal management invitation codes under the current Alibaba Cloud account to check the usage status, validity period, and bound terminals of a specified invitation code",
   "description_zh": "分页查询当前阿里云账号下的用户专属终端纳管邀请码，查看指定邀请码的使用状态、有效期和绑定终端",
   "kebab_example": "aliyun wyota list-user-invitation-codes --search-keyword user-001 --end-user-id user-001 --user-name '小云' --invitation-code 01234567 --terminal-group-id tg-example --status USED --page-number 1 --page-size 20 --api-version 2021-04-20 --region cn-hangzhou",
   "method": "POST",
@@ -24,7 +24,7 @@
   "parameters": [
     {
       "example": "user-001",
-      "help_en": "Specifies the keyword for exact match against the invitation code or the user logon name EndUserId. Leading and trailing whitespaces are removed",
+      "help_en": "Specifies the keyword for exact matching of the invitation code or the user logon name EndUserId. Leading and trailing whitespaces are removed",
       "help_zh": "精确匹配邀请码或用户登录名 EndUserId。首尾空白会被去除",
       "location": "formData",
       "name": "search_keyword",
@@ -76,7 +76,7 @@
     },
     {
       "example": "tg-example",
-      "help_en": "Filters the results by the ID of the terminal group to which the invitation code belongs",
+      "help_en": "Filters by the ID of the terminal group to which the invitation code belongs",
       "help_zh": "按邀请码所属的终端分组 ID 筛选",
       "location": "formData",
       "name": "terminal_group_id",
@@ -89,7 +89,7 @@
     },
     {
       "example": "USED",
-      "help_en": "The usage status used to filter the results. ACTIVE indicates that the binding is not completed, and USED indicates that the binding is completed. To determine whether the code has expired, read the Expired field",
+      "help_en": "Filters by usage status. ACTIVE indicates that the binding is not completed, and USED indicates that the binding is completed. To determine whether the code has expired, read Expired",
       "help_zh": "按使用状态筛选。ACTIVE 表示尚未完成绑定，USED 表示已完成绑定。判断是否到期请读取 Expired",
       "location": "formData",
       "name": "status",
@@ -101,10 +101,35 @@
       "type": "string"
     },
     {
+      "example": "AD",
+      "help_en": "Filters by account type. Valid values: SIMPLE (convenience account) and AD (enterprise AD domain account). If this parameter is not specified, no filtering is performed",
+      "help_zh": "按账号类型筛选，取值 SIMPLE（便捷账号）或 AD（企业 AD 域账号）；不传则不过滤",
+      "location": "formData",
+      "name": "user_type",
+      "options": [
+        "--user-type"
+      ],
+      "raw_name": "UserType",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "example": "corp.example.com",
+      "help_en": "Filters by enterprise AD domain name (applicable only to AD accounts). If this parameter is not specified, no filtering is performed",
+      "help_zh": "按企业 AD 域名筛选（仅 AD 账号适用）；不传则不过滤",
+      "location": "formData",
+      "name": "ad_domain",
+      "options": [
+        "--ad-domain"
+      ],
+      "raw_name": "AdDomain",
+      "required": false,
+      "type": "string"
+    },
+    {
       "example": "1",
       "help_en": "The page number. Pages start from 1. Default value: 1",
       "help_zh": "页码，从 1 开始，默认值为 1",
-      "importance_score": 1.0,
       "location": "formData",
       "name": "page_number",
       "options": [
@@ -118,7 +143,6 @@
       "example": "20",
       "help_en": "The number of entries to return on each page. Valid values: 1 to 100. Default value: 20",
       "help_zh": "每页返回的记录数，取值为 1 至 100，默认值为 20",
-      "importance_score": 1.0,
       "location": "formData",
       "name": "page_size",
       "options": [
@@ -162,9 +186,18 @@
               "description_en": "A user-specific invitation code record",
               "description_zh": "一条用户专属邀请码记录",
               "properties": {
+                "AdDomain": {
+                  "backendName": "adDomain",
+                  "description_en": "The enterprise AD domain name. This field is empty for convenience accounts",
+                  "description_zh": "企业 AD 域名；便捷账号为空",
+                  "example": "corp.example.com",
+                  "title_en": "企业 AD 域名",
+                  "title_zh": "企业 AD 域名",
+                  "type": "string"
+                },
                 "BindTime": {
                   "backendName": "bindTime",
-                  "description_en": "The time when the binding of the code was completed, including the time zone offset. This field is empty if the binding is not completed",
+                  "description_en": "The time when the binding of the code is completed, including the time zone offset. This field is empty if the binding is not completed",
                   "description_zh": "该码完成绑定的时间，含时区偏移。尚未完成绑定时为空",
                   "example": "2026-10-15T08:05:00.000+00:00",
                   "type": "string"
@@ -185,7 +218,7 @@
                 },
                 "Expired": {
                   "backendName": "expired",
-                  "description_en": "The expiration flag determined by the server. A value of true indicates that the code has expired. A value of false indicates that the code has not expired or is permanently valid. To determine the binding result, you must also read the Status field",
+                  "description_en": "The expiration flag determined by the server. true indicates that the code has expired. false indicates that the code has not expired or is permanently valid. To determine the binding result, you must also read Status",
                   "description_zh": "服务端判断的到期标记。true 表示已到期，false 表示尚未到期或永久有效。判断绑定结果还需读取 Status",
                   "example": "false",
                   "type": "boolean"
@@ -239,9 +272,18 @@
                   "example": "user-001（小云）",
                   "type": "string"
                 },
+                "UserType": {
+                  "backendName": "userType",
+                  "description_en": "The account type. Valid values: SIMPLE (convenience account) and AD (enterprise AD domain account)",
+                  "description_zh": "账号类型，取值 SIMPLE（便捷账号）或 AD（企业 AD 域账号）",
+                  "example": "AD",
+                  "title_en": "用户类型",
+                  "title_zh": "用户类型",
+                  "type": "string"
+                },
                 "Uuid": {
                   "backendName": "uuid",
-                  "description_en": "The UUID of the terminal that has occupied or redeemed the code. An empty value indicates that no device currently occupies the code. If a value is present, check the Status field to determine whether the binding is completed",
+                  "description_en": "The UUID of the terminal that occupies or has redeemed the code. An empty value indicates that no device currently occupies the code. If a value is present, check Status to determine whether the binding is completed",
                   "description_zh": "占用或已兑换该码的终端 UUID。为空表示当前没有设备占用，有值时请结合 Status 判断是否已完成绑定",
                   "example": "00000000-0000-4000-8000-000000000002",
                   "type": "string"
@@ -269,7 +311,7 @@
           },
           "IsVip": {
             "backendName": "isVip",
-            "description_en": "A reserved field in the paginated response. This operation does not set this value. Use Status, Expired, and Uuid to determine the status of the invitation code",
+            "description_en": "A reserved field in the paginated response. This value is not set in this operation. Use Status, Expired, and Uuid to determine the invitation code status",
             "description_zh": "分页响应的保留字段，本接口未设置该值。请使用 Status、Expired 和 Uuid 判断邀请码状态",
             "example": "0",
             "format": "int32",
@@ -284,14 +326,14 @@
           },
           "RequestId": {
             "backendName": "requestId",
-            "description_en": "The unique identifier of the request, which can be used to locate the call log",
+            "description_en": "The unique identifier of the request, which can be used to locate call logs",
             "description_zh": "本次请求的唯一标识，可用于定位调用日志",
             "example": "00000000-0000-4000-8000-000000000001",
             "type": "string"
           },
           "Success": {
             "backendName": "success",
-            "description_en": "Indicates whether the query was successful. A value of true indicates success. A value of false indicates failure",
+            "description_en": "Indicates whether the query is successful. true indicates success. false indicates failure",
             "description_zh": "查询是否成功。true 表示成功，false 表示失败",
             "example": "true",
             "type": "boolean"

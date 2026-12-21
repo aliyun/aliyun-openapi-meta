@@ -24,7 +24,7 @@
   "parameters": [
     {
       "example": "user-001",
-      "help_en": "The logon identifier (EndUserId) of a single user, used for compatibility with single-user creation. You must specify either this parameter or EndUserIds, but not both. If neither is specified, PARAMETER_MISSING is returned. If both are specified, PARAM_ERROR is returned",
+      "help_en": "The logon identifier (EndUserId) of a single user, used for single-user creation compatibility. You must specify either this parameter or EndUserIds, but not both. If neither is specified, PARAMETER_MISSING is returned. If both are specified, PARAM_ERROR is returned",
       "help_zh": "单个用户的登录标识（EndUserId），用于兼容单用户创建。与 EndUserIds 二选一，不能同时传入；两者均未传入时返回 PARAMETER_MISSING。同时传入返回 PARAM_ERROR",
       "location": "formData",
       "name": "end_user_id",
@@ -39,7 +39,7 @@
       "element": {
         "type": "string"
       },
-      "help_en": "The array of user logon identifiers (EndUserIds). You must specify either this parameter or EndUserId. You can specify 1 to 100 unique, non-empty strings at a time, and a code is generated for each user. If any user does not exist, USER_NOT_FOUND is returned. If the array is empty, or contains duplicate items, empty items, or non-string items, PARAM_ERROR is returned",
+      "help_en": "The array of user logon identifiers (EndUserIds). You must specify either this parameter or EndUserId. You can specify 1 to 100 unique, non-empty strings at a time, and one code is generated for each user. If any user does not exist, USER_NOT_FOUND is returned. If the array is empty, or contains duplicate items, empty items, or non-string items, PARAM_ERROR is returned",
       "help_zh": "用户登录标识（EndUserId）数组，与 EndUserId 二选一。一次传入 1～100 个互不重复的非空字符串，每个用户生成一个码。任一用户不存在时返回 USER_NOT_FOUND；空数组、重复项、空项或非字符串项返回 PARAM_ERROR",
       "location": "formData",
       "name": "end_user_ids",
@@ -66,7 +66,7 @@
     },
     {
       "example": "1440",
-      "help_en": "The validity period of the management code, in minutes. A value of -1 indicates that the code is permanently valid. For values between 60 and 1440, only integer multiples of 60 (1 to 24 hours) are allowed. For values greater than 1440, only integer multiples of 1440 are allowed, up to a maximum of 12960 (2 to 9 days). If any other value is specified, PARAM_ERROR is returned. The server calculates the validity period based on this duration",
+      "help_en": "The validity period of the management code, in minutes. A value of -1 indicates that the code is permanently valid. For values between 60 and 1440, only integer multiples of 60 (1 to 24 hours) are allowed. For values greater than 1440, only integer multiples of 1440 are allowed, up to a maximum of 12960 (2 to 9 days). Other values return PARAM_ERROR. The server calculates the validity period based on this duration",
       "help_zh": "纳管码有效时长，单位为分钟。-1 表示永久有效；60～1440 之间仅允许 60 的整数倍（1～24 小时）；超过 1440 时仅允许 1440 的整数倍，最大 12960（2～9 天）。其他值返回 PARAM_ERROR。服务端按此时长计算有效期",
       "location": "formData",
       "name": "validity_minutes",
@@ -76,6 +76,32 @@
       "raw_name": "ValidityMinutes",
       "required": true,
       "type": "int"
+    },
+    {
+      "example": "AD",
+      "help_en": "The user type. Valid values: SIMPLE (convenience account, default) and AD (enterprise AD domain account)",
+      "help_zh": "用户类型，取值 SIMPLE（便捷账号，默认）或 AD（企业 AD 域账号）",
+      "location": "formData",
+      "name": "user_type",
+      "options": [
+        "--user-type"
+      ],
+      "raw_name": "UserType",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "example": "corp.example.com",
+      "help_en": "Required when UserType is set to AD. Specifies the enterprise AD domain name to which the account belongs. Do not specify this parameter for SIMPLE users",
+      "help_zh": "UserType 为 AD 时必填，指定账号所属的企业 AD 域名；SIMPLE 用户不传",
+      "location": "formData",
+      "name": "ad_domain",
+      "options": [
+        "--ad-domain"
+      ],
+      "raw_name": "AdDomain",
+      "required": false,
+      "type": "string"
     }
   ],
   "pathPattern": "",
@@ -89,7 +115,7 @@
         "properties": {
           "Code": {
             "backendName": "code",
-            "description_en": "The business error code. This field may be empty if the call is successful. If the call fails, a value such as PARAM_ERROR indicates that the parameter value is invalid",
+            "description_en": "The business error code. This field may be empty upon success. Upon failure, a value such as PARAM_ERROR indicates that the parameter value is invalid",
             "description_zh": "业务错误码。成功时可能为空；失败时例如 PARAM_ERROR 表示参数取值不合法",
             "example": "PARAM_ERROR",
             "type": "string"
@@ -101,30 +127,39 @@
             "itemName": "Data",
             "items": {
               "properties": {
+                "AdDomain": {
+                  "backendName": "adDomain",
+                  "description_en": "The enterprise AD domain name. This field is empty for convenience accounts",
+                  "description_zh": "企业 AD 域名；便捷账号为空",
+                  "example": "corp.example.com",
+                  "title_en": "企业 AD 域名",
+                  "title_zh": "企业 AD 域名",
+                  "type": "string"
+                },
                 "BindTime": {
                   "backendName": "bindTime",
-                  "description_en": "The binding time when the terminal uses the code to complete management. This field is empty for a newly created code because it is not yet bound to a terminal",
+                  "description_en": "The binding time when the terminal uses the code to complete management, in ISO 8601 format, UTC time zone, accurate to milliseconds. This field is empty for newly created codes because no terminal is bound yet",
                   "description_zh": "终端使用该码完成纳管的绑定时间，使用 ISO 8601 格式，UTC 时区，精确到毫秒。新建码尚未绑定终端，此字段为空",
                   "example": "null",
                   "type": "string"
                 },
                 "EndUserId": {
                   "backendName": "endUserId",
-                  "description_en": "The logon identifier (EndUserId) of the user corresponding to the management code",
+                  "description_en": "The user logon identifier (EndUserId) corresponding to the management code",
                   "description_zh": "该纳管码对应的用户登录标识（EndUserId）",
                   "example": "user-001",
                   "type": "string"
                 },
                 "ExpireTime": {
                   "backendName": "expireTime",
-                  "description_en": "The expiration time of the management code calculated by the server. This field is empty if the code is permanently valid. To determine whether the code has expired, use the Expired field",
+                  "description_en": "The expiration time of the management code calculated by the server, in ISO 8601 format, UTC time zone, accurate to milliseconds. This field is empty when the code is permanently valid. To check whether the code has expired, use the Expired field",
                   "description_zh": "服务端计算的纳管码到期时间，使用 ISO 8601 格式，UTC 时区，精确到毫秒。永久有效时此字段为空；是否过期请使用 Expired 判断",
                   "example": "null",
                   "type": "string"
                 },
                 "Expired": {
                   "backendName": "expired",
-                  "description_en": "The expiration flag calculated by the server. A value of true indicates that the validity period has expired. A value of false indicates that the code has not expired or is permanently valid. This field is independent of the usage status indicated by Status",
+                  "description_en": "Indicates whether the code has expired as calculated by the server. A value of true indicates that the validity period has expired. A value of false indicates that the code has not expired or is permanently valid. This field is independent of the usage status in the Status field",
                   "description_zh": "服务端计算的是否已过期标记：true 表示有效期已到，false 表示尚未过期或永久有效。与 Status 的使用状态独立",
                   "type": "boolean"
                 },
@@ -144,42 +179,51 @@
                 },
                 "Platform": {
                   "backendName": "platform",
-                  "description_en": "The client type of the bound terminal. This field is empty for a newly created code because it is not yet bound to a terminal",
+                  "description_en": "The client type of the bound terminal. This field is empty for newly created codes because no terminal is bound yet",
                   "description_zh": "已绑定终端的客户端类型。新建码尚未绑定终端，此字段为空",
                   "example": "null",
                   "type": "string"
                 },
                 "Status": {
                   "backendName": "status",
-                  "description_en": "The usage status of the management code. A value of ACTIVE indicates that the code is unused. A value of USED indicates that the code is used. The creation response returns ACTIVE. Expiration does not change the usage status. Use the Expired field to determine whether the code has expired",
+                  "description_en": "The usage status of the management code. Valid values: ACTIVE (unused) and USED (used). The creation response returns ACTIVE. Expiration does not change the usage status. Use the Expired field to check for expiration",
                   "description_zh": "纳管码使用状态：ACTIVE 表示未使用，USED 表示已使用。创建响应为 ACTIVE；过期不会改变使用状态，请使用 Expired 判断",
                   "example": "ACTIVE",
                   "type": "string"
                 },
                 "TerminalGroupId": {
                   "backendName": "terminalGroupId",
-                  "description_en": "The ID of the terminal group specified for the management code",
+                  "description_en": "The ID of the terminal group specified by the management code",
                   "description_zh": "该纳管码指定的终端分组 ID",
                   "example": "tg-example",
                   "type": "string"
                 },
                 "TerminalGroupName": {
                   "backendName": "terminalGroupName",
-                  "description_en": "The display name of the terminal group. This creation operation does not populate this display field, so it may be empty in the creation response",
+                  "description_en": "The display name of the terminal group. This creation operation does not populate this display field, and it may be empty in the creation response",
                   "description_zh": "终端分组展示名称。本创建接口不补全该展示字段，创建响应中可能为空",
                   "example": "null",
                   "type": "string"
                 },
                 "UserName": {
                   "backendName": "userName",
-                  "description_en": "The display name of the user. This creation operation does not populate this display field, so it may be empty in the creation response",
+                  "description_en": "The display name of the user. This creation operation does not populate this display field, and it may be empty in the creation response",
                   "description_zh": "用户展示名称。本创建接口不补全该展示字段，创建响应中可能为空",
                   "example": "null",
                   "type": "string"
                 },
+                "UserType": {
+                  "backendName": "userType",
+                  "description_en": "The account type. Valid values: SIMPLE (convenience account) and AD (enterprise AD domain account)",
+                  "description_zh": "账号类型，取值 SIMPLE（便捷账号）或 AD（企业 AD 域账号）",
+                  "example": "AD",
+                  "title_en": "用户类型",
+                  "title_zh": "用户类型",
+                  "type": "string"
+                },
                 "Uuid": {
                   "backendName": "uuid",
-                  "description_en": "The UUID of the terminal that uses the code to complete management. This field is empty for a newly created code because it is not yet bound to a terminal",
+                  "description_en": "The UUID of the terminal that uses the code to complete management. This field is empty for newly created codes because no terminal is bound yet",
                   "description_zh": "使用该码完成纳管的终端 UUID。新建码尚未绑定终端，此字段为空",
                   "example": "null",
                   "type": "string"
@@ -207,7 +251,7 @@
           },
           "Message": {
             "backendName": "message",
-            "description_en": "The business error message. This field may be empty if the call is successful. If the call fails, this field describes the cause of the error",
+            "description_en": "The business error message. This field may be empty upon success. Upon failure, it describes the cause of the error",
             "description_zh": "业务错误信息。成功时可能为空；失败时用于说明错误原因",
             "example": "PARAM_ERROR",
             "type": "string"
