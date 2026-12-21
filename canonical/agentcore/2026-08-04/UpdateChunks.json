@@ -4,7 +4,7 @@
   "cmd_name": "update-chunks",
   "deprecated": false,
   "description_en": "批量启停 Chunk",
-  "description_zh": "批量启停 Chunk",
+  "description_zh": "同步启停同一资产中 1 至 100 个 Chunk。每项必填 chunkSeq、chunkToken、enabled，序号不得重复，不支持正文。请求开始读取当前已发布结果，校验全部令牌后固定目标；已过期令牌整次返回 Chunk.VersionConflict。已有发布结果且未删除即可启停，包括 PENDING、PROCESSING、FAILED，不等待 FC。期间新结果发布不追随、不回滚，也不追加写后版本冲突；新结果不保证继承并发启停。写入允许部分成功，检查 results 和 failedCount。索引异步同步，检索可能短暂延迟。不调用 FC，不需要 clientToken 或轮询",
   "kebab_example": "",
   "method": "PATCH",
   "multi_version": false,
@@ -23,6 +23,7 @@
   },
   "parameters": [
     {
+      "example": "ws-2f5f9c5a8d0e4c3b",
       "help_en": "由 Magic 从可信网关调用身份解析 tenantId 并校验工作空间归属；知识库在该租户及工作空间内创建或访问，不能仅凭 knowledgeBaseId 跨租户查询",
       "help_zh": "由 Magic 从可信网关调用身份解析 tenantId 并校验工作空间归属；知识库在该租户及工作空间内创建或访问，不能仅凭 knowledgeBaseId 跨租户查询",
       "location": "path",
@@ -35,8 +36,9 @@
       "type": "string"
     },
     {
+      "example": "kb-2f5f9c5a8d0e4c3b",
       "help_en": "知识库 ID",
-      "help_zh": "知识库 ID",
+      "help_zh": "资产所属知识库的唯一标识",
       "location": "path",
       "name": "knowledge_base_id",
       "options": [
@@ -47,8 +49,9 @@
       "type": "string"
     },
     {
+      "example": "asset-001",
       "help_en": "资产 ID",
-      "help_zh": "资产 ID",
+      "help_zh": "待批量更新切片所属资产的稳定标识",
       "location": "path",
       "name": "asset_id",
       "options": [
@@ -66,7 +69,7 @@
               {
                 "example": "1",
                 "help_en": "切片序号",
-                "help_zh": "切片序号",
+                "help_zh": "切片在资产内的逻辑序号，从 1 开始；须与该项 chunkToken 配套回传",
                 "name": "chunk_seq",
                 "options": [
                   "--chunk-seq"
@@ -90,7 +93,7 @@
               {
                 "example": "false",
                 "help_en": "是否启用",
-                "help_zh": "是否启用",
+                "help_zh": "true 启用，false 禁用；仅修改请求开始时确定的已发布结果，索引异步同步，检索可能短暂延迟",
                 "name": "enabled",
                 "options": [
                   "--enabled"
@@ -135,6 +138,8 @@
         "properties": {
           "code": {
             "backendName": "code",
+            "description_zh": "稳定结果码",
+            "example": "SUCCESS",
             "type": "string"
           },
           "data": {
@@ -218,7 +223,12 @@
                             "SUCCEEDED",
                             "FAILED"
                           ],
-                          "example": "ACCEPTED",
+                          "enumValueTitles": {
+                            "ACCEPTED": "已受理（异步编辑中）",
+                            "FAILED": "写入失败",
+                            "SUCCEEDED": "已写入成功"
+                          },
+                          "example": "SUCCEEDED",
                           "title_en": "逐项状态",
                           "title_zh": "逐项状态",
                           "type": "string"
@@ -314,7 +324,16 @@
                   "DELETING",
                   "DELETED"
                 ],
-                "example": "PENDING",
+                "enumValueTitles": {
+                  "COMPLETED": "处理完成",
+                  "DELETED": "已删除",
+                  "DELETING": "删除中",
+                  "FAILED": "处理失败",
+                  "PENDING": "待处理",
+                  "PROCESSING": "处理中",
+                  "UPLOADING": "待上传"
+                },
+                "example": "COMPLETED",
                 "title_en": "处理状态",
                 "title_zh": "处理状态",
                 "type": "string"
@@ -344,15 +363,21 @@
           },
           "httpStatusCode": {
             "backendName": "httpStatusCode",
+            "description_zh": "实际 HTTP 状态码",
+            "example": "200",
             "format": "int32",
             "type": "integer"
           },
           "message": {
             "backendName": "message",
+            "description_zh": "脱敏结果说明",
+            "example": "success",
             "type": "string"
           },
           "requestId": {
             "backendName": "requestId",
+            "description_zh": "请求跟踪标识",
+            "example": "01A00000-0000-0000-0000-000000000001",
             "type": "string"
           },
           "success": {
