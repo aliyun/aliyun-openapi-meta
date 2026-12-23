@@ -3,7 +3,7 @@
   "cmd_full_name": "agentcore update-identity-provider",
   "cmd_name": "update-identity-provider",
   "deprecated": false,
-  "description_en": "Modifies the configuration of a bound identity provider in a specified workspace. DingTalk and Feishu support the login switch, address book synchronization switch, application configuration, and synchronization scope. CustomSSO supports SAML or OIDC login configurations and the login switch. SCIM user synchronization is configured independently. Updates take effect asynchronously. You can query the status by calling GetIdentityProvider",
+  "description_en": "Updates the bound DingTalk, Lark, WeCom, or custom identity provider in a specified workspace. The update takes effect asynchronously. Call GetIdentityProvider to query the processing result",
   "description_zh": "更新指定工作空间中已绑定的钉钉、飞书、企业微信或自定义身份源。更新异步生效，请调用 GetIdentityProvider 查询处理结果",
   "kebab_example": "aliyun agentcore update-identity-provider --workspace-id ws-example --identity-provider-type CustomSSO --region cn-hangzhou",
   "method": "PUT",
@@ -43,8 +43,8 @@
         "CustomSSO"
       ],
       "example": "CustomSSO",
-      "help_en": "General CRUD operations support DingTalk, Feishu, and CustomSSO. SP queries support only CustomSSO. The SCIM path uses the CustomSSO shared pool",
-      "help_zh": "通用 CRUD 支持 DingTalk、Feishu、CustomSSO；SP 查询仅支持 CustomSSO。SCIM 路径固定使用 CustomSSO 共享池",
+      "help_en": "The type of the external identity provider. DingTalk indicates DingTalk, Feishu indicates Lark, WeCom indicates WeCom, and CustomSSO indicates custom single sign-on",
+      "help_zh": "外部身份源类型。DingTalk 表示钉钉，Feishu 表示飞书，WeCom 表示企业微信，CustomSSO 表示自定义单点登录",
       "location": "path",
       "name": "identity_provider_type",
       "options": [
@@ -57,8 +57,8 @@
     {
       "fields": [
         {
-          "help_en": "Do not pass true during CustomSSO initialization. A valid SAML configuration must be saved before enabling. Disabling it does not delete the configuration. In the event of an asynchronous failure, this expected value does not indicate that it has taken effect upstream",
-          "help_zh": "CustomSSO 初始化时不传 true；启用前须保存有效 SAML 配置。关闭不删除配置。异步失败时该期望值不代表上游已生效",
+          "help_en": "Specifies whether to allow members to log on through the configured identity provider. Before you enable CustomSSO, you must save a valid SAML or OIDC configuration. Disabling logon retains the existing configuration and does not disable SCIM synchronization. If an asynchronous failure occurs, this expected value does not indicate that the change has taken effect on the upstream side",
+          "help_zh": "是否允许成员通过已配置的身份源登录。CustomSSO 启用前须保存有效的 SAML 或 OIDC 配置。关闭登录保留已有配置，不等于停用 SCIM 同步。异步失败时该期望值不代表上游已生效",
           "name": "login_enabled",
           "options": [
             "--login-enabled"
@@ -72,8 +72,8 @@
           "fields": [
             {
               "example": "1000001",
-              "help_en": "The self-built application identifier used by WeCom. The merged WeCom configuration must contain this item. If omitted, the saved value is retained",
-              "help_zh": "WeCom 使用的自建应用标识。合并后的 WeCom 配置须包含此项。省略保留已保存值",
+              "help_en": "The AgentId on the details page of the WeCom self-built application. Pass it as a string. If you omit this parameter, the saved value is used",
+              "help_zh": "企业微信自建应用详情页的 AgentId，以字符串传入。省略时沿用已保存的值",
               "name": "agent_id",
               "options": [
                 "--agent-id"
@@ -120,8 +120,8 @@
             },
             {
               "example": "example-callback-token",
-              "help_en": "The signature verification token for the WeCom address book event server. When WeCom incremental synchronization is enabled, the merged configuration must contain this item. If omitted, the saved value is retained. It is sensitive input and is not echoed in the response",
-              "help_zh": "企微通讯录事件服务器的签名校验 Token。启用企微增量同步时，合并后的配置须包含此项。省略保留已保存值。敏感输入，响应不回显",
+              "help_en": "When you configure incremental synchronization, enter the token of the WeCom address book event receiving server to verify the callback signature. If you omit this parameter, the saved value is used. The response does not echo this value",
+              "help_zh": "配置增量同步时，填写企业微信通讯录事件接收服务器的 Token，用于校验回调签名。省略时沿用已保存的值。响应不回显",
               "name": "callback_token",
               "options": [
                 "--callback-token"
@@ -132,8 +132,8 @@
             },
             {
               "example": "example-contact-sync-secret",
-              "help_en": "The secret for WeCom address book synchronization. The merged WeCom configuration must contain this item. If omitted, the saved value is retained. It is sensitive input and is not echoed in the response",
-              "help_zh": "企微通讯录同步的密钥。合并后的 WeCom 配置须包含此项。省略保留已保存值。敏感输入，响应不回显",
+              "help_en": "The secret in \"Management Tools > Address Book Synchronization\" of WeCom. Configure it separately from the secret of the self-built application. If you omit this parameter, the saved value is used. The response does not echo this value",
+              "help_zh": "企业微信「管理工具 > 通讯录同步」中的 Secret，与自建应用的 Secret 分开配置。省略时沿用已保存的值。响应不回显",
               "name": "contact_sync_secret",
               "options": [
                 "--contact-sync-secret"
@@ -144,8 +144,8 @@
             },
             {
               "example": "dingexamplecorpid01",
-              "help_en": "The DingTalk enterprise CorpId. It can be omitted during an update to retain the saved value. The merged DingTalk configuration of the old and new values must contain this item",
-              "help_zh": "钉钉企业 CorpId。更新时可省略并保留已保存值；新旧值合并后的钉钉配置须包含此项",
+              "help_en": "The enterprise ID of DingTalk or WeCom. If you omit this parameter, the saved value is used. The merged configuration must include this field",
+              "help_zh": "钉钉或企业微信的企业 ID。省略时沿用已保存的值，合并后的配置须包含此项",
               "name": "corp_id",
               "options": [
                 "--corp-id"
@@ -156,8 +156,8 @@
             },
             {
               "example": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopq",
-              "help_en": "The 43-character message encryption key for the WeCom address book event server. When WeCom incremental synchronization is enabled, the merged configuration must contain this item. If omitted, the saved value is retained. It is sensitive input and is not echoed in the response",
-              "help_zh": "企微通讯录事件服务器的 43 位消息加密密钥。启用企微增量同步时，合并后的配置须包含此项。省略保留已保存值。敏感输入，响应不回显",
+              "help_en": "When you configure incremental synchronization, enter the 43-character EncodingAESKey in the same server configuration to decrypt callback messages. If you omit this parameter, the saved value is used. The response does not echo this value",
+              "help_zh": "配置增量同步时，填写同一服务器配置中的 43 位 EncodingAESKey，用于解密回调消息。省略时沿用已保存的值。响应不回显",
               "name": "encoding_aes_key",
               "options": [
                 "--encoding-aes-key"
@@ -180,8 +180,8 @@
             },
             {
               "example": "https://proxy.example.com",
-              "help_en": "The HTTP or HTTPS URL of the customer's self-built proxy, which is used to call the WeCom API. The merged WeCom configuration must contain this item. If omitted, the saved value is retained",
-              "help_zh": "客户自建代理的 HTTP 或 HTTPS 地址，用于调用企微 API。合并后的 WeCom 配置须包含此项。省略保留已保存值",
+              "help_en": "The HTTP or HTTPS base URL used to proxy WeCom API requests. Use HTTPS, such as https://proxy.example.com. Do not enter the address book callback path. If you omit this parameter, the saved value is used",
+              "help_zh": "代理企业微信 API 请求的 HTTP 或 HTTPS 基础地址，建议使用 HTTPS，例如 `https://proxy.example.com`。请勿填写通讯录回调路径。省略时沿用已保存的值",
               "name": "proxy_url",
               "options": [
                 "--proxy-url"
@@ -203,8 +203,8 @@
               "type": "string"
             }
           ],
-          "help_en": "The vendor configurations for DingTalk and Feishu support partial updates: omitted fields retain their saved values, and submitted values cannot be null, empty strings, or blank strings. The complete configuration is verified after merging. CustomSSO updates use protocol and saml, and do not accept this field. The return value does not contain vendor keys",
-          "help_zh": "DingTalk、Feishu 的厂商配置支持部分更新：省略字段保留已保存值，提交值不得为 null、空串或空白串，合并后校验完整配置。CustomSSO 更新使用 protocol、saml，不接受此字段；返回值不含厂商密钥",
+          "help_en": "The vendor configurations for DingTalk, Lark, and WeCom support partial updates. Omitted fields retain the saved values. The submitted values must not be null, empty strings, or blank strings. The complete configuration is verified after merging. CustomSSO updates use the protocol and the corresponding saml or oidc configuration and do not accept this field. The response does not contain vendor keys",
+          "help_zh": "DingTalk、Feishu、WeCom 的厂商配置支持部分更新：省略字段保留已保存值，提交值不得为 null、空串或空白串，合并后校验完整配置。CustomSSO 更新使用 protocol 及对应的 saml 或 oidc 配置，不接受此字段；返回值不含厂商密钥",
           "name": "metadata",
           "options": [
             "--metadata"
@@ -217,8 +217,8 @@
           "fields": [
             {
               "example": "https://idp.example.com/authorize",
-              "help_en": "The absolute HTTPS URL required in manual mode. Do not specify this parameter in discovery mode",
-              "help_zh": "手填模式必填的绝对 HTTPS URL；Discovery 模式不填写",
+              "help_en": "The authorization endpoint",
+              "help_zh": "授权端点",
               "name": "authorization_endpoint",
               "options": [
                 "--authorization-endpoint"
@@ -235,8 +235,8 @@
                 "none"
               ],
               "example": "client_secret_post",
-              "help_en": "The default value is client_secret_post. If the value is none, PKCE must be enabled",
-              "help_zh": "默认 client_secret_post；none 必须开启 PKCE",
+              "help_en": "The client authentication method",
+              "help_zh": "客户端认证方式",
               "name": "client_auth_method",
               "options": [
                 "--client-auth-method"
@@ -247,8 +247,8 @@
             },
             {
               "example": "example-client",
-              "help_en": "The client identifier registered in the external IdP, which is different from the Matrix client. In-place replacement is not supported after configuration",
-              "help_zh": "外部 IdP 中注册的客户端标识，区别于 Matrix 客户端；配置后不支持原地更换",
+              "help_en": "The client ID of the external IdP",
+              "help_zh": "外部 IdP Client ID",
               "name": "client_id",
               "options": [
                 "--client-id"
@@ -259,8 +259,8 @@
             },
             {
               "example": "-----BEGIN PRIVATE KEY-----\\nEXAMPLE_ONLY_REPLACE_WITH_YOUR_PKCS8_PRIVATE_KEY\\n-----END PRIVATE KEY-----",
-              "help_en": "The private key required for private_key_jwt authentication. If omitted during an update, the original value is retained. The value is not echoed in the response",
-              "help_zh": "private_key_jwt 认证必需的私钥；更新省略保留原值，响应不回显",
+              "help_en": "The external client private key",
+              "help_zh": "外部客户端私钥",
               "name": "client_private_key",
               "options": [
                 "--client-private-key"
@@ -271,8 +271,8 @@
             },
             {
               "example": "example-client-secret-not-for-production",
-              "help_en": "Required for post or basic authentication. If omitted during an update, the original value is retained. Blank or fully asterisk-masked values are not accepted. The value is not echoed in the response",
-              "help_zh": "post/basic 认证必需；更新省略保留原值，不接受空白或全星号掩码，响应不回显",
+              "help_en": "The external client secret",
+              "help_zh": "外部客户端密钥",
               "name": "client_secret",
               "options": [
                 "--client-secret"
@@ -283,8 +283,8 @@
             },
             {
               "example": "https://idp.example.com/.well-known/openid-configuration",
-              "help_en": "The absolute HTTPS discovery endpoint. This parameter is mutually exclusive with manually entered endpoints",
-              "help_zh": "绝对 HTTPS Discovery 地址；与手填端点互斥",
+              "help_en": "The OIDC Discovery URL",
+              "help_zh": "OIDC Discovery 地址",
               "name": "discovery_endpoint",
               "options": [
                 "--discovery-endpoint"
@@ -295,8 +295,8 @@
             },
             {
               "example": "https://idp.example.com",
-              "help_en": "The absolute HTTPS issuer of the external IdP. In-place replacement is not supported after configuration",
-              "help_zh": "外部 IdP 的绝对 HTTPS Issuer；配置后不支持原地更换",
+              "help_en": "OIDC Issuer",
+              "help_zh": "OIDC Issuer",
               "name": "issuer",
               "options": [
                 "--issuer"
@@ -307,8 +307,8 @@
             },
             {
               "example": "https://idp.example.com/jwks",
-              "help_en": "The absolute HTTPS URL required in manual mode. Do not specify this parameter in discovery mode",
-              "help_zh": "手填模式必填的绝对 HTTPS URL；Discovery 模式不填写",
+              "help_en": "The JWKS URL",
+              "help_zh": "JWKS 地址",
               "name": "jwks_uri",
               "options": [
                 "--jwks-uri"
@@ -319,8 +319,8 @@
             },
             {
               "example": "true",
-              "help_en": "Specifies whether PKCE is enabled. The default value is true. This parameter must be set to true when no client authentication is used",
-              "help_zh": "默认 true；无客户端认证时必须为 true",
+              "help_en": "Specifies whether to enable PKCE",
+              "help_zh": "是否开启 PKCE",
               "name": "pkce_required",
               "options": [
                 "--pkce-required"
@@ -334,8 +334,8 @@
                 "type": "string"
               },
               "example": "[\"openid\",\"profile\",\"email\"]",
-              "help_en": "The array of strings. It must include openid. The default values are openid, profile, and email",
-              "help_zh": "字符串数组，必须包含 openid；默认 openid、profile、email",
+              "help_en": "OIDC Scopes",
+              "help_zh": "OIDC Scopes",
               "name": "scopes",
               "options": [
                 "--scopes"
@@ -346,8 +346,8 @@
             },
             {
               "example": "oid",
-              "help_en": "The claim name in the ID token used to match the SCIM externalId. If omitted during the initial configuration, the default value is sub. If omitted during an update, the saved value is retained. For Azure, you can specify oid. The value must be non-empty and cannot contain whitespace characters. When queried, oidc returns the saved value, while oidcConfiguration returns the actual upstream value, which may be empty",
-              "help_zh": "ID Token 中用于与 SCIM externalId 匹配的 Claim 名。首次省略默认 sub；更新省略保留已保存值。Azure 可填 oid。非空且不含空白字符。查询 oidc 为保存值，oidcConfiguration 为上游实际值，可能为空",
+              "help_en": "The name of the ID token claim used to associate an OIDC logon user with an existing synchronized user. The value of this claim should be consistent with the externalId of the SCIM user. For example, Microsoft Entra ID can use oid and map the SCIM externalId to the objectId of the user",
+              "help_zh": "用于将 OIDC 登录用户与已有同步用户关联的 ID Token 声明名称。应使该声明值与 SCIM 用户的 externalId 一致；例如 Microsoft Entra ID 可使用 oid，并将 SCIM externalId 映射为用户 objectId",
               "name": "sso_mapping_claim",
               "options": [
                 "--sso-mapping-claim"
@@ -358,8 +358,8 @@
             },
             {
               "example": "https://idp.example.com/token",
-              "help_en": "The absolute HTTPS URL required in manual mode. Do not specify this parameter in discovery mode",
-              "help_zh": "手填模式必填的绝对 HTTPS URL；Discovery 模式不填写",
+              "help_en": "The token endpoint",
+              "help_zh": "Token 端点",
               "name": "token_endpoint",
               "options": [
                 "--token-endpoint"
@@ -370,8 +370,8 @@
             },
             {
               "example": "https://idp.example.com/userinfo",
-              "help_en": "The optional absolute HTTPS URL in manual mode. Do not specify this parameter in discovery mode",
-              "help_zh": "手填模式可选的绝对 HTTPS URL；Discovery 模式不填写",
+              "help_en": "The UserInfo endpoint",
+              "help_zh": "UserInfo 端点",
               "name": "userinfo_endpoint",
               "options": [
                 "--userinfo-endpoint"
@@ -381,8 +381,8 @@
               "type": "string"
             }
           ],
-          "help_en": "Accepted only by CustomSSO and mutually exclusive with SAML. Submit the complete public configuration. If credentials are omitted, the existing values are retained. New values replace the existing ones. Blank and masked values cannot be used as credentials",
-          "help_zh": "仅 CustomSSO 接受，和 saml 互斥。提交完整公共配置；省略凭据保留已有值，新值替换，空白和掩码值不能作为凭据",
+          "help_en": "The OIDC logon configuration for CustomSSO, which is mutually exclusive with the saml configuration. It is used to configure an external IdP and does not carry SCIM user synchronization. The client secret and private key are used only as sensitive input and are not echoed in the response",
+          "help_zh": "CustomSSO 的 OIDC 登录配置，与 saml 配置互斥。用于配置外部 IdP，不承载 SCIM 用户同步；客户端密钥和私钥仅作为敏感输入，响应不回显",
           "name": "oidc",
           "options": [
             "--oidc"
@@ -397,8 +397,8 @@
             "OIDC"
           ],
           "example": "SAML",
-          "help_en": "The logon protocol for CustomSSO. Currently, only SAML is supported. You can pass SAML when saving the SAML configuration. You can omit this parameter if you only modify loginEnabled. DingTalk and Feishu do not accept this field",
-          "help_zh": "CustomSSO 登录协议，当前仅支持 SAML。保存 SAML 配置时可传入 SAML；只修改 loginEnabled 时可省略。钉钉、飞书不接受此字段",
+          "help_en": "The logon protocol for CustomSSO. Valid values: SAML and OIDC. When you submit the protocol configuration, use the protocol value corresponding to saml or oidc. You can omit this parameter if you only modify loginEnabled. DingTalk and Lark do not accept this field",
+          "help_zh": "CustomSSO 登录协议，支持 SAML 和 OIDC。提交协议配置时使用与 saml 或 oidc 对应的协议值；只修改 loginEnabled 时可省略。钉钉、飞书不接受此字段",
           "name": "protocol",
           "options": [
             "--protocol"
@@ -484,8 +484,8 @@
           "type": "object"
         },
         {
-          "help_en": "Specifies whether to enable incremental synchronization for subsequent address book change events of DingTalk or Feishu. If not passed, the original value is retained. It does not control the initial synchronization or manual synchronization. CustomSSO does not accept this field. You must use UpdateIdentityProviderSCIM",
-          "help_zh": "是否开启钉钉或飞书后续通讯录变更事件的增量同步。未传保持原值，不控制首次同步或手动同步。CustomSSO 不接受此字段，须使用 UpdateIdentityProviderSCIM",
+          "help_en": "Specifies whether to enable address book synchronization. If you omit this parameter, the original value is retained. For DingTalk and Lark, this switch controls the incremental synchronization of subsequent address book change events. For WeCom, enabling this switch for the first time triggers a full synchronization. To receive subsequent incremental events, you must configure address book callbacks. CustomSSO does not accept this field. You must use UpdateIdentityProviderSCIM",
+          "help_zh": "是否开启通讯录同步。省略时保留原值。钉钉和飞书通过此开关控制后续通讯录变更事件的增量同步。企业微信首次开启时会触发全量同步，后续接收增量事件需要配置通讯录回调。CustomSSO 不接受此字段，须使用 UpdateIdentityProviderSCIM",
           "name": "sync_enabled",
           "options": [
             "--sync-enabled"
@@ -528,8 +528,8 @@
               "type": "string"
             }
           ],
-          "help_en": "Follows the definition of the department-based synchronization scope. If omitted during creation, the default value is AllAuthorized. The initial vendor synchronization is determined by syncOnBind. If omitted or set to null during an update, the original value is retained. Updating and saving the scope does not automatically execute full synchronization",
-          "help_zh": "沿用按部门同步范围定义；创建省略默认 AllAuthorized，首次厂商同步由 syncOnBind 决定；更新省略或 null 保留原值，更新保存范围不自动执行全量同步",
+          "help_en": "Only DingTalk and Lark support setting the synchronization scope. Omit this field for WeCom. If you omit this parameter or pass null during an update, the original scope is retained. Saving the scope does not automatically perform a full synchronization",
+          "help_zh": "仅钉钉和飞书支持设置同步范围。企业微信请省略此字段。更新时省略或传 null 保留原范围，保存范围不会自动执行全量同步",
           "name": "sync_scope",
           "options": [
             "--sync-scope"
@@ -621,8 +621,8 @@
               },
               "identityProviderType": {
                 "backendName": "identityProviderType",
-                "description_en": "General CRUD operations support DingTalk, Feishu, and CustomSSO. SP queries support only CustomSSO. The SCIM path uses the CustomSSO shared pool",
-                "description_zh": "通用 CRUD 支持 DingTalk、Feishu、CustomSSO；SP 查询仅支持 CustomSSO。SCIM 路径固定使用 CustomSSO 共享池",
+                "description_en": "The type of the external identity provider. DingTalk indicates DingTalk, Feishu indicates Lark, WeCom indicates WeCom, and CustomSSO indicates custom single sign-on",
+                "description_zh": "外部身份源类型。DingTalk 表示钉钉，Feishu 表示飞书，WeCom 表示企业微信，CustomSSO 表示自定义单点登录",
                 "enum": [
                   "DingTalk",
                   "Feishu",
@@ -641,21 +641,21 @@
               },
               "loginEnabled": {
                 "backendName": "loginEnabled",
-                "description_en": "Do not pass true during CustomSSO initialization. A valid SAML configuration must be saved before enabling. Disabling it does not delete the configuration. In the event of an asynchronous failure, this expected value does not indicate that it has taken effect upstream",
-                "description_zh": "CustomSSO 初始化时不传 true；启用前须保存有效 SAML 配置。关闭不删除配置。异步失败时该期望值不代表上游已生效",
+                "description_en": "Specifies the expected value of the saved logon switch. Disabling logon retains the existing SAML or OIDC configurations and does not disable SCIM. If an asynchronous update fails, this value alone cannot prove that the upstream configuration has taken effect",
+                "description_zh": "当前保存的登录开关期望值。关闭登录保留已有 SAML 或 OIDC 配置，不等于停用 SCIM；异步更新失败时，该值不能单独证明上游已生效",
                 "title_en": "登录期望开关",
                 "title_zh": "登录期望开关",
                 "type": "boolean"
               },
               "oidc": {
                 "backendName": "oidc",
-                "description_en": "The security summary of the expected configuration, which does not include credentials. The original SAML fields and their meanings are retained",
-                "description_zh": "期望配置的安全摘要；不包含凭据。原 SAML 字段与含义保留",
+                "description_en": "The OIDC public configuration summary",
+                "description_zh": "OIDC 公共配置摘要",
                 "properties": {
                   "authorizationEndpoint": {
                     "backendName": "authorizationEndpoint",
-                    "description_en": "The absolute HTTPS URL required in manual mode. Do not specify this parameter in discovery mode",
-                    "description_zh": "手填模式必填的绝对 HTTPS URL；Discovery 模式不填写",
+                    "description_en": "The authorization endpoint",
+                    "description_zh": "授权端点",
                     "example": "https://idp.example.com/authorize",
                     "title_en": "授权端点",
                     "title_zh": "授权端点",
@@ -663,8 +663,8 @@
                   },
                   "clientAuthMethod": {
                     "backendName": "clientAuthMethod",
-                    "description_en": "The default value is client_secret_post. If the value is none, PKCE must be enabled",
-                    "description_zh": "默认 client_secret_post；none 必须开启 PKCE",
+                    "description_en": "The client authentication method",
+                    "description_zh": "客户端认证方式",
                     "enum": [
                       "client_secret_post",
                       "client_secret_basic",
@@ -678,8 +678,8 @@
                   },
                   "clientId": {
                     "backendName": "clientId",
-                    "description_en": "The client identifier registered in the external IdP, which is different from the Matrix client. In-place replacement is not supported after configuration",
-                    "description_zh": "外部 IdP 中注册的客户端标识，区别于 Matrix 客户端；配置后不支持原地更换",
+                    "description_en": "The client ID of the external IdP",
+                    "description_zh": "外部 IdP Client ID",
                     "example": "example-client",
                     "title_en": "外部 IdP Client ID",
                     "title_zh": "外部 IdP Client ID",
@@ -687,8 +687,8 @@
                   },
                   "discoveryEndpoint": {
                     "backendName": "discoveryEndpoint",
-                    "description_en": "The absolute HTTPS discovery endpoint. This parameter is mutually exclusive with manually entered endpoints",
-                    "description_zh": "绝对 HTTPS Discovery 地址；与手填端点互斥",
+                    "description_en": "The OIDC Discovery URL",
+                    "description_zh": "OIDC Discovery 地址",
                     "example": "https://idp.example.com/.well-known/openid-configuration",
                     "title_en": "OIDC Discovery 地址",
                     "title_zh": "OIDC Discovery 地址",
@@ -696,8 +696,8 @@
                   },
                   "issuer": {
                     "backendName": "issuer",
-                    "description_en": "The absolute HTTPS issuer of the external IdP. In-place replacement is not supported after configuration",
-                    "description_zh": "外部 IdP 的绝对 HTTPS Issuer；配置后不支持原地更换",
+                    "description_en": "OIDC Issuer",
+                    "description_zh": "OIDC Issuer",
                     "example": "https://idp.example.com",
                     "title_en": "OIDC Issuer",
                     "title_zh": "OIDC Issuer",
@@ -705,8 +705,8 @@
                   },
                   "jwksUri": {
                     "backendName": "jwksUri",
-                    "description_en": "The absolute HTTPS URL required in manual mode. Do not specify this parameter in discovery mode",
-                    "description_zh": "手填模式必填的绝对 HTTPS URL；Discovery 模式不填写",
+                    "description_en": "The JWKS URL",
+                    "description_zh": "JWKS 地址",
                     "example": "https://idp.example.com/jwks",
                     "title_en": "JWKS 地址",
                     "title_zh": "JWKS 地址",
@@ -714,8 +714,8 @@
                   },
                   "pkceRequired": {
                     "backendName": "pkceRequired",
-                    "description_en": "Specifies whether PKCE is enabled. The default value is true. This parameter must be set to true when no client authentication is used",
-                    "description_zh": "默认 true；无客户端认证时必须为 true",
+                    "description_en": "Specifies whether to enable PKCE",
+                    "description_zh": "是否开启 PKCE",
                     "example": "true",
                     "title_en": "是否开启 PKCE",
                     "title_zh": "是否开启 PKCE",
@@ -723,13 +723,13 @@
                   },
                   "scopes": {
                     "backendName": "scopes",
-                    "description_en": "The array of strings. It must include openid. The default values are openid, profile, and email",
-                    "description_zh": "字符串数组，必须包含 openid；默认 openid、profile、email",
+                    "description_en": "OIDC Scopes",
+                    "description_zh": "OIDC Scopes",
                     "example": "[\"openid\",\"profile\",\"email\"]",
                     "itemName": "scopes",
                     "items": {
-                      "description_en": "A single non-empty scope that does not contain whitespace characters",
-                      "description_zh": "单个非空 scope，不含空白字符",
+                      "description_en": "Scope",
+                      "description_zh": "Scope",
                       "example": "openid",
                       "title_en": "Scope",
                       "title_zh": "Scope",
@@ -741,8 +741,8 @@
                   },
                   "ssoMappingClaim": {
                     "backendName": "ssoMappingClaim",
-                    "description_en": "The claim name in the ID token used to match the SCIM externalId. If omitted during the initial configuration, the default value is sub. If omitted during an update, the saved value is retained. For Azure, you can specify oid. The value must be non-empty and cannot contain whitespace characters. When queried, oidc returns the saved value, while oidcConfiguration returns the actual upstream value, which may be empty",
-                    "description_zh": "ID Token 中用于与 SCIM externalId 匹配的 Claim 名。首次省略默认 sub；更新省略保留已保存值。Azure 可填 oid。非空且不含空白字符。查询 oidc 为保存值，oidcConfiguration 为上游实际值，可能为空",
+                    "description_en": "The claim associated with the logon user",
+                    "description_zh": "登录用户关联 Claim",
                     "example": "oid",
                     "title_en": "登录用户关联 Claim",
                     "title_zh": "登录用户关联 Claim",
@@ -750,8 +750,8 @@
                   },
                   "tokenEndpoint": {
                     "backendName": "tokenEndpoint",
-                    "description_en": "The absolute HTTPS URL required in manual mode. Do not specify this parameter in discovery mode",
-                    "description_zh": "手填模式必填的绝对 HTTPS URL；Discovery 模式不填写",
+                    "description_en": "The token endpoint",
+                    "description_zh": "Token 端点",
                     "example": "https://idp.example.com/token",
                     "title_en": "Token 端点",
                     "title_zh": "Token 端点",
@@ -759,8 +759,8 @@
                   },
                   "userinfoEndpoint": {
                     "backendName": "userinfoEndpoint",
-                    "description_en": "The optional absolute HTTPS URL in manual mode. Do not specify this parameter in discovery mode",
-                    "description_zh": "手填模式可选的绝对 HTTPS URL；Discovery 模式不填写",
+                    "description_en": "The UserInfo endpoint",
+                    "description_zh": "UserInfo 端点",
                     "example": "https://idp.example.com/userinfo",
                     "title_en": "UserInfo 端点",
                     "title_zh": "UserInfo 端点",
@@ -773,8 +773,8 @@
               },
               "protocol": {
                 "backendName": "protocol",
-                "description_en": "The logon protocol for CustomSSO. Currently, only SAML is supported. You can pass SAML when saving the SAML configuration. You can omit this parameter if you only modify loginEnabled. DingTalk and Feishu do not accept this field",
-                "description_zh": "CustomSSO 登录协议，当前仅支持 SAML。保存 SAML 配置时可传入 SAML；只修改 loginEnabled 时可省略。钉钉、飞书不接受此字段",
+                "description_en": "The logon protocol currently used by CustomSSO. Valid values: SAML and OIDC",
+                "description_zh": "CustomSSO 当前使用的登录协议，取值为 SAML 或 OIDC",
                 "example": "SAML",
                 "title_en": "登录协议",
                 "title_zh": "登录协议",
@@ -868,16 +868,16 @@
               },
               "syncEnabled": {
                 "backendName": "syncEnabled",
-                "description_en": "Specifies whether synchronization is enabled. Do not pass true during CustomSSO initialization. You can only update this value later by calling UpdateIdentityProviderSCIM. Evaluate the result in combination with operationStatus",
-                "description_zh": "CustomSSO 初始化时不传 true；后续只能通过 UpdateIdentityProviderSCIM 更新，结果结合 operationStatus 判断",
+                "description_en": "Specifies the expected value of the address book synchronization switch. WeCom requires an address book callback to receive incremental events. Do not set this parameter to true during CustomSSO initialization. You can only update this value later by calling UpdateIdentityProviderSCIM, and you must determine the result based on operationStatus",
+                "description_zh": "通讯录同步开关的期望值。企业微信接收增量事件还需配置通讯录回调。CustomSSO 初始化时不传 true；后续只能通过 UpdateIdentityProviderSCIM 更新，结果结合 operationStatus 判断",
                 "title_en": "用户同步期望开关",
                 "title_zh": "用户同步期望开关",
                 "type": "boolean"
               },
               "syncScope": {
                 "backendName": "syncScope",
-                "description_en": "Follows the definition of the department-based synchronization scope. If omitted during creation, the default value is AllAuthorized. The initial vendor synchronization is determined by syncOnBind. If omitted or set to null during an update, the original value is retained. Updating and saving the scope does not automatically execute full synchronization",
-                "description_zh": "沿用按部门同步范围定义；创建省略默认 AllAuthorized，首次厂商同步由 syncOnBind 决定；更新省略或 null 保留原值，更新保存范围不自动执行全量同步",
+                "description_en": "The saved synchronization scope for DingTalk or Lark. WeCom does not support synchronization for specified departments",
+                "description_zh": "钉钉或飞书已保存的同步范围。企业微信不支持指定部门同步",
                 "properties": {
                   "departmentIds": {
                     "backendName": "departmentIds",
