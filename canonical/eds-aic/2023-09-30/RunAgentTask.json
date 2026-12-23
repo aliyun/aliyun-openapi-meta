@@ -83,7 +83,7 @@
       "example": "cn-shanghai",
       "help_en": "The region ID of the mobile node",
       "help_zh": "Mobile节点所在的地域ID",
-      "importance_score": 0.5,
+      "importance_score": 0.714285714286,
       "location": "query",
       "name": "biz_region_id",
       "options": [
@@ -135,6 +135,85 @@
           "type": "string"
         },
         {
+          "example": "{\"Type\":\"OSSFS_MOUNT\",\"Uri\":\"/mnt/qwen/output/\"}",
+          "fields": [
+            {
+              "example": "OSS",
+              "help_en": "The artifact destination type: OSS, CLOUD_PHONE_LOCAL, or OSSFS_MOUNT. If this parameter is omitted, only OSS is identified by the Uri prefix, and the device path must be explicitly declared. OSSFS_MOUNT is currently rolled out as a canary release feature based on the account whitelist. If a non-whitelisted account specifies this type, the request is synchronously rejected before the task is created, and the UnsupportedOssfsArtifactTarget error code is returned. CLOUD_PHONE_LOCAL is not subject to the whitelist restriction",
+              "help_zh": "产物落点类型：OSS / CLOUD_PHONE_LOCAL / OSSFS_MOUNT；省略时仅对 OSS 按 Uri 前缀识别，设备路径须显式声明。其中 OSSFS_MOUNT 目前按账号白名单灰度开放，非白名单账号传入建单前同步拒绝（错误码 UnsupportedOssfsArtifactTarget）；CLOUD_PHONE_LOCAL 不受白名单限制",
+              "name": "type",
+              "options": [
+                "--type"
+              ],
+              "raw_name": "Type",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "example": "oss://bucket/tasks/task-1/",
+              "help_en": "The artifact target directory. When Type is set to OSS, the value is in the oss://bucket/prefix/ format and must be the same as the bound workspace storage. Custom artifact buckets are not supported in the current phase. When Type is set to a local or mounted path, the value is the absolute directory on the device",
+              "help_zh": "产物目标目录。Type=OSS 时为 oss://bucket/prefix/，且必须等于已绑定的 workspace 存储（本期不支持自定义产物桶）；本地/挂载为设备内绝对目录",
+              "name": "uri",
+              "options": [
+                "--uri"
+              ],
+              "raw_name": "Uri",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "help_en": "The artifact destination. This parameter is optional. If this parameter is not specified, the existing semantics of SaveArtifacts are used, and artifacts are saved to the default instance directory of the bound workspace bucket. When Type is set to OSSFS_MOUNT, it is a canary release feature and is currently available only to user accounts. If a non-user account specifies this type, the request is synchronously rejected before the task is created, and the UnsupportedOssfsArtifactTarget error code is returned. CLOUD_PHONE_LOCAL is not subject to this restriction. Only version 2612W1 is supported",
+          "help_zh": "产物落点（选填）。不传时沿用 SaveArtifacts 存量语义（落绑定 workspace 桶默认实例目录）。Type=OSSFS_MOUNT 为灰度能力，当前仅白名单账号可用，非白名单账号传入时建单前同步拒绝（错误码 UnsupportedOssfsArtifactTarget）；CLOUD_PHONE_LOCAL 无此限制。仅 2612W1 版本支持",
+          "name": "artifact",
+          "options": [
+            "--artifact"
+          ],
+          "raw_name": "Artifact",
+          "required": false,
+          "type": "object"
+        },
+        {
+          "element": {
+            "fields": [
+              {
+                "example": "OSS",
+                "help_en": "The attachment source type: OSS, CLOUD_PHONE_LOCAL, or OSSFS_MOUNT. The attachment source does not verify the account whitelist. The path visibility of OSSFS_MOUNT is determined by the client-side runtime",
+                "help_zh": "附件来源类型：OSS / CLOUD_PHONE_LOCAL / OSSFS_MOUNT（附件来源不校验账号白名单；OSSFS_MOUNT 的路径可见性由端侧运行时判定）",
+                "name": "source_type",
+                "options": [
+                  "--source-type"
+                ],
+                "raw_name": "SourceType",
+                "required": false,
+                "type": "string"
+              },
+              {
+                "example": "https://bucket.oss-cn-hangzhou.aliyuncs.com/uid/task-input/req/a.png?Expires=..&Signature=..",
+                "help_en": "The attachment address. When SourceType is set to OSS, this is an HTTPS presigned download URL that supports the GET method. When SourceType is set to CLOUD_PHONE_LOCAL or OSSFS_MOUNT, this is the absolute path on the device",
+                "help_zh": "附件地址。SourceType=OSS 时为可 GET 的 HTTPS 预签名下载 URL；CLOUD_PHONE_LOCAL / OSSFS_MOUNT 时为设备内绝对路径",
+                "name": "uri",
+                "options": [
+                  "--uri"
+                ],
+                "raw_name": "Uri",
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "type": "object"
+          },
+          "example": "[{\"SourceType\":\"OSS\",\"Uri\":\"https://bucket.oss-cn-hangzhou.aliyuncs.com/uid/task-input/req/a.png?Expires=..&Signature=..\",\"Name\":\"a.png\"}]",
+          "help_en": "The list of task attachments. The SourceType of all attachments within the same task must be consistent, with a maximum of 5 attachments. By default, 15 file types are allowed: videos (mp4, mov, mkv, avi), images (jpg, jpeg, png), and plain text (txt, md, html, json, csv, xml, yaml, log), and the whitelist can be extended online. The size of a single file is validated by the frontend (videos and images ≤ 100 MB, plain text ≤ 500 MB). Authorization is borne by the address itself, and no AccessToken is required. Only version 2612W1 is supported",
+          "help_zh": "任务附件列表。同一任务内所有附件 SourceType 必须一致，最多 5 个；文件类型默认允许 视频 mp4/mov/mkv/avi、图片 jpg/jpeg/png、纯文本 txt/md/html/json/csv/xml/yaml/log 共十五种（白名单可在线扩展）；单文件大小由前端校验（视频/图片≤100M、纯文本≤500M）；授权由地址本身承载，无需 AccessToken。仅 2612W1 版本支持",
+          "name": "input_files",
+          "options": [
+            "--input-files"
+          ],
+          "raw_name": "InputFiles",
+          "required": false,
+          "type": "array"
+        },
+        {
           "example": "qwen3.7-plus",
           "help_en": "The model code. This parameter specifies the model used for the current task. If you do not specify this parameter, the model bound to the agent is used",
           "help_zh": "模型编码，指定本轮任务使用的模型；不传时按 Agent 绑定模型解析",
@@ -164,7 +243,7 @@
       ],
       "help_en": "The runtime configuration that contains the runtime parameters for the current task, such as skills",
       "help_zh": "运行配置，承载本次任务的运行期参数（技能）",
-      "importance_score": 0.071428571429,
+      "importance_score": 0.142857142857,
       "location": "query",
       "name": "run_config",
       "options": [
@@ -219,7 +298,7 @@
     },
     {
       "example": "true",
-      "help_en": "Specifies whether to write the task artifacts to your OSS",
+      "help_en": "Specifies whether to write the task artifacts to the user's OSS",
       "help_zh": "是否将该任务产物写入用户 OSS",
       "location": "query",
       "name": "save_artifacts",
