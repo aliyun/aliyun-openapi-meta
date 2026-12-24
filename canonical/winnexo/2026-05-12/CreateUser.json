@@ -1,11 +1,11 @@
 {
-  "camel_example": "aliyun winnexo POST /openapi/createUser --region cn-hangzhou --header \"Content-Type=application/x-www-form-urlencoded\" --body 'displayName=string_value&wnAccountId=exampleAccountId&passwordEncrypted=string_value' --version 2026-05-12 --force",
+  "camel_example": "aliyun winnexo CreateUser --region cn-hangzhou --header 'Content-Type=application/x-www-form-urlencoded' --body 'displayName=%E5%BC%A0%E4%B8%89&wnAccountId=008866&passwordEncrypted=loYnasuyVBCSMB7gRG49RjM69f2uRD04A5O4gtHRvQ9r6FPDJ3NNl3p7dklMhTtoG%2BP73k7LGAZCjMJp2OdHSu7jJajKTk3bDOPpC5kxRVrMhl5AbCElTyxMeQmFiSt7unMr7lvIai3sTHSyw%2F2%2BxbjZGdBuEAk1Uvm1ntddZttsJ5%2F1Pu7Ddk08LjQ3s2Xx8oZ13qmzsnh4%2B0%2BvT1qksbEcajdk8P%2FXbVds2ojhSlxl%2BMxCn3I4QXPTtb64vBrKK%2FI2tSqXyu2VDRDzArxt7upCjb8nHY0uqC0wvYs%2BfW7CNHpWZgYDDwWLJZzrYcf838vEst8Lna4GbEbaTvCBjQ%3D%3D&roleCodes=%5B%22APPLICATION_USER%22%5D' --version 2026-05-12 --force",
   "cmd_full_name": "winnexo create-user",
   "cmd_name": "create-user",
   "deprecated": false,
   "description_en": "Creates a user and adds the user to a tenant",
-  "description_zh": "创建用户并加入租户",
-  "kebab_example": "aliyun winnexo create-user --wn-account-id exampleAccountId --display-name string_value --password-encrypted string_value --region cn-hangzhou",
+  "description_zh": "创建或复用 WinNexo 平台用户，将用户加入目标租户并授予初始角色。支持在用户首次通过 SAML 登录前预先开通账号",
+  "kebab_example": "aliyun winnexo create-user --wn-account-id 008866 --display-name '张三' --role-codes APPLICATION_USER --password-encrypted loYnasuyVBCSMB7gRG49RjM69f2uRD04A5O4gtHRvQ9r6FPDJ3NNl3p7dklMhTtoG+P73k7LGAZCjMJp2OdHSu7jJajKTk3bDOPpC5kxRVrMhl5AbCElTyxMeQmFiSt7unMr7lvIai3sTHSyw/2+xbjZGdBuEAk1Uvm1ntddZttsJ5/1Pu7Ddk08LjQ3s2Xx8oZ13qmzsnh4+0+vT1qksbEcajdk8P/XbVds2ojhSlxl+MxCn3I4QXPTtb64vBrKK/I2tSqXyu2VDRDzArxt7upCjb8nHY0uqC0wvYs+fW7CNHpWZgYDDwWLJZzrYcf838vEst8Lna4GbEbaTvCBjQ== --region cn-hangzhou",
   "method": "POST",
   "multi_version": false,
   "name": "CreateUser",
@@ -25,7 +25,7 @@
     {
       "example": "wn_app_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
       "help_en": "The platform application token issued by the console. If you pass this parameter, the operation is performed as the user specified by opsUserId or opsUserCode",
-      "help_zh": "平台应用 Token（控制台签发）。传入后将以 opsUserId 或 opsUserCode 指定的用户身份执行",
+      "help_zh": "控制台签发的应用凭证。使用应用凭证调用时，通过 opsUserId 或 opsUserCode 指定执行操作的用户",
       "location": "query",
       "name": "app_token",
       "options": [
@@ -38,7 +38,7 @@
     {
       "example": "10001",
       "help_en": "The proxy user ID, which is the WINNEXO platform user ID. This parameter is used only when the application credential is configured as winnexo_uid",
-      "help_zh": "代理用户标识值，与应用凭证配置的标识对应（winnexo_uid、source_uid 或用户属性编码）；与 opsUserCode 任选其一传递，同时传递时以 opsUserId 为准",
+      "help_zh": "使用应用凭证时的操作人标识，取值与凭证中配置的用户标识类型一致。与 opsUserCode 同时传入时，优先使用本参数",
       "location": "query",
       "name": "ops_user_id",
       "options": [
@@ -51,7 +51,7 @@
     {
       "example": "alice",
       "help_en": "The proxy user code, which is unique within the tenant. This parameter is used only when the application credential is configured as source_uid",
-      "help_zh": "代理用户标识值，与应用凭证配置的标识对应（winnexo_uid、source_uid 或用户属性编码）；与 opsUserId 任选其一传递，同时传递时以 opsUserId 为准",
+      "help_zh": "使用应用凭证时的操作人标识，取值与凭证中配置的用户标识类型一致。与 opsUserId 任选其一，同时传入时优先使用 opsUserId",
       "location": "query",
       "name": "ops_user_code",
       "options": [
@@ -64,7 +64,7 @@
     {
       "example": "10000",
       "help_en": "The ID of the effective tenant",
-      "help_zh": "生效租户ID",
+      "help_zh": "用户要加入的目标租户 ID",
       "location": "query",
       "name": "tenant_id",
       "options": [
@@ -75,9 +75,9 @@
       "type": "string"
     },
     {
-      "example": "exampleAccountId",
+      "example": "008866",
       "help_en": "The WINNEXO logon account. This is a unique identifier and cannot be empty",
-      "help_zh": "WINNEXO 登录账号（唯一标识，不可为空）",
+      "help_zh": "用户的登录标识。使用 SAML 时，传入 IdP 返回的配置账号属性的第一个值。未取得该值时，使用 NameID。保留大小写和前导零。使用阿里云账号时，传入 RAM 用户 ID",
       "location": "formData",
       "name": "wn_account_id",
       "options": [
@@ -88,9 +88,9 @@
       "type": "string"
     },
     {
-      "example": "string_value",
+      "example": "张三",
       "help_en": "The display name",
-      "help_zh": "集群名称",
+      "help_zh": "用户的显示名称，长度为 1 至 100 个字符",
       "location": "formData",
       "name": "display_name",
       "options": [
@@ -104,9 +104,9 @@
       "element": {
         "type": "string"
       },
-      "example": "[\"SYSTEM_ADMIN\"]",
+      "example": "[\"APPLICATION_USER\"]",
       "help_en": "The list of new system role codes. This list fully replaces the existing roles and must contain at least one role. Valid values: SUPER_ADMIN, SYSTEM_ADMIN, SEMANTIC_ADMIN, SKILL_ADMIN, KB_ADMIN, AGENT_ADMIN, and APPLICATION_USER",
-      "help_zh": "新的系统角色 code 列表（全量替换，至少包含一个角色）。可选值: SUPER_ADMIN / SYSTEM_ADMIN / SEMANTIC_ADMIN / SKILL_ADMIN / KB_ADMIN / AGENT_ADMIN / APPLICATION_USER",
+      "help_zh": "用户加入租户时授予的初始角色编码列表。省略时默认授予 APPLICATION_USER，不支持空数组",
       "location": "formData",
       "name": "role_codes",
       "options": [
@@ -118,9 +118,9 @@
       "type": "array"
     },
     {
-      "example": "string_value",
+      "example": "loYnasuyVBCSMB7gRG49RjM69f2uRD04A5O4gtHRvQ9r6FPDJ3NNl3p7dklMhTtoG+P73k7LGAZCjMJp2OdHSu7jJajKTk3bDOPpC5kxRVrMhl5AbCElTyxMeQmFiSt7unMr7lvIai3sTHSyw/2+xbjZGdBuEAk1Uvm1ntddZttsJ5/1Pu7Ddk08LjQ3s2Xx8oZ13qmzsnh4+0+vT1qksbEcajdk8P/XbVds2ojhSlxl+MxCn3I4QXPTtb64vBrKK/I2tSqXyu2VDRDzArxt7upCjb8nHY0uqC0wvYs+fW7CNHpWZgYDDwWLJZzrYcf838vEst8Lna4GbEbaTvCBjQ==",
       "help_en": "The Base64-encoded password ciphertext encrypted by using RSA-OAEP-SHA256. This parameter is required and cannot be empty",
-      "help_zh": "RSA-OAEP-SHA256 加密后的 base64 密码密文（必填，不可为空）",
+      "help_zh": "使用 RSA-OAEP-SHA256 加密并经 Base64 编码的密码密文。使用 SAML 时可以省略，传入也会被忽略。使用 BUILD_IN 或 AGENT_ONE 时必填且不能为空",
       "location": "formData",
       "name": "password_encrypted",
       "options": [
@@ -141,9 +141,9 @@
         "SAML",
         "OAUTH2"
       ],
-      "example": "AGENT_ONE",
+      "example": "SAML",
       "help_en": "The SSO provider type. This parameter is optional if the tenant has only one external logon method, and required if the tenant has multiple external logon methods. Valid values for createUser: BUILD_IN and AGENT_ONE",
-      "help_zh": "SSO provider 类型。租户仅有一个外部登录方式时可不传；多外部登录方式时必填。当前 createUser 支持 BUILD_IN 与 AGENT_ONE",
+      "help_zh": "登录方式。支持 BUILD_IN（内置账号）、AGENT_ONE（阿里云账号）和 SAML（企业单点登录）。省略时优先选择外部登录方式，未配置外部登录方式时使用内置账号",
       "location": "formData",
       "name": "sso_provider",
       "options": [
@@ -168,49 +168,49 @@
           "accountId": {
             "backendName": "accountId",
             "description_en": "The ID of your Alibaba Cloud account",
-            "description_zh": "您的阿里云账号（主账号）ID",
-            "example": "exampleAccountId",
+            "description_zh": "用户的登录标识，与请求中指定的账号对应",
+            "example": "008866",
             "type": "string"
           },
           "code": {
             "backendName": "Code",
             "description_en": "The error code",
-            "description_zh": "错误码",
+            "description_zh": "业务状态码。成功时返回 200，失败时返回具体错误码",
             "example": "200",
             "type": "string"
           },
           "displayName": {
             "backendName": "displayName",
             "description_en": "The display name",
-            "description_zh": "集群名称",
-            "example": "string_value",
+            "description_zh": "用户在目标租户中的显示名称",
+            "example": "张三",
             "type": "string"
           },
           "isNewUser": {
             "backendName": "isNewUser",
             "description_en": "Indicates whether the user is newly created. A value of false indicates that an existing user is added to the tenant",
-            "description_zh": "是否为新创建的用户（false 表示已有用户加入租户）",
+            "description_zh": "本次是否新建平台用户。true 表示新建平台用户，false 表示复用已有平台用户并将其加入目标租户",
             "example": "true",
             "type": "boolean"
           },
           "message": {
             "backendName": "Message",
             "description_en": "The status code description",
-            "description_zh": "状态码描述",
-            "example": "successful",
+            "description_zh": "请求失败时返回的错误说明",
+            "example": "目标租户无法使用指定的 SAML 配置",
             "type": "string"
           },
           "requestId": {
             "backendName": "RequestId",
             "description_en": "The request ID",
-            "description_zh": "请求ID",
+            "description_zh": "请求 ID，用于排查调用问题",
             "example": "019FF406-1B10-0065-A97D-2D1920C2A03D",
             "type": "string"
           },
           "wnUserId": {
             "backendName": "userId",
             "description_en": "The WINNEXO platform user ID",
-            "description_zh": "WINNEXO 平台用户ID",
+            "description_zh": "新建或复用的 WinNexo 平台用户 ID",
             "example": "1",
             "type": "string"
           }
