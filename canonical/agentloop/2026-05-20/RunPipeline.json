@@ -1,11 +1,11 @@
 {
-  "camel_example": "aliyun agentloop POST /agentspace/my-agent-space/pipeline/my-pipeline/run --region cn-hangzhou --header \"Content-Type=application/json\" --body '{\"output\":{\"inline\":false,\"dataset\":true},\"fromTime\":1735660800,\"toTime\":1735747200}' --version 2026-05-20 --force",
+  "camel_example": "aliyun agentloop RunPipeline --region cn-hangzhou --pipelineName 'my-pipeline' --agentSpace 'my-agent-space' --version 2026-05-20 --force",
   "cmd_full_name": "agentloop run-pipeline",
   "cmd_name": "run-pipeline",
   "deprecated": false,
   "description_en": "Manually triggers a pipeline execution",
   "description_zh": "手动触发流水线执行",
-  "kebab_example": "aliyun agentloop run-pipeline --agent-space my-agent-space --pipeline-name my-pipeline --from-time 1735660800 --to-time 1735747200 --biz-output inline=false dataset=true --region cn-hangzhou",
+  "kebab_example": "aliyun agentloop run-pipeline --agent-space my-agent-space --pipeline-name my-pipeline --region cn-hangzhou",
   "method": "POST",
   "multi_version": false,
   "name": "RunPipeline",
@@ -14,6 +14,7 @@
     "api_style": "ROA",
     "api_version": "2026-05-20",
     "body_mapping": {
+      "backfill": "backfill",
       "from_time": "fromTime",
       "output": "output",
       "to_time": "toTime"
@@ -31,6 +32,7 @@
       "example": "my-agent-space",
       "help_en": "The name of the AgentSpace where the pipeline is located",
       "help_zh": "AgentSpace 名称，定位流水线所在的 AgentSpace",
+      "importance_score": 1.0,
       "location": "path",
       "name": "agent_space",
       "options": [
@@ -44,6 +46,7 @@
       "example": "my-pipeline",
       "help_en": "The name of the pipeline to trigger",
       "help_zh": "待触发的流水线名称",
+      "importance_score": 1.0,
       "location": "path",
       "name": "pipeline_name",
       "options": [
@@ -54,9 +57,91 @@
       "type": "string"
     },
     {
+      "fields": [
+        {
+          "example": "e806cf4b-3548-45cc-9404-0f1567aa2147",
+          "help_en": "The UUID v4 for this confirmation, shared across all windows",
+          "help_zh": "本次确认的 UUID v4，所有窗口共用",
+          "name": "backfill_id",
+          "options": [
+            "--backfill-id"
+          ],
+          "raw_name": "backfillId",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "example": "239ec39b-ed3a-42ba-b41a-56034edc82d6",
+          "help_en": "The UUID v4 for single-window submission, which remains unchanged during network retries",
+          "help_zh": "单窗提交 UUID v4，网络重试保持不变",
+          "name": "client_token",
+          "options": [
+            "--client-token"
+          ],
+          "raw_name": "clientToken",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "example": "2",
+          "help_en": "The saved pipeline version confirmed by the user",
+          "help_zh": "用户确认的已保存管线版本",
+          "name": "expected_version",
+          "options": [
+            "--expected-version"
+          ],
+          "raw_name": "expectedVersion",
+          "required": false,
+          "type": "int"
+        },
+        {
+          "element": {
+            "type": "string"
+          },
+          "help_en": "The business key columns used to match the original table. You must select at least one column. Records are considered identical only if the values of all selected columns are the same",
+          "help_zh": "匹配原表的业务键列，至少选择一列，所选列的值全部相同才视为同一条记录",
+          "name": "key_columns",
+          "options": [
+            "--key-columns"
+          ],
+          "raw_name": "keyColumns",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "enum": [
+            "SkipExisting",
+            "UpdateExisting"
+          ],
+          "example": "SkipExisting",
+          "help_en": "The conflict resolution policy for business keys. Valid values:\nSkipExisting: Skips existing records.\nUpdateExisting: Updates only the changed writable columns when the business key uniquely matches.\nBoth policies insert missing records. Default value: SkipExisting. When overwriting, you must retain at least one updatable non-business key field",
+          "help_zh": "SkipExisting 跳过已有记录，UpdateExisting 仅在业务键唯一匹配时更新有变化的可写列。两种策略都会新增缺失记录。省略时使用 SkipExisting。覆盖时至少需要保留一列可更新的非业务键字段",
+          "name": "on_conflict",
+          "options": [
+            "--on-conflict"
+          ],
+          "raw_name": "onConflict",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "help_en": "The backfill configuration. If provided, you must specify a start time and an end time, with a maximum span of 30 days. If omitted, the standard run semantics apply",
+      "help_zh": "历史补跑配置，提供时必须传入一对起止时间，最多 30 天。省略沿用普通运行语义",
+      "location": "body",
+      "name": "backfill",
+      "options": [
+        "--backfill"
+      ],
+      "param_style": "json",
+      "raw_name": "backfill",
+      "required": false,
+      "type": "object"
+    },
+    {
       "example": "1735660800",
       "help_en": "The start time of the data processing window in UNIX seconds. This parameter is required for SQL pipelines and time window-based WorkItem sources. It can be omitted for checkpoint-based WorkItem sources such as Dataset and Logstore Pull",
       "help_zh": "数据处理窗口起始，Unix 秒。SQL Pipeline 和时间窗口型 WorkItem Source 必填；Dataset、Logstore Pull 等 checkpoint 型 WorkItem Source 可省略",
+      "importance_score": 1.0,
       "location": "body",
       "name": "from_time",
       "options": [
@@ -96,6 +181,7 @@
       ],
       "help_en": "The output control settings. SQL pipelines support overriding these settings. WorkItem pipelines use the saved sink configurations and must keep the default values",
       "help_zh": "输出控制。SQL Pipeline 支持覆盖；WorkItem Pipeline 固定使用已保存的 Sink 配置，必须保持默认值",
+      "importance_score": 1.0,
       "location": "body",
       "name": "output",
       "options": [
@@ -110,6 +196,7 @@
       "example": "1735747200",
       "help_en": "The end time of the data processing window in UNIX seconds. This parameter must be provided together with fromTime and must be greater than fromTime when a time window is applicable. It can be omitted for checkpoint-based WorkItem sources",
       "help_zh": "数据处理窗口结束，Unix 秒。与 fromTime 同时提供且必须大于 fromTime；checkpoint 型 WorkItem Source 可省略",
+      "importance_score": 1.0,
       "location": "body",
       "name": "to_time",
       "options": [
@@ -158,8 +245,8 @@
             "description_en": "The ID of the run created by this trigger",
             "description_zh": "本次触发创建的 Run Id",
             "example": "run-20260101-0001",
-            "title_en": "本次触发创建的 Run Id",
-            "title_zh": "本次触发创建的 Run Id",
+            "title_en": "运行 ID",
+            "title_zh": "运行 ID",
             "type": "string"
           },
           "status": {
@@ -168,6 +255,20 @@
             "example": "Pending",
             "title_en": "Run 当前状态，入队后通常为 Pending",
             "title_zh": "Run 当前状态，入队后通常为 Pending",
+            "type": "string"
+          },
+          "triggerType": {
+            "description_en": "The trigger type. A standard run returns RunOnce, and a historical backfill returns Backfill. If a retry uses the same client token, the trigger type of the original run is returned",
+            "description_zh": "普通运行返回 RunOnce，历史补跑返回 Backfill。使用同一 clientToken 重试时返回原运行的触发类型",
+            "enum": [
+              "Continuous",
+              "RunOnce",
+              "Scheduled",
+              "Backfill"
+            ],
+            "example": "Backfill",
+            "title_en": "触发类型",
+            "title_zh": "触发类型",
             "type": "string"
           }
         },
@@ -192,6 +293,7 @@
     {
       "help_en": "The name of the AgentSpace where the pipeline is located",
       "help_zh": "AgentSpace 名称，定位流水线所在的 AgentSpace",
+      "importance_score": 1.0,
       "name": "agentSpace",
       "position": "path",
       "required": false,
@@ -209,6 +311,7 @@
     {
       "help_en": "The name of the pipeline to trigger",
       "help_zh": "待触发的流水线名称",
+      "importance_score": 1.0,
       "name": "pipelineName",
       "position": "path",
       "required": false,

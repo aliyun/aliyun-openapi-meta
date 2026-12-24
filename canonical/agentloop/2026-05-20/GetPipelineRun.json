@@ -1,5 +1,5 @@
 {
-  "camel_example": "aliyun agentloop GET /agentspace/my-agent-space/pipeline/my-pipeline/runs/run-20260101-0001 --region cn-hangzhou --header \"Content-Type=application/json\" --version 2026-05-20 --force",
+  "camel_example": "aliyun agentloop GetPipelineRun --region cn-hangzhou --pipelineName 'my-pipeline' --agentSpace 'my-agent-space' --runId 'run-20260101-0001' --version 2026-05-20 --force",
   "cmd_full_name": "agentloop get-pipeline-run",
   "cmd_name": "get-pipeline-run",
   "deprecated": false,
@@ -250,6 +250,104 @@
             "title_en": "当前重试次数",
             "title_zh": "当前重试次数",
             "type": "integer"
+          },
+          "backfill": {
+            "description_en": "The frozen configuration for the current backfill",
+            "description_zh": "本次历史补跑的冻结配置",
+            "properties": {
+              "backfillId": {
+                "description_en": "The UUID v4 confirmed for the current run, which is shared across all windows",
+                "description_zh": "本次确认的 UUID v4，所有窗口共用",
+                "example": "e806cf4b-3548-45cc-9404-0f1567aa2147",
+                "title_en": "本次确认的 UUID v4，所有窗口共用",
+                "title_zh": "本次确认的 UUID v4，所有窗口共用",
+                "type": "string"
+              },
+              "keyColumns": {
+                "description_en": "The business key columns used to match the source table. At least one column must be selected. Records are considered identical only if the values in all selected columns are exactly the same",
+                "description_zh": "匹配原表的业务键列，至少选择一列，所选列的值全部相同才视为同一条记录",
+                "items": {
+                  "description_en": "The name of the field",
+                  "description_zh": "字段名称",
+                  "example": "message_id",
+                  "title_en": "字段名称",
+                  "title_zh": "字段名称",
+                  "type": "string"
+                },
+                "title_en": "匹配原表的业务键列，至少选择一列，所选列的值全部相同才视为同一条记录",
+                "title_zh": "匹配原表的业务键列，至少选择一列，所选列的值全部相同才视为同一条记录",
+                "type": "array"
+              },
+              "onConflict": {
+                "description_en": "The policy for handling business key conflicts. Valid values: SkipExisting (skips existing records) and UpdateExisting (updates changed writable columns only when the business key uniquely matches). Both policies insert missing records",
+                "description_zh": "SkipExisting 跳过已有记录，UpdateExisting 仅在业务键唯一匹配时更新有变化的可写列。两种策略都会新增缺失记录",
+                "enum": [
+                  "SkipExisting",
+                  "UpdateExisting"
+                ],
+                "example": "SkipExisting",
+                "title_en": "业务键冲突策略",
+                "title_zh": "业务键冲突策略",
+                "type": "string"
+              }
+            },
+            "title_en": "本次历史补跑的冻结配置",
+            "title_zh": "本次历史补跑的冻结配置",
+            "type": "object"
+          },
+          "backfillStats": {
+            "description_en": "The write statistics for the backfill. This applies only to backfills. It indicates the current progress during execution and may be omitted if statistics are not yet available",
+            "description_zh": "仅适用于历史补跑。运行中为当前进度，尚未取得统计时可省略",
+            "properties": {
+              "conflicts": {
+                "description_en": "The number of records that cannot be written due to invalid business keys, multiple row matches during overwrites, or different values for the same key on the same page",
+                "description_zh": "因业务键无效、覆盖时匹配多行或同页同键异值等原因无法写入的记录数",
+                "example": "0",
+                "format": "int64",
+                "title_en": "冲突数量",
+                "title_zh": "冲突数量",
+                "type": "integer"
+              },
+              "inserted": {
+                "description_en": "The number of records that are confirmed to be inserted",
+                "description_zh": "已确认新增的记录数",
+                "example": "9",
+                "format": "int64",
+                "title_en": "新增数量",
+                "title_zh": "新增数量",
+                "type": "integer"
+              },
+              "skipped": {
+                "description_en": "The number of records skipped based on the policy after an existing business key is matched. This includes duplicate inputs with identical content within the same batch",
+                "description_zh": "命中已有业务键后按策略跳过的记录数，包含同一批中内容相同的重复输入",
+                "example": "15",
+                "format": "int64",
+                "title_en": "跳过数量",
+                "title_zh": "跳过数量",
+                "type": "integer"
+              },
+              "unconfirmed": {
+                "description_en": "The number of records whose write results cannot be confirmed. Verify the destination data first to prevent duplicate writes",
+                "description_zh": "写入结果无法确认的记录数。请先核对目标数据，避免重复写入",
+                "example": "0",
+                "format": "int64",
+                "title_en": "待核实数量",
+                "title_zh": "待核实数量",
+                "type": "integer"
+              },
+              "updated": {
+                "description_en": "The number of records that are confirmed to be updated. This value is 0 when the SkipExisting policy is used",
+                "description_zh": "已确认更新的记录数。跳过已有策略下为 0",
+                "example": "0",
+                "format": "int64",
+                "title_en": "更新数量",
+                "title_zh": "更新数量",
+                "type": "integer"
+              }
+            },
+            "title_en": "历史补跑写入统计",
+            "title_zh": "历史补跑写入统计",
+            "type": "object"
           },
           "errorCode": {
             "description_en": "The semantic error code",
@@ -774,11 +872,11 @@
             "type": "string"
           },
           "triggerType": {
-            "description_en": "The trigger type. Valid values: Scheduled, Manual, and RunOnce",
+            "description_en": "The trigger type: Scheduled, Manual, or RunOnce",
             "description_zh": "触发类型：Scheduled / Manual / RunOnce",
             "example": "Scheduled",
-            "title_en": "触发类型：Scheduled / Manual / RunOnce",
-            "title_zh": "触发类型：Scheduled / Manual / RunOnce",
+            "title_en": "触发类型（Continuous / RunOnce / Scheduled / Backfill）",
+            "title_zh": "触发类型（Continuous / RunOnce / Scheduled / Backfill）",
             "type": "string"
           }
         },
