@@ -24,6 +24,7 @@
       "example": "https://example.com/image.jpg",
       "help_en": "The HTTPS URL of the display image to be detected",
       "help_zh": "待检测陈列图片的 HTTPS URL",
+      "importance_score": 1.0,
       "location": "query",
       "name": "image_url",
       "options": [
@@ -37,6 +38,7 @@
       "example": "识别货架上所有元气森林饮料并框出位置",
       "help_en": "The detection rule. If this parameter is not empty, it takes precedence as the model prompt",
       "help_zh": "检测规则，非空时优先作为模型提示词",
+      "importance_score": 0.044247787611,
       "location": "query",
       "name": "rule",
       "options": [
@@ -50,6 +52,7 @@
       "example": "元气森林",
       "help_en": "The product type. If the Rule parameter is empty, you must set this parameter to Genki Forest",
       "help_zh": "商品类型，Rule 为空时须传「元气森林」",
+      "importance_score": 0.955752212389,
       "location": "query",
       "name": "type",
       "options": [
@@ -58,6 +61,34 @@
       "raw_name": "Type",
       "required": false,
       "type": "string"
+    },
+    {
+      "example": "kb-202609120001",
+      "help_en": "召回库 ID，Rule 为空且 Type 为「潭酒」时必填",
+      "help_zh": "召回库 ID，Rule 为空且 Type 为「潭酒」时必填",
+      "importance_score": 0.893805309735,
+      "location": "query",
+      "name": "rag_id",
+      "options": [
+        "--rag-id"
+      ],
+      "raw_name": "RagId",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "example": "5",
+      "help_en": "召回候选数量，需大于 0，Rule 为空且 Type 为「潭酒」时必填",
+      "help_zh": "召回候选数量，需大于 0，Rule 为空且 Type 为「潭酒」时必填",
+      "importance_score": 0.893805309735,
+      "location": "query",
+      "name": "topk",
+      "options": [
+        "--topk"
+      ],
+      "raw_name": "TopK",
+      "required": false,
+      "type": "int"
     }
   ],
   "pathPattern": "",
@@ -100,30 +131,19 @@
                 "itemName": "明细",
                 "items": {
                   "properties": {
-                    "Bbox2d": {
-                      "backendName": "bbox2d",
-                      "description_en": "The normalized bounding box coordinates in the [x1,y1,x2,y2] format. Valid values: 0 to 1000",
-                      "description_zh": "归一化检测框坐标 [x1,y1,x2,y2]，取值 0~1000",
+                    "Bbox": {
+                      "backendName": "bbox",
+                      "description_zh": "工作流返回的检测框坐标 [x1,y1,x2,y2]，保留小数",
+                      "example": "[]",
                       "itemName": "坐标",
                       "items": {
-                        "description_en": "The value ranges from 0 to 1000. The bounding box must have an area",
-                        "description_zh": "范围 0–1000，框必须有面积",
-                        "example": "200",
-                        "format": "int32",
-                        "type": "integer"
+                        "example": "5",
+                        "format": "double",
+                        "type": "number"
                       },
-                      "title_en": "归一化检测框坐标 [x1,y1,x2,y2]，取值 0~1000",
-                      "title_zh": "归一化检测框坐标 [x1,y1,x2,y2]，取值 0~1000",
+                      "title_en": "工作流返回的检测框坐标 [x1,y1,x2,y2]，保留小数",
+                      "title_zh": "工作流返回的检测框坐标 [x1,y1,x2,y2]，保留小数",
                       "type": "array"
-                    },
-                    "DetectedSkuName": {
-                      "backendName": "detectedSkuName",
-                      "description_en": "The recognized product name. If the name cannot be determined, the value is unknown",
-                      "description_zh": "识别出的商品名称，无法确定时为 unknown",
-                      "example": "unknown",
-                      "title_en": "识别出的商品名称，无法确定时为 unknown",
-                      "title_zh": "识别出的商品名称，无法确定时为 unknown",
-                      "type": "string"
                     },
                     "Idx": {
                       "backendName": "idx",
@@ -131,9 +151,94 @@
                       "description_zh": "检测框序号，从 1 开始",
                       "example": "1",
                       "format": "int32",
-                      "title_en": "检测框序号，从 1 开始",
-                      "title_zh": "检测框序号，从 1 开始",
+                      "title_en": "工作流返回的检测框序号，从 0 开始",
+                      "title_zh": "工作流返回的检测框序号，从 0 开始",
                       "type": "integer"
+                    },
+                    "Top1": {
+                      "backendName": "top1",
+                      "description_zh": "最优召回商品",
+                      "nullable": true,
+                      "properties": {
+                        "Score": {
+                          "backendName": "score",
+                          "description_zh": "匹配分数",
+                          "example": "0.89",
+                          "format": "double",
+                          "title_en": "匹配分数",
+                          "title_zh": "匹配分数",
+                          "type": "number"
+                        },
+                        "SkuId": {
+                          "backendName": "skuId",
+                          "description_zh": "商品 ID",
+                          "example": "176079",
+                          "title_en": "商品 ID",
+                          "title_zh": "商品 ID",
+                          "type": "string"
+                        },
+                        "SkuName": {
+                          "backendName": "skuName",
+                          "description_zh": "商品名称",
+                          "example": "光明牛奶500ml",
+                          "title_en": "商品名称",
+                          "title_zh": "商品名称",
+                          "type": "string"
+                        }
+                      },
+                      "title_en": "最优召回商品",
+                      "title_zh": "最优召回商品",
+                      "type": "object"
+                    },
+                    "Topk": {
+                      "backendName": "topk",
+                      "description_zh": "按工作流顺序返回的召回候选列表",
+                      "example": "[]",
+                      "itemName": "候选商品",
+                      "items": {
+                        "description_zh": "该检测框的 TopK 召回商品列表",
+                        "example": "{}",
+                        "properties": {
+                          "Rank": {
+                            "backendName": "rank",
+                            "description_zh": "候选排名",
+                            "example": "2",
+                            "format": "int32",
+                            "title_en": "候选排名",
+                            "title_zh": "候选排名",
+                            "type": "integer"
+                          },
+                          "Score": {
+                            "backendName": "score",
+                            "description_zh": "匹配分数",
+                            "example": "0.82",
+                            "format": "double",
+                            "title_en": "匹配分数",
+                            "title_zh": "匹配分数",
+                            "type": "number"
+                          },
+                          "SkuId": {
+                            "backendName": "skuId",
+                            "description_zh": "商品 ID",
+                            "example": "50032804",
+                            "title_en": "商品 ID",
+                            "title_zh": "商品 ID",
+                            "type": "string"
+                          },
+                          "SkuName": {
+                            "backendName": "skuName",
+                            "description_zh": "商品名称",
+                            "example": "王饺子",
+                            "title_en": "商品名称",
+                            "title_zh": "商品名称",
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "title_en": "按工作流顺序返回的召回候选列表",
+                      "title_zh": "按工作流顺序返回的召回候选列表",
+                      "type": "array"
                     }
                   },
                   "type": "object"
