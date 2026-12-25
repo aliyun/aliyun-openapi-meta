@@ -3,7 +3,7 @@
   "cmd_full_name": "agentcore update-custom-agent",
   "cmd_name": "update-custom-agent",
   "deprecated": false,
-  "description_en": "Updates the configuration of a custom code or image agent in a specified workspace and asynchronously executes the update. Omitted top-level fields retain their original configurations. You can call GetCustomAgent to query the update result",
+  "description_en": "Updates the configuration of a custom code or image agent in a specified workspace and executes the update asynchronously. Omitted top-level fields retain their original configurations. You can call GetCustomAgent to query the update result",
   "description_zh": "更新指定工作空间中的自定义代码 / 镜像 Agent配置，并异步执行更新。省略的顶层字段保留原配置，可通过 GetCustomAgent 查询更新结果",
   "kebab_example": "aliyun agentcore update-custom-agent --workspace-id ws-a1b2c3d4e5f6 --agent-id agent-550e8400e29b41d4a716446655440000 --region cn-hangzhou",
   "method": "PATCH|PUT",
@@ -88,8 +88,32 @@
           "element": {
             "fields": [
               {
+                "example": "ap-0123456789abcdef0",
+                "help_en": "The ID of the NAS access point. It is optional and provided in pairs with fileSystemId. It must correspond to the server and is used for form population and RAM authorization",
+                "help_zh": "NAS 接入点 ID，选填，与 fileSystemId 成对提供，须与 server 对应，用于编辑回显和 RAM 授权",
+                "name": "access_point_id",
+                "options": [
+                  "--access-point-id"
+                ],
+                "raw_name": "accessPointId",
+                "required": false,
+                "type": "string"
+              },
+              {
+                "example": "0123456789",
+                "help_en": "The ID of the NAS file system. It is optional and provided in pairs with accessPointId. It must correspond to the server and is used for form population and RAM authorization",
+                "help_zh": "NAS 文件系统 ID，选填，与 accessPointId 成对提供，须与 server 对应，用于编辑回显和 RAM 授权",
+                "name": "file_system_id",
+                "options": [
+                  "--file-system-id"
+                ],
+                "raw_name": "fileSystemId",
+                "required": false,
+                "type": "string"
+              },
+              {
                 "example": "/mnt/agenticfs/data",
-                "help_en": "The absolute mount path in the container, such as /data/train. Mount targets must not be duplicated or form parent-child directory overwrites, and must avoid platform reserved directories",
+                "help_en": "The absolute mount path in the container, such as /data/train. Mount targets must not be duplicated or form parent-child overrides, and must avoid platform reserved directories",
                 "help_zh": "容器内的绝对挂载路径，例如 /data/train；挂载目标不得重复或形成父子覆盖，并须避开平台保留目录",
                 "name": "mount_path",
                 "options": [
@@ -101,7 +125,7 @@
               },
               {
                 "example": "workspace/data",
-                "help_en": "The existing non-empty relative directory under the access point. This parameter is required for each mount item. Root directories, absolute paths, or parent directory traversals are not allowed",
+                "help_en": "An existing non-empty relative directory under the access point. It is required for each mount item and verified by the backend. Root directories, absolute paths, or parent directory jumps are not allowed",
                 "help_zh": "AccessPoint 下已存在的非空相对目录，每个挂载项必填。不允许根目录、绝对路径或上级目录跳转",
                 "name": "path",
                 "options": [
@@ -113,7 +137,7 @@
               },
               {
                 "example": "false",
-                "help_en": "Specifies whether the mount is read-only. A value of true indicates read-only, and a value of false indicates read and write. If omitted, the default value is false",
+                "help_en": "Specifies whether the mount is read-only. true indicates read-only, and false indicates read and write. The default value is false when omitted",
                 "help_zh": "是否只读挂载。true 表示只读，false 表示可读写；省略时默认为 false",
                 "name": "read_only",
                 "options": [
@@ -125,7 +149,7 @@
               },
               {
                 "example": "ap-0123456789abcdef0.0123456789-vlm36.cn-hangzhou.nas.aliyuncs.com",
-                "help_en": "The domain name of the access point. This parameter is required for each mount item. It is the DomainName in the response of the NAS ListAccessPoints operation and does not include a protocol, port, or path",
+                "help_en": "The domain name of the access point. It is required for each mount item and verified by the backend. It is the DomainName from the NAS ListAccessPoints response and does not include a protocol, port, or path",
                 "help_zh": "AccessPoint 域名，每个挂载项必填。取 NAS ListAccessPoints 响应中的 DomainName，不含协议、端口或路径",
                 "name": "server",
                 "options": [
@@ -138,7 +162,7 @@
             ],
             "type": "object"
           },
-          "help_en": "The NAS storage mount configuration. Currently, the AgenticFS type is supported, which is used to mount file directories in access points to agent runtime instances. The AgenticFS directory mount list and `ossMounts` can contain a maximum of 10 items in total. If omitted or set to `[]` during creation, it indicates no mounts. If omitted during an update, the original value is retained. If set to `[]`, the list is cleared. `null` is not accepted",
+          "help_en": "The NAS storage mount configuration. Currently, the AgenticFS type is supported, which is used to mount file directories in access points to agent runtime instances. The AgenticFS directory mount list and ossMounts can have a total of up to 10 items. Omitting it or passing [] during creation indicates no mounts. Omitting it during an update retains the original value, and passing [] clears it. It does not accept null",
           "help_zh": "NAS 存储挂载配置，当前支持 AgenticFS 类型，用于把接入点中的文件目录挂载到 Agent 运行实例。 AgenticFS 目录挂载列表，与 ossMounts 合计最多 10 项；创建时省略或 [] 表示无挂载，更新时省略保留、[] 清空，不接受 null",
           "name": "agentic_fs_mounts",
           "options": [
@@ -166,7 +190,7 @@
                 },
                 {
                   "example": "python3.12",
-                  "help_en": "The identifier of the code runtime environment, such as python3.12. When you create or switch the environment, use the identifier returned by ListAgentCodeRuntimes. The identifier is verified by the current version catalog and is not a fixed enum value",
+                  "help_en": "The identifier of the code runtime environment, such as python3.12. When you create or switch the environment, use the identifier returned by ListAgentCodeRuntimes. The identifier is verified by the current version catalog and is not a fixed enumeration",
                   "help_zh": "代码运行环境标识，例如 python3.12。创建或切换环境时使用 ListAgentCodeRuntimes 返回的标识，由当前版本目录校验，不是固定枚举",
                   "name": "language_runtime",
                   "options": [
@@ -189,7 +213,7 @@
                   "type": "string"
                 }
               ],
-              "help_en": "The code package deployment configuration. This parameter is mutually exclusive with container. You must specify sourceUri, languageRuntime, and entrypoint at the same time, and fill in artifact.port. ZIP and TAR.GZ formats are supported. Dependencies must be provided by the caller within the package",
+              "help_en": "The code package deployment configuration. This parameter is mutually exclusive with container. You must specify sourceUri, languageRuntime, and entrypoint at the same time, and specify artifact.port. ZIP and TAR.GZ formats are supported. Dependencies must be provided by the caller within the package",
               "help_zh": "代码包部署配置，与 container 互斥。须同时提供 sourceUri、languageRuntime、entrypoint，并填写 artifact.port；支持 ZIP 或 TAR.GZ，依赖由调用方随包提供",
               "name": "code",
               "options": [
@@ -219,7 +243,7 @@
                 },
                 {
                   "example": "python app.py",
-                  "help_en": "The optional executable program and startup parameters. If specified, this parameter must be a non-empty string. If you submit the container object but do not specify entrypoint, the default startup method of the image is used. Quotes and escape characters are supported. Variables, pipes, and logical operations are not automatically expanded",
+                  "help_en": "The optional executable program and startup parameters. If specified, this parameter must be a non-empty string. If you submit the container object without specifying entrypoint, the default startup method of the image is used. Quotes and escape characters are supported. Variables, pipes, and logical operations are not automatically expanded",
                   "help_zh": "可选的可执行程序及启动参数，指定时须为非空字符串。提交 container 而未填写 entrypoint 时，使用镜像默认启动方式。支持引号和转义，不自动展开变量、管道或逻辑运算",
                   "name": "entrypoint",
                   "options": [
@@ -295,7 +319,7 @@
                     "custom"
                   ],
                   "example": "acr",
-                  "help_en": "The type of the image source. Valid values:\nacr: ACR image.\ncustom: Custom image source.\nFor the corresponding source configurations, refer to the descriptions of artifact.container and customImage",
+                  "help_en": "The type of the image source. A value of acr indicates an ACR image. A value of custom indicates a custom image source. For the configuration of the corresponding source, see the descriptions of artifact.container and customImage",
                   "help_zh": "镜像来源类型：acr 表示 ACR 镜像，custom 表示自定义镜像来源；相应来源配置见 artifact.container 与 customImage 的说明",
                   "name": "type",
                   "options": [
@@ -343,7 +367,7 @@
           "fields": [
             {
               "example": "registry.example.com/team/agent:v1",
-              "help_en": "The image address. This parameter is required and verified by the backend when submitting `customImage`. It must be a complete registry[:port]/repository:tag or registry[:port]/repository@sha256:digest format. Multi-level paths are supported. It does not include a protocol or user information",
+              "help_en": "Required when submitting customImage and verified by the backend. It is the complete registry[:port]/repository:tag or registry[:port]/repository@sha256:digest. It supports multi-level paths and does not include a protocol or user information",
               "help_zh": "提交 customImage 时必填，由后端校验；完整 registry[:port]/repository:tag 或 registry[:port]/repository@sha256:digest，支持多级路径，不带协议或用户信息",
               "name": "image",
               "options": [
@@ -355,7 +379,7 @@
             },
             {
               "example": "example-registry-token",
-              "help_en": "The password or token for the repository",
+              "help_en": "The password or token for the current repository",
               "help_zh": "本次仓库密码或 Token",
               "name": "password",
               "options": [
@@ -369,7 +393,7 @@
               "fields": [
                 {
                   "example": "sg-example",
-                  "help_en": "The vSwitch ID. This parameter is required when type is set to vpc. It must belong to the selected VPC",
+                  "help_en": "Required when type=vpc. It must belong to the selected VPC",
                   "help_zh": "type=vpc 时必填，须属于所选 VPC",
                   "name": "security_group_id",
                   "options": [
@@ -385,7 +409,7 @@
                     "vpc"
                   ],
                   "example": "public",
-                  "help_en": "The type of the pull network. This parameter is required and verified by the backend when submitting `pullNetwork`. The default value for new creations is public network, which is independent of the agent runtime network",
+                  "help_en": "Required when submitting pullNetwork and verified by the backend. The default is the public network for new creations. It is independent of the agent runtime network",
                   "help_zh": "提交 pullNetwork 时必填，由后端校验；新建默认公网，与 Agent 运行网络独立",
                   "name": "type",
                   "options": [
@@ -397,7 +421,7 @@
                 },
                 {
                   "example": "vsw-example",
-                  "help_en": "The vSwitch ID. This parameter is required when type is set to vpc. It must belong to the selected VPC",
+                  "help_en": "Required when type=vpc. It must belong to the selected VPC",
                   "help_zh": "type=vpc 时必填，须属于所选 VPC",
                   "name": "vswitch_id",
                   "options": [
@@ -409,7 +433,7 @@
                 },
                 {
                   "example": "vpc-example",
-                  "help_en": "The VPC ID. This parameter is required when type is set to vpc. The associated account and region are verified by the backend",
+                  "help_en": "Required when type=vpc. The associated account and region are verified by the backend",
                   "help_zh": "type=vpc 时必填，所属账号和地域由后端校验",
                   "name": "vpc_id",
                   "options": [
@@ -420,7 +444,7 @@
                   "type": "string"
                 }
               ],
-              "help_en": "The independent pull network configuration. This parameter is required and verified by the backend when submitting `customImage`. For public networks, only pass type=public",
+              "help_en": "Required when submitting customImage and verified by the backend. It is the complete independent pull network configuration. For the public network, only pass type=public",
               "help_zh": "提交 customImage 时必填，由后端校验；完整独立拉取网络配置，公网只传 type=public",
               "name": "pull_network",
               "options": [
@@ -444,7 +468,7 @@
             },
             {
               "example": "reader",
-              "help_en": "The username for the repository",
+              "help_en": "The username for the current repository",
               "help_zh": "本次仓库用户名",
               "name": "username",
               "options": [
@@ -455,7 +479,7 @@
               "type": "string"
             }
           ],
-          "help_en": "If omitted, the original source is retained. A complete submission indicates that the custom image is actively updated. You do not need to submit this parameter if only the port and startup command are changed",
+          "help_en": "Omitting it retains the source. Submitting it completely indicates actively updating the custom image. You do not need to submit it if only the port and startup command change",
           "help_zh": "省略表示保留来源，完整提交表示主动更新自定义镜像；仅端口和启动命令变化无需提交",
           "name": "custom_image",
           "options": [
@@ -467,7 +491,7 @@
         },
         {
           "example": "提供对话服务的自定义智能体",
-          "help_en": "The description of the agent purpose. The maximum length is 1024 characters after leading and trailing spaces are removed. If omitted, the original value is retained. Pass null to clear the description",
+          "help_en": "The description of the agent purpose. The maximum length is 1024 characters after removing leading and trailing spaces. Omitting it retains the original value. Passing null clears the description",
           "help_zh": "智能体的用途说明，去除首尾空白后最多 1024 个字符。省略保留原值，传 null 清除描述",
           "name": "description",
           "options": [
@@ -509,7 +533,7 @@
                 ],
                 "type": "object"
               },
-              "help_en": "The complete list of user environment variables. A non-empty list replaces the original list entirely, and an empty array clears the list. The name of each item must be non-empty and unique in the list. The value must be a string, and empty strings are allowed",
+              "help_en": "The complete list of user environment variables. A non-empty list replaces the original list as a whole, and an empty array clears the list. The name of each item must be non-empty and unique in the list. The value must be a string, and empty strings are allowed",
               "help_zh": "用户环境变量完整列表。非空列表整体替换原列表，空数组清空；每项 name 必须非空且在列表中唯一，value 必须为字符串，允许空字符串",
               "name": "variables",
               "options": [
@@ -520,7 +544,7 @@
               "type": "array"
             }
           ],
-          "help_en": "The user environment variable configuration for the agent process. If the entire environment object is omitted, the original values are retained. If variables is provided, the entire list is replaced, and the variables to be retained must be submitted together. Setting variables to an empty array [], setting environment to null, or providing environment but omitting variables clears the user-configured environment variables",
+          "help_en": "The user environment variable configuration for the agent process. If the entire environment object is omitted, the original value is retained. If variables is provided, the list is replaced as a whole, and the variables to be retained must be submitted together. Setting variables to an empty array, setting environment to null, or providing environment but omitting variables clears the user-configured environment variables",
           "help_zh": "智能体进程的用户环境变量配置。省略整个 environment 保留原值；提供 variables 时整体替换列表，保留的变量须一并提交。variables=[]、environment=null，或提供 environment 但省略 variables，均可清空用户配置的环境变量",
           "name": "environment",
           "options": [
@@ -534,7 +558,7 @@
           "fields": [
             {
               "example": "1",
-              "help_en": "This parameter does not take effect. Omit this parameter",
+              "help_en": "This parameter is currently invalid. Omit this field",
               "help_zh": "此参数当前不生效，请省略",
               "name": "healthy_threshold",
               "options": [
@@ -570,7 +594,7 @@
             },
             {
               "example": "8080",
-              "help_en": "The port accessed for health checks. This parameter is required when health checks are configured. Valid values: 1 to 65535",
+              "help_en": "The port accessed for health checks. This field is required when configuring a health check. Valid values: 1 to 65535",
               "help_zh": "健康检查访问的端口，配置健康检查时必须填写，取值为 1～65535",
               "name": "port",
               "options": [
@@ -582,7 +606,7 @@
             },
             {
               "example": "2",
-              "help_en": "The timeout period for a single health check, in seconds. It must be a positive integer and less than intervalSeconds. If omitted, the default value is 2",
+              "help_en": "The timeout for a single health check, in seconds. It must be a positive integer and less than intervalSeconds. If omitted, the default value is 2",
               "help_zh": "单次健康检查的超时秒数，必须为正整数且小于 intervalSeconds，省略时默认为 2",
               "name": "timeout_seconds",
               "options": [
@@ -594,7 +618,7 @@
             },
             {
               "example": "3",
-              "help_en": "The number of consecutive health check failures required to mark the target as unhealthy. It must be a positive integer. If omitted, the default value is 3",
+              "help_en": "The number of consecutive health check failures required to mark the instance as unhealthy. It must be a positive integer. If omitted, the default value is 3",
               "help_zh": "连续健康检查失败达到该次数后判定不健康，必须为正整数，省略时默认为 3",
               "name": "unhealthy_threshold",
               "options": [
@@ -605,7 +629,7 @@
               "type": "int"
             }
           ],
-          "help_en": "The optional HTTP health check configuration. When this object is provided, port is required, and unspecified items use default values. Omitting this field during creation means no configuration is applied. During an update, omitting this top-level field retains the original configuration, and passing null removes the health check",
+          "help_en": "The optional HTTP health check configuration. If this object is provided, the port field is required, and other unspecified fields use default values. Omitting this field during creation means no health check is configured. During an update, omitting this top-level field retains the original configuration, while passing null removes the health check",
           "help_zh": "可选的 HTTP 健康检查配置。提供该对象时必须填写 port，未指定的其他项使用默认值。创建时省略表示不配置；更新时省略该顶层字段保留原配置，传 null 移除健康检查",
           "name": "health_check",
           "options": [
@@ -644,7 +668,7 @@
                   "type": "string"
                 }
               ],
-              "help_en": "The Simple Log Service log delivery destination. When you update this object, project and logstore must be provided at the same time and cannot be empty",
+              "help_en": "The Simple Log Service log delivery destination. When you update this object, you must specify both project and logstore, and they cannot be empty",
               "help_zh": "SLS 日志投递目标。更新该对象时，project 和 logstore 须同时提供且不能为空",
               "name": "sls",
               "options": [
@@ -655,7 +679,7 @@
               "type": "object"
             }
           ],
-          "help_en": "The agent log delivery configuration. You can specify the Simple Log Service project and Logstore. After a successful creation or update, verify whether logs are delivered normally",
+          "help_en": "The agent log delivery configuration. You can specify the Simple Log Service project and Logstore. After a successful creation or update, verify whether logs are delivered properly",
           "help_zh": "智能体日志投递配置，可指定日志服务 SLS 的 Project 和 Logstore。创建或更新成功后，请确认日志是否正常投递",
           "name": "logging",
           "options": [
@@ -667,7 +691,7 @@
         },
         {
           "example": "my-custom-agent",
-          "help_en": "The name of the custom code or image agent. The length is 1 to 128 characters after leading and trailing spaces are removed. The name must be unique within the same workspace. If omitted, the original value is retained. It cannot be null or a blank name",
+          "help_en": "The name of the custom code or image agent. The length is 1 to 128 characters after removing leading and trailing spaces. It cannot be duplicated in the same workspace. Omitting it retains the original value. It cannot be null or a blank name",
           "help_zh": "自定义代码 / 镜像 Agent名称，去除首尾空白后长度为 1～128 个字符，同一工作空间内不可重名。省略保留原值，不能传 null 或空白名称",
           "name": "name",
           "options": [
@@ -706,7 +730,7 @@
             {
               "fields": [
                 {
-                  "help_en": "Specifies whether to allow the agent to access the user VPC configured in the workspace. A Boolean value must be provided when you configure accessVpc. For this configuration to take effect, the workspace must also allow VPC access",
+                  "help_en": "Specifies whether to allow the agent to access the user VPC configured for the workspace. A Boolean value must be provided when you configure accessVpc. For this configuration to take effect, the workspace must also allow VPC access",
                   "help_zh": "是否允许智能体访问工作空间配置的用户 VPC。配置 accessVpc 时必须提供布尔值；实际生效还需工作空间允许 VPC 访问",
                   "name": "enabled",
                   "options": [
@@ -728,7 +752,7 @@
               "type": "object"
             }
           ],
-          "help_en": "The network access configuration of the agent. When this object is provided, omitted access items are treated as allowed. The actual accessible range is still limited by the network configuration of the workspace. To retain the original restrictions during an update, specify both accessInternet and accessVpc",
+          "help_en": "The network access configuration of the agent. When this object is provided, omitted access items are processed as allowed. The actual accessible range is still limited by the network configuration of the workspace. To retain the original restrictions during an update, specify both accessInternet and accessVpc",
           "help_zh": "智能体的网络访问配置。提供该对象时，省略的访问项按允许处理；实际可访问范围仍受工作空间网络配置限制。更新时若需保留原限制，请同时填写 accessInternet 和 accessVpc",
           "name": "network",
           "options": [
@@ -767,7 +791,7 @@
             "fields": [
               {
                 "example": "my-agent-data",
-                "help_en": "The name of the OSS bucket. This parameter is required for each mount item. The name must be 3 to 63 characters in length and can contain only lowercase letters, digits, and hyphens. It cannot start or end with a hyphen",
+                "help_en": "The name of the OSS bucket. This field is required for each mount item. The name must be 3 to 63 characters in length and can contain only lowercase letters, digits, and hyphens. It cannot start or end with a hyphen",
                 "help_zh": "OSS Bucket 名称，每个挂载项必填。长度为 3～63 个字符，仅包含小写字母、数字和短横线，不能以短横线开头或结尾",
                 "name": "bucket_name",
                 "options": [
@@ -779,7 +803,7 @@
               },
               {
                 "example": "/mnt/oss/train",
-                "help_en": "The absolute mount path in the container, such as /data/train. Mount targets must not be duplicated or form parent-child directory overwrites, and must avoid platform reserved directories",
+                "help_en": "The absolute mount path in the container, such as /data/train. Mount targets must not be duplicated or form parent-child overrides, and must avoid platform reserved directories",
                 "help_zh": "容器内的绝对挂载路径，例如 /data/train；挂载目标不得重复或形成父子覆盖，并须避开平台保留目录",
                 "name": "mount_path",
                 "options": [
@@ -791,8 +815,8 @@
               },
               {
                 "example": "datasets/train",
-                "help_en": "The non-empty relative object directory prefix in the bucket. This parameter is required for each mount item",
-                "help_zh": "Bucket 内非空的相对对象目录前缀，每个挂载项必填",
+                "help_en": "This field is required for each OSS mount item. Pass / to mount the entire bucket, or pass a non-empty object prefix such as datasets/train. Path segments like .. are not supported",
+                "help_zh": "每个 OSS 挂载项必填。显式传 / 挂载整个 Bucket，也可传 datasets/train 等非空对象前缀。不支持 .. 路径段",
                 "name": "path",
                 "options": [
                   "--path"
@@ -802,7 +826,7 @@
                 "type": "string"
               },
               {
-                "help_en": "Specifies whether the mount is read-only. A value of true indicates read-only, and a value of false indicates read and write. If omitted, the default value is false",
+                "help_en": "Specifies whether the mount is read-only. true indicates read-only, and false indicates read and write. The default value is false when omitted",
                 "help_zh": "是否只读挂载。true 表示只读，false 表示可读写；省略时默认为 false",
                 "name": "read_only",
                 "options": [
@@ -847,7 +871,7 @@
                   "fields": [
                     {
                       "example": "AG-UI 对话接口",
-                      "help_en": "The usage description of the current API path",
+                      "help_en": "The purpose description of the current API path",
                       "help_zh": "当前接口路径的用途说明",
                       "name": "description",
                       "options": [
@@ -889,7 +913,7 @@
                   "custom"
                 ],
                 "example": "agui",
-                "help_en": "The invocation protocol type. Valid values:\nagui: AG-UI protocol\nopenai-chat-completion: OpenAI Chat Completions compatible protocol\ncustom: custom protocol",
+                "help_en": "The invocation protocol type. Valid values:\nagui: AG-UI protocol.\nopenai-chat-completion: OpenAI Chat Completions compatible protocol.\ncustom: Custom protocol",
                 "help_zh": "调用协议类型。agui：AG-UI 协议；openai-chat-completion：OpenAI Chat Completions 兼容协议；custom：自定义协议",
                 "name": "type",
                 "options": [
@@ -914,7 +938,7 @@
         },
         {
           "example": "acs:ram::1234567890123456:role/agentcore-runtime-role",
-          "help_en": "The ARN of the RAM role that the agent uses to access user cloud resources. The role must have the permissions to access the cloud resources",
+          "help_en": "The ARN of the RAM role used by the agent to access user cloud resources. The role must have the permissions to access the cloud resources",
           "help_zh": "智能体访问用户云资源时使用的 RAM 角色 ARN。角色需具备所访问云资源的权限",
           "name": "role_arn",
           "options": [
@@ -935,7 +959,7 @@
                     "HEAVY"
                   ],
                   "example": "STANDARD",
-                  "help_en": "The computing specification. Valid values:\nINTERACTIVE: 1 vCPU and 2 GiB of memory.\nSTANDARD: 2 vCPUs and 4 GiB of memory.\nHEAVY: 4 vCPUs and 8 GiB of memory",
+                  "help_en": "The compute specification. Valid values: INTERACTIVE: 1 vCPU and 2 GiB of memory; STANDARD: 2 vCPUs and 4 GiB of memory; HEAVY: 4 vCPUs and 8 GiB of memory",
                   "help_zh": "计算规格。INTERACTIVE：1 vCPU、2 GiB 内存；STANDARD：2 vCPU、4 GiB 内存；HEAVY：4 vCPU、8 GiB 内存",
                   "name": "compute_class",
                   "options": [
@@ -946,33 +970,34 @@
                   "type": "string"
                 }
               ],
-              "help_en": "The compute resource configuration of the agent runtime instance",
-              "help_zh": "智能体运行实例的计算资源配置",
+              "help_en": "The compute specification. If a complete runtime configuration already exists, you can update this parameter individually. If omitted, the original value is retained. When you submit compute, you must specify computeClass",
+              "help_zh": "计算规格。已有完整运行配置时可单独更新，省略时保留原值。提交 compute 时须指定 computeClass",
               "name": "compute",
               "options": [
                 "--compute"
               ],
               "raw_name": "compute",
-              "required": true,
+              "required": false,
               "type": "object"
             },
             {
               "fields": [
                 {
-                  "help_en": "Specifies whether to enable elastic scaling. Default value: false",
-                  "help_zh": "是否启用弹性扩缩容。省略时默认为 false",
+                  "example": "false",
+                  "help_en": "The elasticity switch. For Router and hybrid ingress, omit this field or keep the original value, and use UpdateServiceEndpoint to switch the switch. Direct switching returns InvalidParameter.Runtime.Hpa.Enabled. For compatibility with legacy forms, if you submit runtime.compute.computeClass, enabled=true, and the other four non-empty HPA fields at the same time, the original switch is retained. If the original value is false, the return value and query result remain false even if the update is successful. For pure GATEWAY_API default ingress, you can modify the switch by using this operation",
+                  "help_zh": "弹性开关。Router 和混合入口请省略此字段或保持原值，通过 UpdateServiceEndpoint 切换开关。直接切换会返回 InvalidParameter.Runtime.Hpa.Enabled。兼容旧版表单时，若同时提交 runtime.compute.computeClass、enabled=true 和其余四个非空 HPA 字段，则保留原开关。原值为 false 时，即使更新成功，返回值和查询结果仍为 false。纯 GATEWAY_API 默认入口可通过本接口修改开关",
                   "name": "enabled",
                   "options": [
                     "--enabled"
                   ],
                   "raw_name": "enabled",
-                  "required": true,
+                  "required": false,
                   "type": "bool"
                 },
                 {
                   "example": "20",
-                  "help_en": "The maximum number of concurrent sessions allowed for a single instance. Valid values: 1 to 20. Default value: 20",
-                  "help_zh": "单个实例允许的最大并发会话数，取值为 1～20，省略时默认为 20",
+                  "help_en": "The upper limit of concurrent sessions per instance. Valid values: 1 to 100. If omitted, the original value is retained. If you explicitly pass null, the value is restored to 20. For example, if the original value is 5 and you only update the idle timeout, the value remains 5",
+                  "help_zh": "单个实例的并发会话数上限，取值为 1～100。省略时保留原值，显式传 null 恢复为 20。例如原值为 5，仅更新空闲超时后仍为 5",
                   "name": "max_concurrent_sessions_per_sandbox",
                   "options": [
                     "--max-concurrent-sessions-per-sandbox"
@@ -983,8 +1008,8 @@
                 },
                 {
                   "example": "10",
-                  "help_en": "The upper limit of the number of instances. Valid values: 0 to 100. Default value: 10. The value cannot be less than minSandboxCount",
-                  "help_zh": "实例数量上限，取值为 0～100，省略时默认为 10，不能小于 minSandboxCount",
+                  "help_en": "The upper limit of the instance count. Valid values: 0 to 100. The value cannot be less than the updated lower limit. If omitted, the original value is retained. You can modify this parameter when the default endpoint inherits the agent configuration. If an independent elastic policy already exists, use UpdateServiceEndpoint to modify it",
+                  "help_zh": "实例数上限，取值为 0～100，不得小于更新后的下限。省略时保留原值。默认端点继承 Agent 配置时可修改。已有独立弹性策略时请通过 UpdateServiceEndpoint 修改",
                   "name": "max_sandbox_count",
                   "options": [
                     "--max-sandbox-count"
@@ -995,8 +1020,8 @@
                 },
                 {
                   "example": "1",
-                  "help_en": "The lower limit of the number of instances. Valid values: 0 to 100. Default value: 1. The value cannot be greater than maxSandboxCount",
-                  "help_zh": "实例数量下限，取值为 0～100，省略时默认为 1，不能大于 maxSandboxCount",
+                  "help_en": "The lower limit of the instance count. Valid values: 0 to 100. The value cannot exceed the updated upper limit. If omitted, the original value is retained. You can modify this parameter when the default endpoint inherits the agent configuration. If an independent elastic policy already exists, use UpdateServiceEndpoint to modify it",
+                  "help_zh": "实例数下限，取值为 0～100，不得超过更新后的上限。省略时保留原值。默认端点继承 Agent 配置时可修改。已有独立弹性策略时请通过 UpdateServiceEndpoint 修改",
                   "name": "min_sandbox_count",
                   "options": [
                     "--min-sandbox-count"
@@ -1007,8 +1032,8 @@
                 },
                 {
                   "example": "600",
-                  "help_en": "The maximum idle time of a session, in seconds. Valid values: 60 to 86400. Default value: 600",
-                  "help_zh": "会话空闲上限，单位为秒，取值为 60～86400，省略时默认为 600",
+                  "help_en": "The session idle timeout, in seconds. Valid values: 20 to 86400. If omitted, the original value is retained. If you explicitly pass null, the value is restored to 600 seconds. For example, if the original value is 3600 and you only update the concurrency limit, the value remains 3600",
+                  "help_zh": "会话空闲超时，单位为秒，取值为 20～86400。省略时保留原值，显式传 null 恢复为 600 秒。例如原值为 3600，仅更新并发上限后仍为 3600",
                   "name": "session_ttl_seconds",
                   "options": [
                     "--session-ttl-seconds"
@@ -1018,8 +1043,8 @@
                   "type": "int"
                 }
               ],
-              "help_en": "The elastic and session configuration. Omitted fields use default values. To retain the original policy during an update, submit the complete hpa object or omit the entire runtime object",
-              "help_zh": "弹性与会话配置。省略的字段使用默认值；更新时如需保留原策略，提交完整 hpa，或省略整个 runtime",
+              "help_en": "The elasticity and session configuration. Fields are merged, and omitted items retain their original values. You can update the concurrency limit or idle timeout individually without submitting enabled or the upper and lower limits of the instance count. For the default endpoints of Router and hybrid ingress, use UpdateServiceEndpoint to switch elasticity",
+              "help_zh": "弹性和会话配置。按字段合并，省略项保留原值。可单独更新并发上限或空闲超时，无需提交 enabled 或实例数上下限。Router 和混合入口的默认端点通过 UpdateServiceEndpoint 切换弹性",
               "name": "hpa",
               "options": [
                 "--hpa"
@@ -1032,7 +1057,7 @@
               "fields": [
                 {
                   "example": "X-Session-Id",
-                  "help_en": "The name of the request header for session identification. This parameter is required when type is set to ISOLATED_HEADER_FIELD and must be a valid HTTP request header name. Do not specify this parameter for other policies",
+                  "help_en": "The name of the request header used for session identification. This parameter is required when type is set to ISOLATED_HEADER_FIELD and must be a valid HTTP request header name. Do not specify this parameter for other policies",
                   "help_zh": "会话标识请求头名称；type=ISOLATED_HEADER_FIELD 时必填，须为合法 HTTP 请求头名称；其他策略不填写",
                   "name": "header_name",
                   "options": [
@@ -1050,7 +1075,7 @@
                     "ISOLATED_HEADER_FIELD"
                   ],
                   "example": "AFFINITY",
-                  "help_en": "The session policy type. Valid values:\nAFFINITY: Session affinity.\nISOLATED_HEADER_FIELD: Associates sessions by using the request header specified by headerName.\nISOLATED_COOKIE: Not recommended.\nDISABLED: A compatibility option. The response returns AFFINITY",
+                  "help_en": "The type of the session policy. Valid values: AFFINITY: session affinity; ISOLATED_HEADER_FIELD: uses the request header specified by headerName to associate sessions; ISOLATED_COOKIE: not recommended; DISABLED: compatibility option, where the response returns AFFINITY",
                   "help_zh": "会话策略类型。AFFINITY：会话亲和；ISOLATED_HEADER_FIELD：使用 headerName 指定请求头关联会话。ISOLATED_COOKIE 暂不建议使用。DISABLED 为兼容选项，响应返回 AFFINITY",
                   "name": "type",
                   "options": [
@@ -1061,19 +1086,19 @@
                   "type": "string"
                 }
               ],
-              "help_en": "The session policy configuration, which is used to set the session association method for requests",
-              "help_zh": "会话策略配置，用于设置请求的会话关联方式",
+              "help_en": "The session policy. If a complete runtime configuration already exists, you can update this parameter individually. If omitted, the original value is retained. When you submit sessionPolicy, you must specify type",
+              "help_zh": "会话策略。已有完整运行配置时可单独更新，省略时保留原值。提交 sessionPolicy 时须指定 type",
               "name": "session_policy",
               "options": [
                 "--session-policy"
               ],
               "raw_name": "sessionPolicy",
-              "required": true,
+              "required": false,
               "type": "object"
             }
           ],
-          "help_en": "The runtime configuration. If the entire object is omitted, the original configuration is retained. If this object is provided, specify compute and sessionPolicy at the same time. Omitted fields in hpa use default values",
-          "help_zh": "运行配置；省略整个对象保留原配置，提供时同时填写 compute 与 sessionPolicy。 hpa 的省略项使用默认值",
+          "help_en": "The runtime configuration. If a complete configuration already exists, the server merges the submitted fields with the original configuration for verification. You can specify only compute, sessionPolicy, or hpa. Omitted fields retain their original values. When you set the configuration for the first time or reset it after clearing, you must specify both compute and sessionPolicy. To clear the entire configuration, explicitly set runtime to null. You cannot clear compute or sessionPolicy individually",
+          "help_zh": "运行配置。已有完整配置时，服务端将本次提交的字段与原配置合并后校验。可只传 compute、sessionPolicy 或 hpa，省略的字段保留原值。首次设置或清除后重新设置时，须同时提供 compute 和 sessionPolicy。显式传 runtime 为 null 清除整项配置，不能单独清除 compute 或 sessionPolicy",
           "name": "runtime",
           "options": [
             "--runtime"
@@ -1084,7 +1109,7 @@
         },
         {
           "example": "true",
-          "help_en": "Specifies whether to use the image cache. If not passed during an update, the original value is retained. Explicit true or false settings do not automatically default to false. The new contract rejects null and invalid types. Existing compatible endpoints are processed according to migration agreements",
+          "help_en": "If not passed during an update, the original value is retained. Explicit true or false settings do not automatically default to false. New contracts reject null and invalid types. Existing compatible entry points are processed according to migration agreements. In the current phase, the custom source is normalized to false by the console and omitted by the frontend. Explicit true is rejected. Platform copies are still retained",
           "help_zh": "更新未传保留原值；显式 true/false 设置，不自动补 false。新契约拒绝 null 和非法类型；既有兼容入口按迁移约定处理",
           "name": "use_image_cache",
           "options": [
@@ -1096,8 +1121,8 @@
         },
         {
           "example": "true",
-          "help_en": "Specifies whether to mount workspace storage. If omitted, the original value is retained. A value of true indicates that the platform or private OSS configured for the current workspace is mounted. A value of false indicates that mounting is disabled and existing files are retained. The configuration takes effect when the corresponding version is deployed",
-          "help_zh": "省略时保留原值。true 表示挂载当前工作空间配置的平台或私有 OSS，false 表示关闭挂载并保留已存文件。配置随相应版本部署生效",
+          "help_en": "Specifies whether to mount the workspace storage",
+          "help_zh": "是否挂载工作空间存储",
           "name": "workspace_storage_mount_enabled",
           "options": [
             "--workspace-storage-mount-enabled"
@@ -1107,8 +1132,8 @@
           "type": "bool"
         }
       ],
-      "help_en": "The update configuration for the custom code or image agent. You must provide at least one top-level field. Omitted top-level fields retain their original values. When submitting `artifact`, specify `port` and the required fields for the corresponding artifact source. When submitting `runtime`, specify `compute` and `sessionPolicy`, and include the complete `hpa` that you want to retain. `environment.variables` and other arrays are replaced as complete lists",
-      "help_zh": "自定义代码 / 镜像 Agent更新配置，至少提供一个顶层字段。省略的顶层字段保留原值；提交 artifact 时填写 port 及对应制品来源的必需字段。提交 runtime 时填写 compute、sessionPolicy，并携带需要保留的完整 hpa；environment.variables 及其他数组按完整列表替换",
+      "help_en": "The update configuration of the custom code or image agent. You must provide at least one top-level field. Omitted top-level fields retain their original values. When submitting artifact, specify port and the required fields for the corresponding artifact source. If a complete runtime configuration already exists, you only need to submit the fields to be modified for runtime. environment.variables and other arrays are replaced as complete lists",
+      "help_zh": "自定义代码 / 镜像 Agent更新配置，至少提供一个顶层字段。省略的顶层字段保留原值；提交 artifact 时填写 port 及对应制品来源的必需字段。已有完整运行配置时，runtime 仅需提交要修改的字段；environment.variables 及其他数组按完整列表替换",
       "importance_score": 1.0,
       "location": "formData",
       "name": "body",
@@ -1122,9 +1147,9 @@
     },
     {
       "example": "custom-agent-request-20261010-001",
-      "help_en": "The idempotency token passed as a query parameter. This parameter is required when explicitly submitting customImage or container.type=custom, and is optional for ACR image and code package submissions. The token must be 1 to 128 characters in length and can contain letters, digits, periods, underscores, colons, and hyphens. Reuse the same token for retries of the same submission. Using the same token for different parameters will be rejected",
+      "help_en": "The idempotency token passed as a query parameter. This field is required when explicitly submitting customImage or container.type=custom, and optional for ACR image and code package submissions. The token must be 1 to 128 characters in length and can contain letters, digits, periods, underscores, colons, and hyphens. Reuse the same token for retries of the same submission. Using the same token with different parameters will be rejected",
       "help_zh": "通过 Query 参数传入的幂等标识。显式提交 customImage 或 container.type=custom 时必填；ACR 镜像与代码包提交可选。长度为 1～128 个字符，允许字母、数字、点、下划线、冒号和连字符；同一提交重试复用，相同标识用于不同参数会被拒绝",
-      "importance_score": 0.777777777778,
+      "importance_score": 0.875,
       "location": "query",
       "name": "client_token",
       "options": [
@@ -1144,7 +1169,7 @@
         "properties": {
           "code": {
             "backendName": "code",
-            "description_en": "The result code of the request. The value is SUCCESS if the request succeeds",
+            "description_en": "The result code of the request. The value is SUCCESS when the request succeeds",
             "description_zh": "请求结果码。成功时为 SUCCESS",
             "example": "SUCCESS",
             "required": true,
@@ -1199,16 +1224,34 @@
               },
               "agenticFsMounts": {
                 "backendName": "agenticFsMounts",
-                "description_en": "The NAS storage mount configuration. Currently, the AgenticFS type is supported, which is used to mount file directories in access points to agent runtime instances. This is the latest submitted NAS mount",
+                "description_en": "The NAS storage mount configuration. Currently, the AgenticFS type is supported, which is used to mount file directories in the access point to the agent runtime instance. This is the latest submitted NAS mount",
                 "description_zh": "NAS 存储挂载配置，当前支持 AgenticFS 类型，用于把接入点中的文件目录挂载到 Agent 运行实例。 最新提交的 NAS 挂载",
                 "itemName": "agenticFsMounts",
                 "items": {
                   "description_en": "An AgenticFS access point directory mount configuration item",
                   "description_zh": "一个 AgenticFS AccessPoint 目录挂载配置项",
                   "properties": {
+                    "accessPointId": {
+                      "backendName": "accessPointId",
+                      "description_en": "The ID of the NAS access point. It is optional and provided in pairs with fileSystemId. It must correspond to the server and is used for form population and RAM authorization",
+                      "description_zh": "NAS 接入点 ID，选填，与 fileSystemId 成对提供，须与 server 对应，用于编辑回显和 RAM 授权",
+                      "example": "ap-0123456789abcdef0",
+                      "title_en": "NAS 接入点 ID，选填，与 fileSystemId 成对提供，须与 server 对应，用于编辑回显和 RAM 授权",
+                      "title_zh": "NAS 接入点 ID，选填，与 fileSystemId 成对提供，须与 server 对应，用于编辑回显和 RAM 授权",
+                      "type": "string"
+                    },
+                    "fileSystemId": {
+                      "backendName": "fileSystemId",
+                      "description_en": "The ID of the NAS file system. It is optional and provided in pairs with accessPointId. It must correspond to the server and is used for form population and RAM authorization",
+                      "description_zh": "NAS 文件系统 ID，选填，与 accessPointId 成对提供，须与 server 对应，用于编辑回显和 RAM 授权",
+                      "example": "0123456789",
+                      "title_en": "NAS 文件系统 ID，选填，与 accessPointId 成对提供，须与 server 对应，用于编辑回显和 RAM 授权",
+                      "title_zh": "NAS 文件系统 ID，选填，与 accessPointId 成对提供，须与 server 对应，用于编辑回显和 RAM 授权",
+                      "type": "string"
+                    },
                     "mountPath": {
                       "backendName": "mountPath",
-                      "description_en": "The absolute mount path in the container, such as /data/train. Mount targets must not be duplicated or form parent-child directory overwrites, and must avoid platform reserved directories",
+                      "description_en": "The absolute mount path in the container, such as /data/train. Mount targets must not be duplicated or form parent-child overrides, and must avoid platform reserved directories",
                       "description_zh": "容器内的绝对挂载路径，例如 /data/train；挂载目标不得重复或形成父子覆盖，并须避开平台保留目录",
                       "example": "/mnt/agenticfs/data",
                       "title_en": "容器内 /mnt/agenticfs/ 下的子目录，每个挂载项由后端校验必填；挂载目标不得重复或父子覆盖",
@@ -1226,7 +1269,7 @@
                     },
                     "readOnly": {
                       "backendName": "readOnly",
-                      "description_en": "Specifies whether the mount is read-only. A value of true indicates that the mount is read-only. A value of false indicates that the mount is readable and writable",
+                      "description_en": "Indicates whether the mount is read-only. A value of true indicates read-only. A value of false indicates read and write",
                       "description_zh": "是否只读挂载。true 表示只读，false 表示可读写",
                       "example": "false",
                       "title_en": "是否只读挂载，省略默认 false；不是 RAM 角色只读策略",
@@ -1235,7 +1278,7 @@
                     },
                     "server": {
                       "backendName": "server",
-                      "description_en": "The domain name of the AgenticFS access point used for mounting",
+                      "description_en": "The domain name of the AgenticFS access point used for the mount",
                       "description_zh": "挂载使用的 AgenticFS AccessPoint 域名",
                       "example": "ap-0123456789abcdef0.0123456789-vlm36.cn-hangzhou.nas.aliyuncs.com",
                       "title_en": "AccessPoint 域名，每个挂载项由后端校验必填；不含协议、端口或路径，取 NAS ListAccessPoints 响应的 DomainName",
@@ -1252,7 +1295,7 @@
               },
               "artifact": {
                 "backendName": "artifact",
-                "description_en": "The latest submitted deployment artifact configuration, including the service listening port and ACR container image. Refer to latestVersionStatus to determine whether it has taken effect",
+                "description_en": "The latest submitted deployment artifact configuration, including the service listening port and ACR container image. To check whether it has taken effect, refer to latestVersionStatus",
                 "description_zh": "最新提交的部署制品配置，包含服务监听端口和 ACR 容器镜像。是否已生效请结合 latestVersionStatus 判断",
                 "properties": {
                   "code": {
@@ -1272,7 +1315,7 @@
                       },
                       "languageRuntime": {
                         "backendName": "languageRuntime",
-                        "description_en": "The identifier of the code runtime environment for the currently saved configuration. The runtime image uses a saved snapshot. Adding a new version to the catalog does not automatically change the existing configuration",
+                        "description_en": "The code runtime environment identifier of the currently saved configuration. The runtime image uses a saved snapshot. Adding a new version to the catalog does not automatically change the existing configuration",
                         "description_zh": "当前已保存配置的代码运行环境标识。运行镜像使用已保存的快照，目录增加新版本不会自动改变现有配置",
                         "example": "python3.12",
                         "required": true,
@@ -1282,7 +1325,7 @@
                       },
                       "sourceUri": {
                         "backendName": "sourceUri",
-                        "description_en": "The oss:// address of the platform-fixed code package referenced by the currently saved configuration. This address does not include the signature parameters of the source HTTPS link. You can use it to reuse existing code packages. To download the content, call GetAgentCodePackageDownloadUrl",
+                        "description_en": "The oss:// address of the platform-fixed code package referenced by the currently saved configuration. This address does not include the signature parameters of the source HTTPS link. You can use it to reuse an existing code package. To download the content, call GetAgentCodePackageDownloadUrl",
                         "description_zh": "当前已保存配置引用的平台固定代码包 oss:// 地址，不包含源 HTTPS 链接的签名参数。可用于复用已有代码包；下载内容请调用 GetAgentCodePackageDownloadUrl",
                         "example": "oss://agentcore-platform-example/code-packages/workspaces/ws-a1b2c3d4e5f6/550e8400-e29b-41d4-a716-446655440000/package.zip",
                         "required": true,
@@ -1376,7 +1419,7 @@
                       },
                       "resolvedDigest": {
                         "backendName": "resolvedDigest",
-                        "description_en": "The digest of the latest saved agent version. For tag sources, the digest resolved at submission is returned. For digest sources, the digest specified at submission is returned. The existence of the image is subject to the actual pull or cache task result. This field is empty if the digest is missing for historical versions",
+                        "description_en": "The resolved digest of the latest saved agent version. For tag sources, the digest resolved at submission is returned. For digest sources, the digest specified at submission is returned. The existence of the image is subject to the actual pull or cache task result. This field is empty if historical versions lack a digest",
                         "description_zh": "最新保存的 Agent 版本摘要。Tag 来源返回提交时解析的摘要，Digest 来源返回提交时指定的摘要，镜像存在性以实际拉取或缓存任务结果为准。历史版本缺少摘要时为空",
                         "example": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
                         "title_en": "最新保存的 Agent 版本摘要。Tag 来源返回提交时解析的摘要，Digest 来源返回提交时指定的摘要，镜像存在性以实际拉取或缓存任务结果为准。历史版本缺少摘要时为空。",
@@ -1394,7 +1437,7 @@
                       },
                       "type": {
                         "backendName": "type",
-                        "description_en": "The type of the image source. Valid values:\nacr: ACR image.\ncustom: Custom image source.\nFor the corresponding source configurations, refer to the descriptions of artifact.container and customImage",
+                        "description_en": "The type of the image source. A value of acr indicates an ACR image. A value of custom indicates a custom image source. For the configuration of the corresponding source, see the descriptions of artifact.container and customImage",
                         "description_zh": "镜像来源类型：acr 表示 ACR 镜像，custom 表示自定义镜像来源；相应来源配置见 artifact.container 与 customImage 的说明",
                         "enum": [
                           "acr",
@@ -1472,7 +1515,7 @@
                   },
                   "format": {
                     "backendName": "format",
-                    "description_en": "The code package format",
+                    "description_en": "The format of the code package",
                     "description_zh": "代码包格式",
                     "enum": [
                       "zip",
@@ -1501,19 +1544,19 @@
               },
               "createdAt": {
                 "backendName": "createdAt",
-                "description_en": "The time when the agent was created. The time is in ISO 8601 format, with a trailing Z indicating the UTC time zone. Fractional seconds may be included",
+                "description_en": "The time when the agent was created. The time is in ISO 8601 format. A trailing Z indicates the UTC time zone. Fractional seconds may be included",
                 "description_zh": "智能体创建时间，采用 ISO 8601 格式，末尾 Z 表示 UTC 时区，可包含小数秒",
                 "example": "2026-10-10T06:00:00Z",
                 "type": "string"
               },
               "currentImage": {
                 "backendName": "currentImage",
-                "description_en": "The image source snapshot of the current active configuration version. This parameter is null before the initial configuration takes effect and does not indicate the health status",
+                "description_en": "The image source snapshot of the current active configuration version. This field is null before the initial configuration takes effect and does not represent the health status",
                 "description_zh": "当前有效配置版本的镜像来源快照；首次配置生效前为 null，不代替健康状态",
                 "properties": {
                   "digest": {
                     "backendName": "digest",
-                    "description_en": "The digest of the current active image. If the latest submission has not taken effect or has failed, the value of the active version is used. This parameter is empty if no active version exists or the historical digest is unknown",
+                    "description_en": "The digest of the current active image. If the latest submission has not taken effect or has failed, the value of the active version is used. This field is empty if no active version exists or the historical digest is unknown",
                     "description_zh": "当前已生效镜像的 Digest。最新提交尚未生效或失败时沿用生效版本值，尚无生效版本或历史摘要未知时为空",
                     "example": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
                     "title_en": "当前已生效镜像的 Digest。最新提交尚未生效或失败时沿用生效版本值，尚无生效版本或历史摘要未知时为空。",
@@ -1531,7 +1574,7 @@
                   },
                   "instanceId": {
                     "backendName": "instanceId",
-                    "description_en": "The instance ID for ACR sources",
+                    "description_en": "The instance ID of the ACR source",
                     "description_zh": "acr 来源的实例 ID",
                     "example": "cri-example",
                     "title_en": "acr 来源的实例 ID",
@@ -1540,7 +1583,7 @@
                   },
                   "namespace": {
                     "backendName": "namespace",
-                    "description_en": "The namespace for ACR sources",
+                    "description_en": "The namespace of the ACR source",
                     "description_zh": "acr 来源的命名空间",
                     "example": "team",
                     "title_en": "acr 来源的命名空间",
@@ -1549,12 +1592,12 @@
                   },
                   "pullNetwork": {
                     "backendName": "pullNetwork",
-                    "description_en": "The dedicated pull network for custom sources",
+                    "description_en": "The dedicated pull network of the custom source",
                     "description_zh": "custom 来源的独立拉取网络",
                     "properties": {
                       "securityGroupId": {
                         "backendName": "securityGroupId",
-                        "description_en": "The vSwitch ID. This parameter is required when type is set to vpc. It must belong to the selected VPC",
+                        "description_en": "Required when type=vpc. It must belong to the selected VPC",
                         "description_zh": "type=vpc 时必填，须属于所选 VPC",
                         "example": "sg-example",
                         "title_en": "type=vpc 时必填，须属于所选 VPC",
@@ -1563,7 +1606,7 @@
                       },
                       "type": {
                         "backendName": "type",
-                        "description_en": "The type of the pull network. This parameter is required and verified by the backend when submitting `pullNetwork`. The default value for new creations is public network, which is independent of the agent runtime network",
+                        "description_en": "Required when submitting pullNetwork and verified by the backend. The default is the public network for new creations. It is independent of the agent runtime network",
                         "description_zh": "提交 pullNetwork 时必填，由后端校验；新建默认公网，与 Agent 运行网络独立",
                         "enum": [
                           "public",
@@ -1580,7 +1623,7 @@
                       },
                       "vSwitchId": {
                         "backendName": "vSwitchId",
-                        "description_en": "The vSwitch ID. This parameter is required when type is set to vpc. It must belong to the selected VPC",
+                        "description_en": "Required when type=vpc. It must belong to the selected VPC",
                         "description_zh": "type=vpc 时必填，须属于所选 VPC",
                         "example": "vsw-example",
                         "title_en": "type=vpc 时必填，须属于所选 VPC",
@@ -1589,7 +1632,7 @@
                       },
                       "vpcId": {
                         "backendName": "vpcId",
-                        "description_en": "The VPC ID. This parameter is required when type is set to vpc. The associated account and region are verified by the backend",
+                        "description_en": "Required when type=vpc. The associated account and region are verified by the backend",
                         "description_zh": "type=vpc 时必填，所属账号和地域由后端校验",
                         "example": "vpc-example",
                         "title_en": "type=vpc 时必填，所属账号和地域由后端校验",
@@ -1603,7 +1646,7 @@
                   },
                   "repo": {
                     "backendName": "repo",
-                    "description_en": "The repository name for ACR sources",
+                    "description_en": "The repository name of the ACR source",
                     "description_zh": "acr 来源的仓库名",
                     "example": "agent",
                     "title_en": "acr 来源的仓库名",
@@ -1612,7 +1655,7 @@
                   },
                   "skipTlsVerify": {
                     "backendName": "skipTlsVerify",
-                    "description_en": "The certificate exception option for custom sources",
+                    "description_en": "The certificate exception option of the custom source",
                     "description_zh": "custom 来源的证书例外选项",
                     "example": "false",
                     "title_en": "custom 来源的证书例外选项",
@@ -1638,7 +1681,7 @@
                   },
                   "tag": {
                     "backendName": "tag",
-                    "description_en": "The tag for ACR sources",
+                    "description_en": "The tag of the ACR source",
                     "description_zh": "acr 来源的标签",
                     "example": "v1",
                     "title_en": "acr 来源的标签",
@@ -1647,7 +1690,7 @@
                   },
                   "username": {
                     "backendName": "username",
-                    "description_en": "The source username of the active image",
+                    "description_en": "The source username of the valid image",
                     "description_zh": "有效镜像的来源用户名",
                     "example": "reader",
                     "title_en": "有效镜像的来源用户名",
@@ -1666,7 +1709,7 @@
                 "properties": {
                   "image": {
                     "backendName": "image",
-                    "description_en": "The recently saved source address, which may still be in preparation",
+                    "description_en": "The latest saved source address, which may still be in preparation",
                     "description_zh": "最新保存的来源地址，可能仍在准备中",
                     "example": "registry.example.com/team/agent:v1",
                     "title_en": "最新保存的来源地址，可能仍在准备中",
@@ -1680,7 +1723,7 @@
                     "properties": {
                       "securityGroupId": {
                         "backendName": "securityGroupId",
-                        "description_en": "The vSwitch ID. This parameter is required when type is set to vpc. It must belong to the selected VPC",
+                        "description_en": "Required when type=vpc. It must belong to the selected VPC",
                         "description_zh": "type=vpc 时必填，须属于所选 VPC",
                         "example": "sg-example",
                         "title_en": "type=vpc 时必填，须属于所选 VPC",
@@ -1689,7 +1732,7 @@
                       },
                       "type": {
                         "backendName": "type",
-                        "description_en": "The type of the pull network. This parameter is required and verified by the backend when submitting `pullNetwork`. The default value for new creations is public network, which is independent of the agent runtime network",
+                        "description_en": "Required when submitting pullNetwork and verified by the backend. The default is the public network for new creations. It is independent of the agent runtime network",
                         "description_zh": "提交 pullNetwork 时必填，由后端校验；新建默认公网，与 Agent 运行网络独立",
                         "enum": [
                           "public",
@@ -1706,7 +1749,7 @@
                       },
                       "vSwitchId": {
                         "backendName": "vSwitchId",
-                        "description_en": "The vSwitch ID. This parameter is required when type is set to vpc. It must belong to the selected VPC",
+                        "description_en": "Required when type=vpc. It must belong to the selected VPC",
                         "description_zh": "type=vpc 时必填，须属于所选 VPC",
                         "example": "vsw-example",
                         "title_en": "type=vpc 时必填，须属于所选 VPC",
@@ -1715,7 +1758,7 @@
                       },
                       "vpcId": {
                         "backendName": "vpcId",
-                        "description_en": "The VPC ID. This parameter is required when type is set to vpc. The associated account and region are verified by the backend",
+                        "description_en": "Required when type=vpc. The associated account and region are verified by the backend",
                         "description_zh": "type=vpc 时必填，所属账号和地域由后端校验",
                         "example": "vpc-example",
                         "title_en": "type=vpc 时必填，所属账号和地域由后端校验",
@@ -1752,22 +1795,22 @@
               },
               "deployType": {
                 "backendName": "deployType",
-                "description_en": "The deployment method of the agent. For custom code or image agents deployed and managed by the platform, the value is MANAGED",
+                "description_en": "The deployment method of the agent. Custom code or image agents are deployed and managed by the platform, and the value is MANAGED",
                 "description_zh": "智能体部署方式。自定义代码 / 镜像 Agent由平台部署和管理，返回 MANAGED",
                 "example": "MANAGED",
                 "type": "string"
               },
               "description": {
                 "backendName": "description",
-                "description_en": "The purpose description of the agent",
+                "description_en": "The description of the agent's purpose",
                 "description_zh": "智能体的用途说明",
                 "example": "提供对话服务的自定义智能体",
                 "type": "string"
               },
               "effectiveSpecVersion": {
                 "backendName": "effectiveSpecVersion",
-                "description_en": "The effective configuration version",
-                "description_zh": "已生效配置版本",
+                "description_en": "Optional. Read-only. The most recent effective configuration version. The value is null before the first effective version, and this field may be omitted in the response. If an effective version exists, the version number is returned",
+                "description_zh": "可选，只读。返回最近一次已生效的配置版本。首次生效前值为 null，响应可省略此字段；有生效版本时返回该版本号",
                 "example": "1",
                 "format": "int64",
                 "nullable": true,
@@ -1783,7 +1826,7 @@
                 "properties": {
                   "variables": {
                     "backendName": "variables",
-                    "description_en": "The list of recently submitted environment variables",
+                    "description_en": "The list of environment variables in the latest submission",
                     "description_zh": "最新提交的环境变量列表",
                     "itemName": "variables",
                     "items": {
@@ -1816,7 +1859,7 @@
               },
               "healthCheck": {
                 "backendName": "healthCheck",
-                "description_en": "The HTTP health check configuration for the agent. This parameter is empty if not configured",
+                "description_en": "The HTTP health check configuration of the agent. This field is empty if not configured",
                 "description_zh": "智能体的 HTTP 健康检查配置。未配置时为空",
                 "properties": {
                   "healthyThreshold": {
@@ -1885,12 +1928,12 @@
               },
               "imageCachePreparation": {
                 "backendName": "imageCachePreparation",
-                "description_en": "The summary of the image cache preparation acceptance",
+                "description_en": "The summary of the acceptance for the current image cache preparation",
                 "description_zh": "本次缓存准备受理摘要",
                 "properties": {
                   "imageId": {
                     "backendName": "imageId",
-                    "description_en": "The ID of the associated cache",
+                    "description_en": "The ID of the cache associated with this request",
                     "description_zh": "本次关联缓存 ID",
                     "example": "img-example",
                     "required": true,
@@ -1941,12 +1984,12 @@
               },
               "imagePreparation": {
                 "backendName": "imagePreparation",
-                "description_en": "The current associated image preparation task. The phase indicates the acceptance status. Query the preparation API for real-time progress. A normal save operation does not create an image preparation task",
+                "description_en": "The current associated image preparation task. The phase indicates an acceptance prompt. You can query the real-time progress by calling the preparation API. A normal save operation does not create an image preparation task",
                 "description_zh": "当前关联的镜像准备任务；phase 为受理提示，实时进度查询准备接口，普通保存不创建镜像准备",
                 "properties": {
                   "phase": {
                     "backendName": "phase",
-                    "description_en": "The image preparation phase for this task. Configuration acceptance does not mean successful deployment",
+                    "description_en": "The current image preparation phase. Configuration acceptance does not indicate that the deployment is successful",
                     "description_zh": "本次镜像准备阶段；配置受理不等于部署成功",
                     "enum": [
                       "QUEUED",
@@ -1975,7 +2018,7 @@
                   },
                   "preparationId": {
                     "backendName": "preparationId",
-                    "description_en": "The task ID submitted from the console. This is not the RM operation ID",
+                    "description_en": "The task ID submitted from the console for this request, which is not the RM operationId",
                     "description_zh": "Console 本次提交任务 ID，不是 RM operationId",
                     "example": "agent-example:1",
                     "title_en": "Console 本次提交任务 ID，不是 RM operationId",
@@ -1989,7 +2032,7 @@
               },
               "latestExecutionError": {
                 "backendName": "latestExecutionError",
-                "description_en": "The waiting or execution error of the latest configuration version. This field is returned only when the version is waiting for a retry or has failed to execute",
+                "description_en": "The waiting or execution error of the latest configuration version. This field is returned only when the version is waiting for retry or fails to execute",
                 "description_zh": "最新配置版本的等待或执行错误，仅在该版本等待重试或执行失败时返回",
                 "properties": {
                   "code": {
@@ -2004,7 +2047,7 @@
                   },
                   "message": {
                     "backendName": "message",
-                    "description_en": "The description of the reason why the latest configuration is waiting or failed to execute. Refer to the code and retryable fields to determine what to do next",
+                    "description_en": "The description of the reason why the latest configuration is waiting or failed to execute. Combine this with code and retryable to determine what to do next",
                     "description_zh": "最新配置等待或执行失败的原因说明。请结合 code 和 retryable 判断后续操作",
                     "example": "Agent 执行失败，请检查配置后重新提交。",
                     "required": true,
@@ -2037,7 +2080,7 @@
               },
               "latestVersionStatus": {
                 "backendName": "latestVersionStatus",
-                "description_en": "The execution status corresponding to latestSpecVersion. Valid values:\npending: Waiting for execution.\nprocessing: Executing.\nwaiting_retry: Waiting for a retry.\nsucceeded: Execution succeeded.\nfailed: Execution failed.\nsuperseded: Superseded by a subsequent version",
+                "description_en": "The execution status corresponding to latestSpecVersion. Valid values:\npending: waiting for execution\nprocessing: executing\nwaiting_retry: waiting for retry\nsucceeded: execution succeeded\nfailed: execution failed\nsuperseded: superseded by a subsequent version",
                 "description_zh": "latestSpecVersion 对应的执行状态。pending：等待执行；processing：执行中；waiting_retry：等待重试；succeeded：执行成功；failed：执行失败；superseded：已被后续版本替代",
                 "enum": [
                   "pending",
@@ -2063,7 +2106,7 @@
               },
               "logging": {
                 "backendName": "logging",
-                "description_en": "The recently submitted log delivery configuration",
+                "description_en": "The log delivery configuration from the latest submission",
                 "description_zh": "最新提交的日志投递配置",
                 "properties": {
                   "sls": {
@@ -2101,17 +2144,17 @@
               },
               "network": {
                 "backendName": "network",
-                "description_en": "The network access configuration for the agent. The actual access scope is also restricted by the workspace network configuration",
+                "description_en": "The network access configuration of the agent. The actual access scope is also restricted by the network configuration of the workspace",
                 "description_zh": "智能体的网络访问配置，实际访问范围还受工作空间网络配置限制",
                 "properties": {
                   "accessInternet": {
                     "backendName": "accessInternet",
-                    "description_en": "The Internet access configuration for the agent. If this parameter is not configured, Internet access is allowed on the agent side but remains restricted by the workspace configuration",
+                    "description_en": "The Internet access configuration of the agent. If this item is not configured, Internet access is allowed on the agent side but remains restricted by the workspace",
                     "description_zh": "智能体的互联网访问配置。未配置该项时，智能体侧允许访问，仍受工作空间限制",
                     "properties": {
                       "enabled": {
                         "backendName": "enabled",
-                        "description_en": "Specifies whether Internet access is allowed on the agent side. The actual access remains restricted by the workspace configuration",
+                        "description_en": "Specifies whether Internet access is allowed on the agent side. The actual access remains restricted by the workspace",
                         "description_zh": "智能体侧是否允许访问互联网，实际访问仍受工作空间限制",
                         "type": "boolean"
                       }
@@ -2120,12 +2163,12 @@
                   },
                   "accessVpc": {
                     "backendName": "accessVpc",
-                    "description_en": "The user VPC access configuration for the agent. If this parameter is not configured, user VPC access is allowed on the agent side but remains restricted by the workspace configuration",
+                    "description_en": "The user VPC access configuration of the agent. If this item is not configured, user VPC access is allowed on the agent side but remains restricted by the workspace",
                     "description_zh": "智能体的用户 VPC 访问配置。未配置该项时，智能体侧允许访问，仍受工作空间限制",
                     "properties": {
                       "enabled": {
                         "backendName": "enabled",
-                        "description_en": "Specifies whether access to the user VPC configured for the workspace is allowed on the agent side. The actual access remains restricted by the workspace configuration",
+                        "description_en": "Specifies whether access to the user VPC configured for the workspace is allowed on the agent side. The actual access remains restricted by the workspace",
                         "description_zh": "智能体侧是否允许访问工作空间配置的用户 VPC，实际访问仍受工作空间限制",
                         "type": "boolean"
                       }
@@ -2173,7 +2216,7 @@
                     },
                     "mountPath": {
                       "backendName": "mountPath",
-                      "description_en": "The absolute mount path in the container, such as /data/train. Mount targets must not be duplicated or form parent-child directory overwrites, and must avoid platform reserved directories",
+                      "description_en": "The absolute mount path in the container, such as /data/train. Mount targets must not be duplicated or form parent-child overrides, and must avoid platform reserved directories",
                       "description_zh": "容器内的绝对挂载路径，例如 /data/train；挂载目标不得重复或形成父子覆盖，并须避开平台保留目录",
                       "example": "/mnt/oss/train",
                       "title_en": "容器内 /mnt/oss/ 下的子目录；每个挂载项必填",
@@ -2182,8 +2225,8 @@
                     },
                     "path": {
                       "backendName": "path",
-                      "description_en": "The non-empty relative directory prefix in the currently configured bucket",
-                      "description_zh": "当前配置的 Bucket 内非空相对目录前缀",
+                      "description_en": "The source path of the OSS mount in the current configuration. A value of / indicates the root directory of the bucket. Other values indicate the object prefix in the bucket",
+                      "description_zh": "当前配置的 OSS 挂载源路径。/ 表示 Bucket 根目录，其余值表示 Bucket 内的对象前缀",
                       "example": "datasets/train",
                       "title_en": "OSS 挂载源路径：/ 表示 Bucket 根目录，也可指定对象前缀，例如 datasets/train",
                       "title_zh": "OSS 挂载源路径：/ 表示 Bucket 根目录，也可指定对象前缀，例如 datasets/train",
@@ -2191,7 +2234,7 @@
                     },
                     "readOnly": {
                       "backendName": "readOnly",
-                      "description_en": "Specifies whether the mount is read-only. A value of true indicates that the mount is read-only. A value of false indicates that the mount is readable and writable",
+                      "description_en": "Indicates whether the mount is read-only. A value of true indicates read-only. A value of false indicates read and write",
                       "description_zh": "是否只读挂载。true 表示只读，false 表示可读写",
                       "title_en": "是否只读；默认 false",
                       "title_zh": "是否只读；默认 false",
@@ -2222,8 +2265,9 @@
                         "type": "string"
                       },
                       "backendName": "headers",
-                      "description_en": "The request header configuration for the current protocol. The key is the header name and the value is a string",
+                      "description_en": "The request header configuration for the current protocol, where the key is the name and the value is a string",
                       "description_zh": "当前协议的请求头配置，键为名称，值为字符串",
+                      "title_zh": "协议请求头",
                       "type": "object"
                     },
                     "paths": {
@@ -2232,12 +2276,12 @@
                       "description_zh": "当前协议对应的接口路径列表",
                       "itemName": "paths",
                       "items": {
-                        "description_en": "An API path and its usage description",
+                        "description_en": "An API path and its purpose description",
                         "description_zh": "一个接口路径及其用途说明",
                         "properties": {
                           "description": {
                             "backendName": "description",
-                            "description_en": "The usage description of the current API path",
+                            "description_en": "The purpose description of the current API path",
                             "description_zh": "当前接口路径的用途说明",
                             "example": "AG-UI 对话接口",
                             "type": "string"
@@ -2257,7 +2301,7 @@
                     },
                     "type": {
                       "backendName": "type",
-                      "description_en": "The invocation protocol type. Valid values:\nagui: AG-UI protocol\nopenai-chat-completion: OpenAI Chat Completions compatible protocol\ncustom: custom protocol",
+                      "description_en": "The invocation protocol type. Valid values:\nagui: AG-UI protocol.\nopenai-chat-completion: OpenAI Chat Completions compatible protocol.\ncustom: Custom protocol",
                       "description_zh": "调用协议类型。agui：AG-UI 协议；openai-chat-completion：OpenAI Chat Completions 兼容协议；custom：自定义协议",
                       "enum": [
                         "agui",
@@ -2287,7 +2331,7 @@
               },
               "roleArn": {
                 "backendName": "roleArn",
-                "description_en": "The ARN of the RAM role used when the agent accesses user cloud resources",
+                "description_en": "The ARN of the RAM role used by the agent to access user cloud resources",
                 "description_zh": "智能体访问用户云资源时使用的 RAM 角色 ARN",
                 "example": "acs:ram::1234567890123456:role/agentcore-runtime-role",
                 "type": "string"
@@ -2304,7 +2348,7 @@
                     "properties": {
                       "computeClass": {
                         "backendName": "computeClass",
-                        "description_en": "The computing specification. Valid values:\nINTERACTIVE: 1 vCPU and 2 GiB of memory.\nSTANDARD: 2 vCPUs and 4 GiB of memory.\nHEAVY: 4 vCPUs and 8 GiB of memory",
+                        "description_en": "The compute specification. Valid values: INTERACTIVE: 1 vCPU and 2 GiB of memory; STANDARD: 2 vCPUs and 4 GiB of memory; HEAVY: 4 vCPUs and 8 GiB of memory",
                         "description_zh": "计算规格。INTERACTIVE：1 vCPU、2 GiB 内存；STANDARD：2 vCPU、4 GiB 内存；HEAVY：4 vCPU、8 GiB 内存",
                         "enum": [
                           "INTERACTIVE",
@@ -2326,12 +2370,12 @@
                   },
                   "hpa": {
                     "backendName": "hpa",
-                    "description_en": "The saved elastic policy configuration, which includes the enablement status, the upper and lower limits of the number of instances, the maximum number of concurrent sessions per instance, and the session idle timeout. The upper and lower limits of the number of instances are configuration values. The actual number of instances is subject to the snapshot queried by using sandboxPhaseCounts",
+                    "description_en": "The currently saved elastic policy configuration, including the switch, the upper and lower limits of the number of instances, the maximum number of concurrent sessions per instance, and the session idle timeout. The upper and lower limits of the number of instances are configurations. The actual number is subject to the snapshot queried by sandboxPhaseCounts",
                     "description_zh": "当前保存的弹性策略配置，包含开关、实例数量上下限、单实例并发会话上限和会话空闲超时。实例数量上下限属于配置，实际数量以 sandboxPhaseCounts 查询快照为准",
                     "properties": {
                       "enabled": {
                         "backendName": "enabled",
-                        "description_en": "Specifies whether elastic scaling is enabled in the current configuration",
+                        "description_en": "Indicates whether elastic scaling is enabled in the current configuration",
                         "description_zh": "当前配置是否开启弹性扩缩容",
                         "required": true,
                         "title_en": "是否开启弹性",
@@ -2340,8 +2384,8 @@
                       },
                       "maxConcurrentSessionsPerSandbox": {
                         "backendName": "maxConcurrentSessionsPerSandbox",
-                        "description_en": "The maximum number of concurrent sessions per instance in the current configuration",
-                        "description_zh": "当前配置的单实例最大并发会话数",
+                        "description_en": "The maximum number of concurrent sessions per sandbox in the current configuration. Valid values: 1 to 100",
+                        "description_zh": "当前配置的单个 Sandbox 最大并发会话数，取值为 1～100（含两端）",
                         "example": "20",
                         "format": "int32",
                         "title_en": "单 Sandbox 最大并发会话数，取值 1～100（含两端）",
@@ -2390,14 +2434,14 @@
                     "properties": {
                       "headerName": {
                         "backendName": "headerName",
-                        "description_en": "The name of the HTTP request header used by the session policy. This parameter is applicable to ISOLATED_HEADER_FIELD",
+                        "description_en": "The name of the HTTP request header used by the session policy. This parameter is applicable when the type is ISOLATED_HEADER_FIELD",
                         "description_zh": "会话策略使用的 HTTP 请求头名称，适用于 ISOLATED_HEADER_FIELD",
                         "example": "X-Session-Id",
                         "type": "string"
                       },
                       "type": {
                         "backendName": "type",
-                        "description_en": "The session policy type. Valid values:\nAFFINITY: Indicates session affinity.\nISOLATED_HEADER_FIELD: Associates sessions by using the request header specified by headerName.\nISOLATED_COOKIE: This value is not recommended.\nThe compatible value DISABLED in the request is returned as AFFINITY",
+                        "description_en": "The session policy type. Valid values: AFFINITY: session affinity. ISOLATED_HEADER_FIELD: uses the request header specified by headerName to associate sessions. ISOLATED_COOKIE: not recommended. The compatible value DISABLED in the request is returned as AFFINITY",
                         "description_zh": "会话策略类型。AFFINITY：会话亲和；ISOLATED_HEADER_FIELD：使用 headerName 指定请求头关联会话。ISOLATED_COOKIE 暂不建议使用。请求中的兼容值 DISABLED 返回为 AFFINITY",
                         "enum": [
                           "DISABLED",
@@ -2431,7 +2475,7 @@
                   "type": "integer"
                 },
                 "backendName": "sandboxPhaseCounts",
-                "description_en": "The count of instances by running phase. Keys include PENDING (creating or initializing), RUNNING (running), HIBERNATING (hibernating), HIBERNATED (hibernated), RESUMING (resuming), TERMINATING (terminating), and FAILED (failed). Only phases that actually occur are returned. Missing keys are treated as 0",
+                "description_en": "The count of instances by running phase. Valid keys: PENDING (creating or initializing), RUNNING (running), HIBERNATING (hibernating), HIBERNATED (hibernated), RESUMING (resuming), TERMINATING (terminating), and FAILED (failed). Only phases that actually occur are returned. Missing keys are treated as 0",
                 "description_zh": "按运行实例阶段统计数量。键包括 PENDING（创建或初始化中）、RUNNING（运行中）、HIBERNATING（休眠中）、HIBERNATED（已休眠）、RESUMING（恢复中）、TERMINATING（终止中）和 FAILED（失败）。仅返回实际出现的阶段，缺少的键按 0 理解",
                 "title_en": "按 Sandbox Phase 统计自定义智能体的实例数量。当前 Key：PENDING（创建或初始化中）、RUNNING（运行中）、HIBERNATING（休眠中）、HIBERNATED（已休眠）、RESUMING（恢复中）、TERMINATING（销毁中）、FAILED（运行时失败）。仅返回实际出现的 Phase，缺失 Key 按 0 处理。该字段为动态映射，后续可能新增 Key，前端可用 FAILED > 0 判断是否存在异常实例。",
                 "title_zh": "按 Sandbox Phase 统计自定义智能体的实例数量。当前 Key：PENDING（创建或初始化中）、RUNNING（运行中）、HIBERNATING（休眠中）、HIBERNATED（已休眠）、RESUMING（恢复中）、TERMINATING（销毁中）、FAILED（运行时失败）。仅返回实际出现的 Phase，缺失 Key 按 0 处理。该字段为动态映射，后续可能新增 Key，前端可用 FAILED > 0 判断是否存在异常实例。",
@@ -2439,7 +2483,7 @@
               },
               "status": {
                 "backendName": "status",
-                "description_en": "The overall status of the agent. Valid values:\nCreating: The agent is being created.\nRunning: The agent is running.\nFailed: The agent failed.\nUpdating: The agent is being updated.\nDeleting: The agent is being deleted.\nDeleted: The agent is deleted.\nTo check the execution progress of the latest configuration, query latestVersionStatus",
+                "description_en": "The overall status of the agent. Valid values:\nCreating: creating\nRunning: running\nFailed: failed\nUpdating: updating\nDeleting: deleting\nDeleted: deleted\nTo check the execution progress of the latest configuration, query latestVersionStatus",
                 "description_zh": "智能体整体状态。Creating：创建中；Running：运行中；Failed：失败；Updating：更新中；Deleting：删除中；Deleted：已删除。最新配置执行进度请查询 latestVersionStatus",
                 "enum": [
                   "Creating",
@@ -2463,7 +2507,7 @@
               },
               "updatedAt": {
                 "backendName": "updatedAt",
-                "description_en": "The time when the agent was last updated. The time is in ISO 8601 format, with a trailing Z indicating the UTC time zone. Fractional seconds may be included",
+                "description_en": "The time when the agent was last updated. The time is in ISO 8601 format. A trailing Z indicates the UTC time zone. Fractional seconds may be included",
                 "description_zh": "智能体最近更新时间，采用 ISO 8601 格式，末尾 Z 表示 UTC 时区，可包含小数秒",
                 "example": "2026-10-10T06:05:00Z",
                 "type": "string"
@@ -2492,7 +2536,7 @@
           },
           "httpStatusCode": {
             "backendName": "httpStatusCode",
-            "description_en": "The HTTP status code of the request. The value is 200 if the request succeeds",
+            "description_en": "The HTTP status code of the request. The value is 200 when the request succeeds",
             "description_zh": "本次请求的 HTTP 状态码。成功时为 200",
             "example": "200",
             "format": "int32",
@@ -2501,7 +2545,7 @@
           },
           "message": {
             "backendName": "message",
-            "description_en": "The result description of the request. The value is success if the request succeeds",
+            "description_en": "The message that describes the processing result of the request. The value is success when the request succeeds",
             "description_zh": "本次请求的处理结果说明。成功时为 success",
             "example": "success",
             "required": true,
@@ -2509,7 +2553,7 @@
           },
           "requestId": {
             "backendName": "requestId",
-            "description_en": "The unique identifier of the request, used to locate and troubleshoot issues",
+            "description_en": "The unique identifier of the request",
             "description_zh": "本次请求的唯一标识，用于定位和排查问题",
             "example": "550E8400-E29B-41D4-A716-446655440000",
             "required": true,
@@ -2517,7 +2561,7 @@
           },
           "success": {
             "backendName": "success",
-            "description_en": "Indicates whether the request was successful. A value of true indicates that the request was successful. A successful creation, update, or deletion does not mean that the background operation is complete",
+            "description_en": "Indicates whether the request was processed successfully. A value of true indicates that the request was processed successfully. A successful creation, update, or deletion does not mean that the backend operation is complete",
             "description_zh": "请求是否处理成功。true 表示处理成功；创建、更新或删除成功不代表后台操作已经完成",
             "required": true,
             "type": "boolean"

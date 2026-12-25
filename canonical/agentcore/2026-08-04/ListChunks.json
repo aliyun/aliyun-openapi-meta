@@ -3,7 +3,7 @@
   "cmd_full_name": "agentcore list-chunks",
   "cmd_name": "list-chunks",
   "deprecated": false,
-  "description_en": "Performs a paging query for the currently published chunks in a knowledge base. Results can be filtered by asset, keyword, and enabled status. If assetId is specified, sorting is by chunkSeq, and nextToken is attached to the current publish result of the asset. If the publish result changes, a VersionConflict (409) error is returned. If assetId is not specified, sorting is by assetId and chunkSeq, and a full-knowledge-base snapshot is not guaranteed. The token is always attached to the tenant, workspace, knowledge base, filter conditions, and sorting",
+  "description_en": "Performs a paging query of currently published chunks in a knowledge base. You can filter the results by asset, keyword, and enabled status. If assetId is specified, the results are sorted by chunkSeq, and the nextToken is attached to the current publish result of the asset. If the publish result changes, a VersionConflict (409) error is returned. If assetId is not specified, the results are sorted by assetId and chunkSeq, and a full-knowledge-base snapshot is not guaranteed. The token is always attached to the tenant, workspace, knowledge base, filter conditions, and sorting order",
   "description_zh": "分页查询知识库中当前已发布的 Chunk，可按资产、关键词和启用状态过滤。指定 assetId 时按 chunkSeq 排序，nextToken 绑定该资产的当前发布结果，发布结果变化返回 VersionConflict（409）。未指定 assetId 时按 assetId、chunkSeq 排序，不承诺全库快照。令牌始终绑定租户、工作空间、知识库、过滤条件和排序",
   "kebab_example": "aliyun agentcore list-chunks --workspace-id ws-2f5f9c5a8d0e4c3b --knowledge-base-id kb-2f5f9c5a8d0e4c3b --region cn-hangzhou",
   "method": "GET",
@@ -22,7 +22,7 @@
   "parameters": [
     {
       "example": "ws-2f5f9c5a8d0e4c3b",
-      "help_en": "Magic parses the tenant ID from the trusted gateway call identity and verifies workspace ownership. The knowledge base is created or accessed within this tenant and workspace. Cross-tenant queries are not supported by using only knowledgeBaseId",
+      "help_en": "The workspace ID. Magic resolves the tenant ID from the trusted gateway call identity and verifies workspace ownership. Knowledge bases are created or accessed within this tenant and workspace. Cross-tenant queries cannot be performed by using only the knowledge base ID",
       "help_zh": "由 Magic 从可信网关调用身份解析 tenantId 并校验工作空间归属；知识库在该租户及工作空间内创建或访问，不能仅凭 knowledgeBaseId 跨租户查询",
       "importance_score": 1.0,
       "location": "path",
@@ -50,9 +50,9 @@
     },
     {
       "example": "asset-001",
-      "help_en": "Optional. If specified, only the chunks in the current published generation of the asset are queried. If omitted, the entire knowledge base is queried",
+      "help_en": "Optional. If specified, only chunks of the current published generation for this asset are queried. If omitted, the entire knowledge base is queried",
       "help_zh": "可选。指定时仅查询该资产当前已发布代次的 Chunk；省略时查询整个知识库",
-      "importance_score": 1.0,
+      "importance_score": 0.75,
       "location": "query",
       "name": "asset_id",
       "options": [
@@ -63,10 +63,28 @@
       "type": "string"
     },
     {
+      "enum": [
+        "TEXT",
+        "IMAGE",
+        "AUDIO",
+        "VIDEO"
+      ],
+      "example": "IMAGE",
+      "help_en": "If omitted, all chunk types supported by the knowledge base are returned. For plain text knowledge bases, only TEXT is returned. Valid values: TEXT, IMAGE, AUDIO, and VIDEO. Keep this parameter unchanged during pagination",
+      "help_zh": "省略时返回知识库支持的全部切片类型，纯文本库仅返回 TEXT。可指定 TEXT、IMAGE、AUDIO 或 VIDEO，分页时请保持此参数不变",
+      "location": "query",
+      "name": "chunk_type",
+      "options": [
+        "--chunk-type"
+      ],
+      "raw_name": "chunkType",
+      "required": false,
+      "type": "string"
+    },
+    {
       "example": "产品文档",
-      "help_en": "Filters chunks by content keyword. The maximum length is 1,024 characters. This parameter is allowed only when assetId is specified. Otherwise, an InvalidParameter error is returned",
+      "help_en": "Filters chunks by content keywords. The maximum length is 1,024 characters. This parameter is allowed only when assetId is specified. Otherwise, an InvalidParameter error is returned",
       "help_zh": "按切片正文关键词过滤，最长 1024 个字符；仅指定 assetId 时允许使用，否则返回 InvalidParameter",
-      "importance_score": 0.333333333333,
       "location": "query",
       "max_length": "1024",
       "name": "keyword",
@@ -78,7 +96,7 @@
       "type": "string"
     },
     {
-      "help_en": "Specifies whether to filter by enabled status. Valid values:\ntrue: Queries only enabled chunks.\nfalse: Queries only disabled chunks.\nIf this parameter is omitted, chunks are not filtered by enabled status",
+      "help_en": "Specifies whether to filter by enabled status. If set to true, only enabled chunks are queried. If set to false, only disabled chunks are queried. If omitted, chunks are not filtered by enabled status",
       "help_zh": "true 仅查询启用的切片，false 仅查询禁用的切片；省略时不按启用状态过滤",
       "location": "query",
       "name": "enabled",
@@ -107,7 +125,7 @@
     },
     {
       "example": "opaque-next-token",
-      "help_en": "The nextToken returned in the previous response. The token is bound to the tenant, workspace, knowledge base, filter conditions, and sort order, and cannot be reused across different scopes. If assetId is specified, the token is also bound to the current publish result. If the publish result changes, a VersionConflict (409) error is returned. For cross-asset pagination, results are sorted by assetId and chunkSeq, and a full-knowledge-base snapshot is not guaranteed",
+      "help_en": "The nextToken returned in the previous response. It is bound to the tenant, workspace, knowledge base, filter conditions, and sorting order, and cannot be reused across different scopes. If assetId is specified, it is also bound to the current publish result. If the publish result changes, a VersionConflict (409) error is returned. Cross-asset pagination is sorted by assetId and chunkSeq, and a full-knowledge-base snapshot is not guaranteed",
       "help_zh": "上一次响应返回的 nextToken，绑定租户、工作空间、知识库、过滤条件和排序，不可跨范围复用。指定 assetId 时还绑定当前发布结果，发布结果变化返回 VersionConflict（409）。跨资产分页按 assetId、chunkSeq 排序，不承诺全库快照",
       "location": "query",
       "name": "next_token",
@@ -143,7 +161,7 @@
           },
           "items": {
             "backendName": "items",
-            "description_en": "The currently published chunks. Chunks within a single asset are sorted by chunkSeq. Chunks across assets are sorted by assetId and chunkSeq",
+            "description_en": "The currently published chunks. Chunks are sorted by chunkSeq within a single asset, and by assetId and chunkSeq across multiple assets",
             "description_zh": "当前已发布的 Chunk。单资产内按 chunkSeq 排序，跨资产按 assetId、chunkSeq 排序",
             "itemName": "items",
             "items": {
@@ -159,7 +177,7 @@
                 },
                 "chunkSeq": {
                   "backendName": "chunkSeq",
-                  "description_en": "The logical sequence number starting from 1 within the published asset. Re-chunking may change the sequence number. When editing, you must pass back the chunkToken of this item at the same time",
+                  "description_en": "The logical sequence number starting from 1 within the published asset. Re-chunking may change the sequence number. You must pass back the chunkToken of this item when editing",
                   "description_zh": "已发布资产内从 1 开始的逻辑序号；重切分可能改变序号，编辑时须同时回传该项 chunkToken",
                   "example": "1",
                   "format": "int32",
@@ -170,7 +188,7 @@
                 },
                 "chunkSize": {
                   "backendName": "chunkSize",
-                  "description_en": "The number of UTF-16 code units in the chunk content. This uses the same ChunkSize metric as EB",
+                  "description_en": "The number of UTF-16 code units in the chunk content, following the ChunkSize metric of EB",
                   "description_zh": "Chunk 正文的 UTF-16 码元数量，沿用 EB 的 ChunkSize 口径",
                   "example": "512",
                   "format": "int32",
@@ -180,11 +198,26 @@
                 },
                 "chunkToken": {
                   "backendName": "chunkToken",
-                  "description_en": "The opaque token passed back as is during updates. The token is verified against the current publish result at the beginning of the request. If the token has expired, an error is returned. After a pure enable or disable operation starts, the token does not follow new concurrent publish results. Do not parse or generate this token",
+                  "description_en": "The opaque token that must be passed back exactly as received during updates. The token is validated against the current published results at the beginning of the request. An error is returned if the token has expired. The token does not track new concurrently published results after a simple start or stop operation. Do not parse or generate this token",
                   "description_zh": "更新时原样回传的不透明令牌；请求开始时按当前发布结果校验，已过期则报错。纯启停开始后不追随并发发布的新结果，不解析或自行生成",
                   "example": "ct-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
                   "title_en": "切片校验令牌",
                   "title_zh": "切片校验令牌",
+                  "type": "string"
+                },
+                "chunkType": {
+                  "backendName": "chunkType",
+                  "description_en": "TEXT indicates body text, IMAGE indicates a standalone image or an image in a document, and AUDIO and VIDEO indicate audio and video clips",
+                  "description_zh": "TEXT 表示正文，IMAGE 表示独立图片或文档中的图片，AUDIO 和 VIDEO 表示音视频片段",
+                  "enum": [
+                    "TEXT",
+                    "IMAGE",
+                    "AUDIO",
+                    "VIDEO"
+                  ],
+                  "example": "IMAGE",
+                  "title_en": "切片类型",
+                  "title_zh": "切片类型",
                   "type": "string"
                 },
                 "content": {
@@ -195,6 +228,15 @@
                   "sensitive": true,
                   "title_en": "正文",
                   "title_zh": "正文",
+                  "type": "string"
+                },
+                "contentSource": {
+                  "backendName": "contentSource",
+                  "description_en": "OCR indicates recognized text, CAPTION indicates an image caption, OCR_AND_CAPTION indicates a combination of both, ASR indicates transcription, SUBTITLE indicates a subtitle, MIXED indicates multiple sources, and NONE indicates no text",
+                  "description_zh": "OCR 为识别文字，CAPTION 为图注，OCR_AND_CAPTION 为两者合并，ASR 为转写，SUBTITLE 为字幕，MIXED 为多来源，NONE 为无文字",
+                  "example": "OCR",
+                  "title_en": "文字来源",
+                  "title_zh": "文字来源",
                   "type": "string"
                 },
                 "createdAt": {
@@ -208,7 +250,7 @@
                 },
                 "enabled": {
                   "backendName": "enabled",
-                  "description_en": "Disabled chunks do not participate in retrieval. Administrative permissions are still required for chunk O&M queries",
+                  "description_en": "Disabled chunks are not included in searches. Administrative permissions are still required for chunk O&M queries",
                   "description_zh": "禁用的 Chunk 不参与检索；Chunk 运维查询仍须管理权限",
                   "example": "true",
                   "title_en": "是否启用",
@@ -225,9 +267,146 @@
                   "title_zh": "原件文件名",
                   "type": "string"
                 },
+                "location": {
+                  "backendName": "location",
+                  "description_en": "The document page number, paragraph, full image, or the start and end time of the audio or video",
+                  "description_zh": "文档页码、段落、整图或音视频起止时间",
+                  "properties": {
+                    "boxPx": {
+                      "backendName": "boxPx",
+                      "description_en": "The left, top, right, and bottom boundaries relative to the upper-left corner of the page. This parameter is omitted if the image cannot be located",
+                      "description_zh": "相对于页面左上角，依次为左、上、右、下边界，无法定位时省略",
+                      "example": "[50,80,850,620]",
+                      "itemName": "boxPx",
+                      "items": {
+                        "description_en": "The pixel coordinate of a single image boundary",
+                        "description_zh": "单个图片边界像素坐标",
+                        "example": "50",
+                        "format": "int32",
+                        "title_en": "图片边界像素坐标",
+                        "title_zh": "图片边界像素坐标",
+                        "type": "integer"
+                      },
+                      "title_en": "图片像素边界",
+                      "title_zh": "图片像素边界",
+                      "type": "array"
+                    },
+                    "endMs": {
+                      "backendName": "endMs",
+                      "description_en": "The start time in milliseconds relative to the beginning of the original media",
+                      "description_zh": "相对原始媒体起点的毫秒数",
+                      "example": "768000",
+                      "format": "int64",
+                      "title_en": "片段终点",
+                      "title_zh": "片段终点",
+                      "type": "integer"
+                    },
+                    "figure": {
+                      "backendName": "figure",
+                      "description_en": "The sequence number of the image at the corresponding location, starting from 1",
+                      "description_zh": "图片在对应位置的序号，从 1 开始",
+                      "example": "1",
+                      "format": "int32",
+                      "title_en": "图序",
+                      "title_zh": "图序",
+                      "type": "integer"
+                    },
+                    "kind": {
+                      "backendName": "kind",
+                      "description_en": "page indicates a page, slide indicates a slide, paragraph indicates a paragraph, image indicates a full image, and time indicates a time interval",
+                      "description_zh": "page 表示页，slide 表示幻灯片，paragraph 表示段落，image 表示整图，time 表示时间区间",
+                      "example": "page",
+                      "title_en": "定位类型",
+                      "title_zh": "定位类型",
+                      "type": "string"
+                    },
+                    "matchedFrameMs": {
+                      "backendName": "matchedFrameMs",
+                      "description_en": "The time in milliseconds of the video frame matched by visual search",
+                      "description_zh": "视觉检索命中视频画面的毫秒位置",
+                      "example": "754000",
+                      "format": "int64",
+                      "title_en": "命中帧时刻",
+                      "title_zh": "命中帧时刻",
+                      "type": "integer"
+                    },
+                    "page": {
+                      "backendName": "page",
+                      "description_en": "The page number starting from 1. This parameter is returned only when kind is set to page",
+                      "description_zh": "从 1 开始，仅在 kind 为 page 时返回",
+                      "example": "3",
+                      "format": "int32",
+                      "title_en": "页码",
+                      "title_zh": "页码",
+                      "type": "integer"
+                    },
+                    "pageSizePx": {
+                      "backendName": "pageSizePx",
+                      "description_en": "The width and height of the page in pixels. This parameter is omitted if the page cannot be located",
+                      "description_zh": "依次为宽和高，无法定位页面时省略",
+                      "example": "[1200,1600]",
+                      "itemName": "pageSizePx",
+                      "items": {
+                        "description_en": "The pixel value of a single page dimension",
+                        "description_zh": "单个页面边长像素值",
+                        "example": "1200",
+                        "format": "int32",
+                        "title_en": "页面边长像素值",
+                        "title_zh": "页面边长像素值",
+                        "type": "integer"
+                      },
+                      "title_en": "页面像素尺寸",
+                      "title_zh": "页面像素尺寸",
+                      "type": "array"
+                    },
+                    "paragraph": {
+                      "backendName": "paragraph",
+                      "description_en": "The paragraph number starting from 1. This parameter is returned only when kind is set to paragraph",
+                      "description_zh": "从 1 开始，仅在 kind 为 paragraph 时返回",
+                      "example": "5",
+                      "format": "int32",
+                      "title_en": "段落序号",
+                      "title_zh": "段落序号",
+                      "type": "integer"
+                    },
+                    "slide": {
+                      "backendName": "slide",
+                      "description_en": "The slide number starting from 1. This parameter is returned only when kind is set to slide",
+                      "description_zh": "从 1 开始，仅在 kind 为 slide 时返回",
+                      "example": "2",
+                      "format": "int32",
+                      "title_en": "幻灯片序号",
+                      "title_zh": "幻灯片序号",
+                      "type": "integer"
+                    },
+                    "startMs": {
+                      "backendName": "startMs",
+                      "description_en": "The start time in milliseconds relative to the beginning of the original media",
+                      "description_zh": "相对原始媒体起点的毫秒数",
+                      "example": "750000",
+                      "format": "int64",
+                      "title_en": "片段起点",
+                      "title_zh": "片段起点",
+                      "type": "integer"
+                    }
+                  },
+                  "title_en": "切片定位",
+                  "title_zh": "切片定位",
+                  "type": "object"
+                },
+                "mediaToken": {
+                  "backendName": "mediaToken",
+                  "description_en": "The token is valid for 15 minutes. Users with the agentcore:GetChunkMediaUrl permission on the target knowledge base can pass this token exactly as received to GetChunkMediaUrl to obtain the signed media URL for the chunk. Query again if the token expires",
+                  "description_zh": "有效期 15 分钟。拥有目标知识库 agentcore:GetChunkMediaUrl 权限的用户可将此令牌原样传给 GetChunkMediaUrl，获取该切片的媒体签名地址。过期后请重新查询",
+                  "example": "mt-example",
+                  "sensitive": true,
+                  "title_en": "媒体访问令牌",
+                  "title_zh": "媒体访问令牌",
+                  "type": "string"
+                },
                 "sourceLocation": {
                   "backendName": "sourceLocation",
-                  "description_en": "Uses the EB location format, such as p.3 for PDF, s.2 for PPT, or the worksheet name for spreadsheets. The old location is not returned if manual editing invalidates the mapping",
+                  "description_en": "The location in the original file, following the EB format, such as p.3 for PDF, s.2 for PPT, or the worksheet name for spreadsheets. The old location is not returned if manual editing invalidates the mapping",
                   "description_zh": "沿用 EB 定位形式，如 PDF 的 p.3、PPT 的 s.2 或表格工作表名。人工编辑使映射失效时不返回旧位置",
                   "example": "p.3",
                   "title_en": "原件位置",
@@ -236,7 +415,7 @@
                 },
                 "titlePath": {
                   "backendName": "titlePath",
-                  "description_en": "The hierarchical title path where the chunk is located. This parameter is not returned if the path cannot be located",
+                  "description_en": "The hierarchical title path where the chunk is located. This parameter is not returned if the location cannot be determined",
                   "description_zh": "Chunk 所在的标题层级路径；不可定位时不返回",
                   "example": "产品指南 > 配置",
                   "sensitive": true,
@@ -263,7 +442,7 @@
           },
           "maxResults": {
             "backendName": "maxResults",
-            "description_en": "The page size used for the current request",
+            "description_en": "The page size used for this request",
             "description_zh": "本次请求采用的分页大小",
             "example": "20",
             "format": "int32",
@@ -271,21 +450,21 @@
           },
           "message": {
             "backendName": "message",
-            "description_en": "The description of the data masking result",
+            "description_en": "The description of the masking result",
             "description_zh": "脱敏结果说明",
             "example": "success",
             "type": "string"
           },
           "nextToken": {
             "backendName": "nextToken",
-            "description_en": "The token for the next page. Pass the nextToken from the previous response as is to continue pagination. If this parameter is empty, pagination ends",
+            "description_en": "The token used to retrieve the next page of results. Pass the nextToken value from the previous response to continue pagination. If the value is empty, all results have been returned",
             "description_zh": "继续分页时原样传入上一次响应中的 nextToken；为空时结束",
             "example": "opaque-next-token",
             "type": "string"
           },
           "requestId": {
             "backendName": "requestId",
-            "description_en": "The request tracking ID",
+            "description_en": "The request trace ID",
             "description_zh": "请求跟踪标识",
             "example": "01A00000-0000-0000-0000-000000000001",
             "type": "string"
@@ -298,7 +477,7 @@
           },
           "totalCount": {
             "backendName": "totalCount",
-            "description_en": "Returned only when assetId is specified. This parameter indicates the total number of chunks that meet the filter conditions in the current published generation of the asset. This parameter is not returned for cross-asset queries",
+            "description_en": "The total number of chunks that match the filter conditions in the currently published generation of the asset. This parameter is returned only when assetId is specified and is not returned for cross-asset queries",
             "description_zh": "仅指定 assetId 时返回，为该资产当前已发布代次中符合过滤条件的总数；跨资产查询不返回",
             "example": "1",
             "format": "int64",
