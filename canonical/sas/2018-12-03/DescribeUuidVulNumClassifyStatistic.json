@@ -3,7 +3,7 @@
   "cmd_full_name": "sas describe-uuid-vul-num-classify-statistic",
   "cmd_name": "describe-uuid-vul-num-classify-statistic",
   "deprecated": false,
-  "description_en": "Queries the statistics on the number of vulnerabilities by UUID",
+  "description_en": "Queries the number of vulnerabilities by UUID",
   "description_zh": "查询 UUID 维度的漏洞数量统计",
   "kebab_example": "aliyun sas describe-uuid-vul-num-classify-statistic --uuids '391abd09184cbd3743d7f5ec125d****,\ne6aeb2a5b6004479398b0bcd1160****' --api-version 2018-12-03 --region cn-hangzhou",
   "method": "GET|POST",
@@ -22,9 +22,8 @@
   "parameters": [
     {
       "example": "391abd09184cbd3743d7f5ec125d****,\ne6aeb2a5b6004479398b0bcd1160****",
-      "help_en": "The unique identifier of the asset. If ImageVul is set to false, specify the UUID of the server. If ImageVul is set to true, specify the image ID. Separate multiple values with commas (,)",
+      "help_en": "The unique identifier of the asset. If ImageVul is false, specify the server UUID. If ImageVul is true, specify the image ID. Separate multiple values with commas (,)",
       "help_zh": "资产唯一标识。ImageVul 为 false 时传入主机 UUID；ImageVul 为 true 时传入镜像 ID。多个值使用半角逗号（,）分隔",
-      "importance_score": 1.0,
       "location": "query",
       "max_length": "10240",
       "name": "uuids",
@@ -37,9 +36,8 @@
     },
     {
       "example": "true",
-      "help_en": "Specifies whether to query the statistics on image vulnerabilities. Valid values: true: The Uuids parameter specifies image IDs. false: The Uuids parameter specifies server UUIDs. Default value: false",
+      "help_en": "Specifies whether to query the statistics of image vulnerabilities. Valid values:\ntrue: The Uuids parameter specifies image IDs.\nfalse: The Uuids parameter specifies server UUIDs.\nDefault value: false",
       "help_zh": "是否查询镜像漏洞统计。取值：true：Uuids 为镜像 ID；false：Uuids 为主机 UUID。默认值：false",
-      "importance_score": 1.0,
       "location": "query",
       "name": "image_vul",
       "options": [
@@ -48,6 +46,19 @@
       "raw_name": "ImageVul",
       "required": false,
       "type": "bool"
+    },
+    {
+      "example": "127608589417****",
+      "help_en": "The ResourceDirectoryAccountId",
+      "help_zh": "资源目录成员账号ID（阿里云账号）。\n调用[DescribeMonitorAccounts](~~DescribeMonitorAccounts~~)接口可以获取该参数",
+      "location": "query",
+      "name": "resource_directory_account_id",
+      "options": [
+        "--resource-directory-account-id"
+      ],
+      "raw_name": "ResourceDirectoryAccountId",
+      "required": false,
+      "type": "int"
     }
   ],
   "pathPattern": "",
@@ -57,7 +68,7 @@
     "200": {
       "headers": {},
       "schema": {
-        "description_en": "The response result of the API operation",
+        "description_en": "The API response",
         "description_zh": "接口响应结果",
         "properties": {
           "Data": {
@@ -67,7 +78,7 @@
               "properties": {
                 "AppNum": {
                   "backendName": "appNum",
-                  "description_en": "The number of application vulnerabilities. If ImageVul is set to true, the value of this field is 0",
+                  "description_en": "The number of application vulnerabilities. This field is 0 when ImageVul is true",
                   "description_zh": "应用漏洞数量。ImageVul 为 true 时该字段为 0",
                   "example": "0",
                   "format": "int32",
@@ -75,7 +86,7 @@
                 },
                 "CmsNum": {
                   "backendName": "cmsNum",
-                  "description_en": "The number of Web-CMS vulnerabilities. If ImageVul is set to true, the value of this field is 0",
+                  "description_en": "The number of Web-CMS vulnerabilities. This field is 0 when ImageVul is true",
                   "description_zh": "Web-CMS 漏洞数量。ImageVul 为 true 时该字段为 0",
                   "example": "0",
                   "format": "int32",
@@ -91,7 +102,7 @@
                 },
                 "EmgNum": {
                   "backendName": "emgNum",
-                  "description_en": "The number of emergency vulnerabilities. If ImageVul is set to true, the value of this field is 0",
+                  "description_en": "The number of urgent vulnerabilities. This field is 0 when ImageVul is true",
                   "description_zh": "应急漏洞数量。ImageVul 为 true 时该字段为 0",
                   "example": "0",
                   "format": "int32",
@@ -107,7 +118,7 @@
                 },
                 "SysAsapNum": {
                   "backendName": "sysAsapNum",
-                  "description_en": "The number of high-priority system vulnerability items, including Linux software vulnerabilities and Windows system vulnerabilities",
+                  "description_en": "The number of high-priority vulnerabilities in the system vulnerability category (Linux software vulnerabilities and Windows system vulnerability items)",
                   "description_zh": "系统类漏洞（Linux 软件漏洞和 Windows 系统漏洞）中修复必要性为尽快修复的漏洞数量",
                   "example": "1",
                   "format": "int32",
@@ -115,7 +126,7 @@
                 },
                 "SysNum": {
                   "backendName": "sysNum",
-                  "description_en": "The Windows system vulnerability count. If ImageVul is set to true, the value of this field is 0",
+                  "description_en": "The number of Windows system vulnerability items. This field is 0 when ImageVul is true",
                   "description_zh": "Windows 系统漏洞数量。ImageVul 为 true 时该字段为 0",
                   "example": "0",
                   "format": "int32",
@@ -149,8 +160,9 @@
               "type": "object"
             },
             "backendName": "data",
-            "description_en": "The vulnerability statistics returned based on the unique identifier of the asset. The key of the map is the server UUID or image ID specified in the request",
+            "description_en": "The vulnerability statistics grouped by asset unique identifier. The key of the map is the server UUID or image ID specified in the request",
             "description_zh": "按资产唯一标识返回的漏洞统计结果。Map 的键为请求中的主机 UUID 或镜像 ID",
+            "example": "{\"1234567890abcdef1234567890abcdef\":{\"CveNum\":1,\"EmgNum\":0,\"SysNum\":0,\"CmsNum\":0,\"AppNum\":0,\"ScaNum\":2,\"VulAsapSum\":1,\"VulLaterSum\":1,\"VulNntfSum\":1,\"SysAsapNum\":1}}",
             "type": "object"
           },
           "RequestId": {

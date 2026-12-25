@@ -3,7 +3,7 @@
   "cmd_full_name": "sas get-malicious-file-whitelist-config",
   "cmd_name": "get-malicious-file-whitelist-config",
   "deprecated": false,
-  "description_en": "Queries an alert whitelist rule of sensitive files that are detected by using the agentless detection feature",
+  "description_en": "Queries the whitelist rules for sensitive file alerts in agentless detection",
   "description_zh": "查询无代理检测敏感文件告警加白规则",
   "kebab_example": "aliyun sas get-malicious-file-whitelist-config --config-id 1 --api-version 2018-12-03 --region cn-hangzhou",
   "method": "GET|POST",
@@ -22,14 +22,28 @@
   "parameters": [
     {
       "example": "1",
-      "help_en": "The ID of the whitelist rule",
+      "help_en": "The ID of the whitelist rule for sensitive file alerts in agentless detection.\nNote: This parameter is actually required. If it is not provided, the API returns InvalidParam (HTTP 400) with the error message The parameter configId should not be null",
       "help_zh": "无代理检测敏感文件告警加白规则ID。\n说明：本参数实际为必填项，未提供时接口返回 InvalidParam（HTTP 400），错误信息为 The parameter configId should not be null",
+      "importance_score": 1.0,
       "location": "query",
       "name": "config_id",
       "options": [
         "--config-id"
       ],
       "raw_name": "ConfigId",
+      "required": false,
+      "type": "int"
+    },
+    {
+      "example": "127608589417****",
+      "help_en": "The ResourceDirectoryAccountId",
+      "help_zh": "资源目录成员账号ID（阿里云账号）。\n调用[DescribeMonitorAccounts](~~DescribeMonitorAccounts~~)接口可以获取该参数",
+      "location": "query",
+      "name": "resource_directory_account_id",
+      "options": [
+        "--resource-directory-account-id"
+      ],
+      "raw_name": "ResourceDirectoryAccountId",
       "required": false,
       "type": "int"
     }
@@ -40,24 +54,24 @@
   "responses": {
     "200": {
       "schema": {
-        "description_en": "PlainResult",
+        "description_en": "PlainResult<MaliciousFileWhitelistConfigResponse>",
         "description_zh": "PlainResult<MaliciousFileWhitelistConfigResponse>",
         "properties": {
           "Code": {
             "backendName": "code",
-            "description_en": "The response code. The status code 200 indicates that the request was successful. Other status codes indicate that the request failed. You can identify the cause of the failure based on the status code",
+            "description_en": "The result code. A value of 200 indicates success, whereas any other value indicates failure. You can use this field to identify the cause of the failure",
             "description_zh": "结果代码，200表示成功，若为别的值则表示失败，调用方可根据此字段判断失败原因",
             "example": "200",
             "type": "string"
           },
           "Data": {
             "backendName": "data",
-            "description_en": "The response parameters",
+            "description_en": "The data details",
             "description_zh": "数据详情",
             "properties": {
               "Count": {
                 "backendName": "count",
-                "description_en": "The number of assets on which the whitelist rule takes effect.\n\nThe value of this parameter is returned only if the value of TargetType is SELECTION_KEY",
+                "description_en": "The number of effective assets.\nNote: This field has a value only when TargetType is SELECTION_KEY",
                 "description_zh": "生效的资产数量。\n说明 targetType 为 SELECTION_KEY 的情况下，此字段有值",
                 "example": "0",
                 "title_en": "target type 为 SELECTION_KEY 的情况下，此字段有值",
@@ -66,7 +80,7 @@
               },
               "EventName": {
                 "backendName": "eventName",
-                "description_en": "The name of the alert.\n\nThe value is fixed as ALL, which indicates all alert types",
+                "description_en": "The alerting name. Valid values:\nALL: all Alarm Metrics",
                 "description_zh": "告警名称：\nALL：全部告警类型",
                 "example": "ALL",
                 "mappingResourcePropertyName": "$.EventName",
@@ -76,7 +90,7 @@
               },
               "Field": {
                 "backendName": "field",
-                "description_en": "The field that is used in the whitelist rule",
+                "description_en": "The whitelisted field",
                 "description_zh": "加白的字段",
                 "example": "fileMd5",
                 "mappingResourcePropertyName": "$.Field",
@@ -86,7 +100,7 @@
               },
               "FieldValue": {
                 "backendName": "fieldValue",
-                "description_en": "The value of the field that is used in the whitelist rule",
+                "description_en": "The value of the whitelisted field",
                 "description_zh": "加白的字段值",
                 "example": "b2cf9747ee49d8d9b105cf16e078cc16",
                 "mappingResourcePropertyName": "$.FieldValue",
@@ -114,7 +128,7 @@
               },
               "Id": {
                 "backendName": "id",
-                "description_en": "The ID of the whitelist rule",
+                "description_en": "The rule ID",
                 "description_zh": "规则ID",
                 "example": "1",
                 "format": "int64",
@@ -123,7 +137,7 @@
               },
               "Operator": {
                 "backendName": "operator",
-                "description_en": "The logical operator that is used in the whitelist rule.\n\nThe value is fixed as strEqual, which indicates the equality operator (=)",
+                "description_en": "The evaluation operator of the rule. Valid values:\nstrEqual: string equality",
                 "description_zh": "规则判定操作符：\nstrEqual：字符串相等",
                 "example": "strEqual",
                 "mappingResourcePropertyName": "$.Operator",
@@ -133,7 +147,7 @@
               },
               "Source": {
                 "backendName": "source",
-                "description_en": "The feature to which this operation belongs.\n\nThe value is fixed as agentless, which indicates the agentless detection feature",
+                "description_en": "The business source. Valid values:\nagentless: agentless detection",
                 "description_zh": "业务来源：\nagentless：无代理检测",
                 "example": "agentless",
                 "mappingResourcePropertyName": "$.Source",
@@ -143,7 +157,7 @@
               },
               "TargetType": {
                 "backendName": "targetType",
-                "description_en": "The type of the assets on which the whitelist rule takes effect. Valid values:\n\nALL: all assets\nSELECTION_KEY: selected assets",
+                "description_en": "The effective target type. Valid values:\nALL: all assets.\nSELECTION_KEY: assets selected by the asset selection component",
                 "description_zh": "生效目标类型：\nALL：全部资产\nSELECTION_KEY：通过资产选择组件选中的资产",
                 "example": "ALL",
                 "mappingResourcePropertyName": "$.TargetType",
@@ -153,7 +167,7 @@
               },
               "TargetValue": {
                 "backendName": "targetValue",
-                "description_en": "The assets on which the whitelist rule takes effect. Valid values:\n\nALL: all assets\nOthers: selected assets",
+                "description_en": "The effective target scope. Valid values:\nALL: all assets.\nOther values: the key of the asset scope selected by the asset selection component",
                 "description_zh": "目标生效范围：\nALL：全部资产\n其他：资产选择组件选中的资产范围Key",
                 "example": "ALL",
                 "mappingResourcePropertyName": "$.TargetValue",
@@ -166,7 +180,7 @@
           },
           "HttpStatusCode": {
             "backendName": "httpStatusCode",
-            "description_en": "The HTTP status code. The value 200 indicates that the request was successful",
+            "description_en": "The HTTP status code returned for the request. A status code of 200 indicates that the request was sent successfully",
             "description_zh": "HTTP请求返回的响应状态码，200表示请求发送成功",
             "example": "200",
             "format": "int32",
@@ -174,21 +188,21 @@
           },
           "Message": {
             "backendName": "message",
-            "description_en": "The returned message",
+            "description_en": "The additional information",
             "description_zh": "附加信息",
             "example": "successful",
             "type": "string"
           },
           "RequestId": {
             "backendName": "requestId",
-            "description_en": "The request ID",
+            "description_en": "The ID of the request. It is a unique identifier generated by Alibaba Cloud for the request and can be used to troubleshoot and locate issues",
             "description_zh": "本次调用请求的ID，是由阿里云为该请求生成的唯一标识符，可用于排查和定位问题",
             "example": "F8B6F758-BCD4-597A-8A2C-DA5A552C****",
             "type": "string"
           },
           "Success": {
             "backendName": "success",
-            "description_en": "Indicates whether the request was successful. Valid values:\n\ntrue\nfalse",
+            "description_en": "Indicates whether the API call was successful. Valid values:\ntrue: The call was successful.\nfalse: The call failed",
             "description_zh": "接口调用是否成功。取值：\ntrue：成功\nfalse：失败",
             "example": "true",
             "type": "boolean"
