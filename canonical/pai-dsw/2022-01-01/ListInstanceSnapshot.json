@@ -1,5 +1,5 @@
 {
-  "camel_example": "aliyun pai-dsw GET /api/v2/instances/dsw-730xxxxxxxxxx/snapshots --region cn-hangzhou --header \"Content-Type=application/json\"",
+  "camel_example": "aliyun pai-dsw ListInstanceSnapshot --region cn-hangzhou --InstanceId 'dsw-730xxxxxxxxxx'",
   "cmd_full_name": "pai-dsw list-instance-snapshot",
   "cmd_name": "list-instance-snapshot",
   "deprecated": false,
@@ -38,7 +38,7 @@
       "example": "1",
       "help_en": "The page number of the instance snapshot list. Pages start from 1. Default value: 1",
       "help_zh": "实例快照列表的页码。起始值为1，默认为1",
-      "importance_score": 0.999912679008,
+      "importance_score": 0.999425419444,
       "location": "query",
       "name": "page_number",
       "options": [
@@ -52,7 +52,7 @@
       "example": "10",
       "help_en": "The number of instance snapshots to return on each page during a paged query. You can modify the paging Settings. Default value: 10",
       "help_zh": "分页查询时设置的每页显示的实例快照列表数量，默认为10",
-      "importance_score": 0.999912679008,
+      "importance_score": 0.999655251666,
       "location": "query",
       "name": "page_size",
       "options": [
@@ -63,10 +63,10 @@
       "type": "int"
     },
     {
-      "example": "gmtCreate",
+      "example": "GmtCreateTime",
       "help_en": "The field by which to sort the results. Set the value to gmtCreae",
-      "help_zh": "按排序字段gmtCreae排序",
-      "importance_score": 0.999214111072,
+      "help_zh": "排序字段。默认为 GmtModifiedTime，按快照的最后修改时间排序。取值为 GmtCreateTime 时，按快照的创建时间排序",
+      "importance_score": 0.997701677775,
       "location": "query",
       "name": "sort_by",
       "options": [
@@ -79,14 +79,105 @@
     {
       "example": "DESC",
       "help_en": "The sort order. Valid values:\nDesc: Descending order.\nAsc: Ascending order",
-      "help_zh": "排列顺序，取值如下：\nDesc： 降序排列。\nAsc： 升序排列",
-      "importance_score": 0.999214111072,
+      "help_zh": "排序方向。默认为 DESC，表示降序排列。取值为 ASC 时，按升序排列",
+      "importance_score": 0.997701677775,
       "location": "query",
       "name": "order",
       "options": [
         "--order"
       ],
       "raw_name": "Order",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "example": "user",
+      "help_en": "镜像保存类型。\nuser: 用户手动保存镜像。\nauto: 停止实例并保存环境时，自动保存的镜像",
+      "help_zh": "按镜像保存类型筛选。user 表示用户手动保存的镜像，auto 表示停止实例并保存环境时自动保存的镜像",
+      "location": "query",
+      "name": "type",
+      "options": [
+        "--type"
+      ],
+      "raw_name": "Type",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "example": "Saved,Failed",
+      "help_en": "保存状态。多值用逗号分隔",
+      "help_zh": "按快照保存状态筛选。可指定多个状态，使用英文逗号（,）分隔",
+      "location": "query",
+      "name": "status",
+      "options": [
+        "--status"
+      ],
+      "raw_name": "Status",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "example": "snp-05cexxxxxxxxx",
+      "help_en": "快照 ID",
+      "help_zh": "按快照 ID 精确匹配",
+      "location": "query",
+      "name": "snapshot_id",
+      "options": [
+        "--snapshot-id"
+      ],
+      "raw_name": "SnapshotId",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "example": "image-05cefd0be2exxxx",
+      "help_en": "自定义镜像 ID",
+      "help_zh": "按自定义镜像 ID 精确匹配",
+      "location": "query",
+      "name": "image_id",
+      "options": [
+        "--image-id"
+      ],
+      "raw_name": "ImageId",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "example": "training_data_env",
+      "help_en": "快照名称",
+      "help_zh": "按快照名称筛选，支持模糊匹配",
+      "location": "query",
+      "name": "snapshot_name",
+      "options": [
+        "--snapshot-name"
+      ],
+      "raw_name": "SnapshotName",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "example": "SaveFailed",
+      "help_en": "状态码",
+      "help_zh": "按快照的状态码筛选，支持模糊匹配",
+      "location": "query",
+      "name": "reason_code",
+      "options": [
+        "--reason-code"
+      ],
+      "raw_name": "ReasonCode",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "example": "Save image timeout",
+      "help_en": "状态信息描述",
+      "help_zh": "按快照的状态信息筛选，支持模糊匹配",
+      "location": "query",
+      "name": "reason_message",
+      "options": [
+        "--reason-message"
+      ],
+      "raw_name": "ReasonMessage",
       "required": false,
       "type": "string"
     }
@@ -146,6 +237,13 @@
               "description_en": "The instance snapshot object",
               "description_zh": "实例快照对象",
               "properties": {
+                "Ephemeral": {
+                  "description_zh": "是否为临时快照。true 表示快照保存在系统临时镜像仓库中，会被系统定期清理。false 表示快照保存在其他镜像仓库中",
+                  "example": "true",
+                  "title_en": "是否为临时快照。true 表示快照保存在系统临时镜像仓库中，会被系统定期清理。false 表示快照保存在其他镜像仓库中。",
+                  "title_zh": "是否为临时快照。true 表示快照保存在系统临时镜像仓库中，会被系统定期清理。false 表示快照保存在其他镜像仓库中。",
+                  "type": "boolean"
+                },
                 "ExcludePaths": {
                   "backendName": "ExcludePaths",
                   "description_en": "The list of excluded file paths. This parameter is supported only for Elastic Container Instance (ECI) instances and is used to ignore specified folders or files when creating an image",
@@ -265,6 +363,59 @@
                   "title_en": "实例快照错误消息",
                   "title_zh": "实例快照错误消息",
                   "type": "string"
+                },
+                "SaveProgress": {
+                  "description_zh": "快照保存进度。仅当快照状态（Status）为 Committing 且有可用的进度信息时返回",
+                  "properties": {
+                    "CurrentBytes": {
+                      "description_zh": "当前阶段已处理的数据量，单位为字节",
+                      "example": "4831838208",
+                      "format": "int64",
+                      "title_en": "当前阶段已处理的数据量，单位为字节。",
+                      "title_zh": "当前阶段已处理的数据量，单位为字节。",
+                      "type": "integer"
+                    },
+                    "LastUpdateTime": {
+                      "description_zh": "保存进度的最近更新时间。采用 ISO 8601 格式，以 UTC 时间表示，例如 2026-06-22T08:30:00Z",
+                      "example": "2026-06-22T08:30:00Z",
+                      "title_en": "保存进度的最近更新时间。采用 ISO 8601 格式，以 UTC 时间表示，例如 2026-06-22T08:30:00Z。",
+                      "title_zh": "保存进度的最近更新时间。采用 ISO 8601 格式，以 UTC 时间表示，例如 2026-06-22T08:30:00Z。",
+                      "type": "string"
+                    },
+                    "Percent": {
+                      "description_zh": "当前阶段的完成百分比，取值范围为 0～100。进度为 0 时可能不返回此字段。达到 100 仅表示当前阶段完成，快照是否保存成功请以 Status 为准",
+                      "example": "45",
+                      "format": "int32",
+                      "title_en": "当前阶段的完成百分比，取值范围为 0～100。进度为 0 时可能不返回此字段。达到 100 仅表示当前阶段完成，快照是否保存成功请以 Status 为准。",
+                      "title_zh": "当前阶段的完成百分比，取值范围为 0～100。进度为 0 时可能不返回此字段。达到 100 仅表示当前阶段完成，快照是否保存成功请以 Status 为准。",
+                      "type": "integer"
+                    },
+                    "Phase": {
+                      "description_zh": "当前阶段的处理步骤。diff 表示正在处理实例中发生变更的文件，done 表示当前阶段已完成",
+                      "example": "diff",
+                      "title_en": "当前阶段的处理步骤。diff 表示正在处理实例中发生变更的文件，done 表示当前阶段已完成。",
+                      "title_zh": "当前阶段的处理步骤。diff 表示正在处理实例中发生变更的文件，done 表示当前阶段已完成。",
+                      "type": "string"
+                    },
+                    "Stage": {
+                      "description_zh": "当前保存阶段。commit 表示正在将实例中的变更保存为镜像",
+                      "example": "commit",
+                      "title_en": "当前保存阶段。commit 表示正在将实例中的变更保存为镜像。",
+                      "title_zh": "当前保存阶段。commit 表示正在将实例中的变更保存为镜像。",
+                      "type": "string"
+                    },
+                    "TotalBytes": {
+                      "description_zh": "当前阶段需要处理的数据总量，单位为字节",
+                      "example": "10737418240",
+                      "format": "int64",
+                      "title_en": "当前阶段需要处理的数据总量，单位为字节。",
+                      "title_zh": "当前阶段需要处理的数据总量，单位为字节。",
+                      "type": "integer"
+                    }
+                  },
+                  "title_en": "快照保存进度。仅当快照状态（Status）为 Committing 且底层有可用的进度信息时返回。",
+                  "title_zh": "快照保存进度。仅当快照状态（Status）为 Committing 且底层有可用的进度信息时返回。",
+                  "type": "object"
                 },
                 "SnapshotId": {
                   "backendName": "SnapshotId",
