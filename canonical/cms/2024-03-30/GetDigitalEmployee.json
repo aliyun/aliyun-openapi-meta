@@ -1,0 +1,753 @@
+{
+  "cmd_full_name": "cms get-digital-employee",
+  "cmd_name": "get-digital-employee",
+  "components": {
+    "schemas": {
+      "AutoPassPolicy": {
+        "description_en": "The option corresponding to SessionApprovalOptions. The version must be v1.0.0, and you must specify either fullCommand or commandPrefix, but not both",
+        "description_zh": "对应 SessionApprovalOptions 的一个选择。version 必须为 v1.0.0，fullCommand 与 commandPrefix 必须且只能选择一个",
+        "properties": {
+          "commandPrefix": {
+            "backendName": "commandPrefix",
+            "description_en": "The selected command prefix. The array must contain exactly one prefix. You must specify either this parameter or fullCommand",
+            "description_zh": "选中的命令前缀，数组必须且只能包含一个前缀；与 fullCommand 二选一",
+            "example": "[\"starops sls\"]",
+            "itemName": "commandPrefix",
+            "items": {
+              "checkBlank": true,
+              "description_en": "The command prefix to be allowed",
+              "description_zh": "一行表示一个需要通过的命令前缀",
+              "example": "\"starops sls\"",
+              "minLength": 1,
+              "required": false,
+              "title": "一行表示一个需要通过的命令前缀",
+              "type": "string"
+            },
+            "maxItems": 1,
+            "minItems": 1,
+            "required": false,
+            "title": "命令前缀",
+            "type": "array"
+          },
+          "fullCommand": {
+            "backendName": "fullCommand",
+            "checkBlank": true,
+            "description_en": "The full command for exact matching. The command must not be empty. You must specify either this parameter or commandPrefix",
+            "description_zh": "精确匹配的完整命令，必须为非空命令；与 commandPrefix 二选一",
+            "example": "starops tool list",
+            "minLength": 1,
+            "required": false,
+            "title": "完整命令",
+            "type": "string"
+          },
+          "version": {
+            "backendName": "version",
+            "description_en": "The version required for a valid rule. The current version is v1.0.0",
+            "description_zh": "有效规则必须提供版本，当前为 v1.0.0",
+            "enum": [
+              "v1.0.0"
+            ],
+            "example": "v1.0.0",
+            "required": false,
+            "title": "命令审批协议版本",
+            "type": "string"
+          }
+        },
+        "title": "自动放行规则",
+        "type": "object"
+      },
+      "Hook": {
+        "description_en": "The complete Hook definition. Each Hook is configured with one handler and one event, consistent with the Agent Hook v1 configuration",
+        "description_zh": "完整 Hook 定义。每个 Hook 配置一个处理器和一个事件，与 Agent Hook v1 配置一致",
+        "properties": {
+          "debug": {
+            "backendName": "debug",
+            "description_en": "Specifies whether to enable debug mode",
+            "description_zh": "是否启用调试",
+            "example": "false",
+            "required": false,
+            "title": "是否启用调试",
+            "type": "boolean"
+          },
+          "description": {
+            "backendName": "description",
+            "description_en": "The description",
+            "description_zh": "描述",
+            "example": "检查工具调用中的命令是否安全。",
+            "required": false,
+            "title": "描述",
+            "type": "string"
+          },
+          "enable": {
+            "backendName": "enable",
+            "description_en": "Specifies whether the Hook is enabled. It is executed only when this parameter is set to true. If not configured, the Hook is disabled",
+            "description_zh": "仅为 true 时执行；未配置时不启用",
+            "example": "true",
+            "required": false,
+            "title": "是否启用",
+            "type": "boolean"
+          },
+          "event": {
+            "backendName": "event",
+            "description_en": "The event. Each Hook processes only one event",
+            "description_zh": "每个 Hook 仅处理一个事件",
+            "enum": [
+              "TurnStart",
+              "TurnEnd",
+              "ToolStart",
+              "ToolEnd"
+            ],
+            "example": "ToolStart",
+            "required": false,
+            "title": "事件",
+            "type": "string"
+          },
+          "execution": {
+            "backendName": "execution",
+            "description_en": "The execution configuration. Configures the synchronous execution, total timeout, number of retries, and invalid return value handling policy for the Hook",
+            "description_zh": "配置该 Hook 的同步执行、总超时、重试次数和非法返回值处理策略",
+            "parseType": "struct",
+            "properties": {
+              "failResult": {
+                "backendName": "failResult",
+                "description_en": "The invalid return value handling policy. If the handler return value is still invalid after retries, it is processed as allow or reject",
+                "description_zh": "重试后 Handler 返回值仍不合法时，按 allow 或 reject 处理",
+                "enum": [
+                  "allow",
+                  "reject"
+                ],
+                "example": "allow",
+                "required": false,
+                "title": "非法返回值处理策略",
+                "type": "string"
+              },
+              "instruction": {
+                "backendName": "instruction",
+                "description_en": "The execution instruction. For the prompt type, it is a prompt. For the bash type, it is a Bash script. For the python3 type, it is a Python 3 script. For the hint type, it is contextual text directly appended. Non-empty UTF-8 text must be provided for all four types",
+                "description_zh": "prompt 类型为提示词，bash 类型为 Bash 脚本，python3 类型为 Python 3 脚本，hint 类型为直接追加到上下文的文本；这四种类型必须提供非空 UTF-8 文本",
+                "example": "检查当前工具调用是否安全。",
+                "required": false,
+                "title": "执行指令",
+                "type": "string"
+              },
+              "maxRetry": {
+                "backendName": "maxRetry",
+                "description_en": "The maximum number of retries. Specifies the number of additional attempts after a failure. Valid values: 0 to 3",
+                "description_zh": "失败后的额外尝试次数，取值范围为 0–3 次",
+                "example": "0",
+                "format": "int64",
+                "maximum": "3",
+                "minimum": "0",
+                "required": false,
+                "title": "最大重试次数",
+                "type": "integer"
+              },
+              "timeoutSeconds": {
+                "backendName": "timeoutSeconds",
+                "description_en": "The timeout period in seconds. Valid values: 1 to 30. All attempts and waits for this Hook share this timeout period",
+                "description_zh": "超时范围为 1–30 秒，该 Hook 的全部尝试与等待共用此超时",
+                "example": "10",
+                "format": "int64",
+                "maximum": "30",
+                "minimum": "1",
+                "required": false,
+                "title": "超时秒数",
+                "type": "integer"
+              },
+              "type": {
+                "backendName": "type",
+                "checkBlank": true,
+                "description_en": "The handler type. Only prompt, bash, python3, and hint are supported",
+                "description_zh": "仅支持 prompt、bash、python3 和 hint",
+                "enum": [
+                  "prompt",
+                  "bash",
+                  "python3",
+                  "hint"
+                ],
+                "example": "prompt",
+                "minLength": 1,
+                "required": false,
+                "title": "处理器类型",
+                "type": "string"
+              }
+            },
+            "required": false,
+            "title": "执行配置",
+            "type": "object"
+          },
+          "invisible": {
+            "backendName": "invisible",
+            "description_en": "Specifies whether to hide Hook invocation events. When set to true, Hook invocation events are not sent to the frontend, regardless of whether debug mode is enabled",
+            "description_zh": "为 true 时，Hook 调用事件不发送给前端，无论是否开启 debug",
+            "example": "false",
+            "required": false,
+            "title": "是否隐藏 Hook 调用事件",
+            "type": "boolean"
+          },
+          "match": {
+            "backendName": "match",
+            "description_en": "The list of tool names. Only ToolStart and ToolEnd perform an exact match based on the actual tool name. Tool names such as Read, Write, Bash, and Edit are supported. Wildcards are not supported. An empty array does not restrict tools. This field is ignored for other events",
+            "description_zh": "仅 ToolStart、ToolEnd 按实际工具名称精确匹配，支持 Read、Write、Bash、Edit 等工具名称，不支持通配符；空数组不限制工具，其他事件忽略此字段",
+            "example": "[\"Read\",\"Write\",\"Bash\",\"Edit\"]",
+            "itemName": "match",
+            "items": {
+              "description_en": "The tool name, which is case-sensitive",
+              "description_zh": "工具名，区分大小写",
+              "example": "Bash,Edit,Read,Write",
+              "required": false,
+              "type": "string"
+            },
+            "minItems": 0,
+            "required": false,
+            "title": "工具名称列表",
+            "type": "array"
+          },
+          "name": {
+            "backendName": "name",
+            "checkBlank": true,
+            "description_en": "The Hook name. Only digits, letters, underscores, and hyphens are allowed, and it cannot be empty. Hooks with the same name are executed independently in the order of the list",
+            "description_zh": "仅允许数字、英文字母、下划线和连字符，不能为空；同名 Hook 仍按列表顺序独立执行",
+            "example": "command-guard",
+            "minLength": 1,
+            "pattern": "^[0-9a-zA-Z\\_-]+$",
+            "required": false,
+            "title": "Hook 名称",
+            "type": "string"
+          },
+          "schemaVersion": {
+            "backendName": "schemaVersion",
+            "description_en": "The configuration protocol version",
+            "description_zh": "配置协议版本",
+            "enum": [
+              "v1"
+            ],
+            "example": "v1",
+            "required": false,
+            "title": "配置协议版本",
+            "type": "string"
+          },
+          "scope": {
+            "backendName": "scope",
+            "description_en": "The effective scope. A value of all indicates Chat and Mission. A value of chat or mission indicates that the Hook takes effect only in the corresponding scenario",
+            "description_zh": "all 表示 Chat 和 Mission；chat 或 mission 表示仅对应场景生效",
+            "enum": [
+              "all",
+              "chat",
+              "mission"
+            ],
+            "example": "all",
+            "required": false,
+            "title": "生效范围",
+            "type": "string"
+          }
+        },
+        "title": "Hook 配置",
+        "type": "object"
+      },
+      "Tag": {
+        "description_en": "The tag",
+        "description_zh": "标签",
+        "properties": {
+          "key": {
+            "backendName": "key",
+            "description_en": "The tag key",
+            "description_zh": "标签键",
+            "example": "env",
+            "maxLength": 128,
+            "title": "标签键",
+            "type": "string"
+          },
+          "value": {
+            "backendName": "value",
+            "description_en": "The tag value",
+            "description_zh": "标签值",
+            "example": "test",
+            "maxLength": 256,
+            "title": "标签值",
+            "type": "string"
+          }
+        },
+        "title": "标签",
+        "type": "object"
+      }
+    }
+  },
+  "deprecated": false,
+  "description_en": "Retrieves a digital employee",
+  "description_zh": "获取数字员工",
+  "kebab_example": "",
+  "method": "GET",
+  "multi_version": true,
+  "name": "GetDigitalEmployee",
+  "operation": {
+    "action": "GetDigitalEmployee",
+    "api_style": "ROA",
+    "api_version": "2024-03-30",
+    "method": "GET",
+    "operation_type": "read",
+    "protocol": "HTTPS",
+    "system_operation_type": "get",
+    "url": "/digital-employee/{name}"
+  },
+  "parameters": [
+    {
+      "example": "test",
+      "help_en": "The name of the digital employee",
+      "help_zh": "数字员工名称",
+      "importance_score": 1.0,
+      "location": "path",
+      "name": "name",
+      "options": [
+        "--name"
+      ],
+      "raw_name": "name",
+      "required": true,
+      "type": "string"
+    }
+  ],
+  "pathPattern": "/digital-employee/[name]",
+  "product_code": "Cms",
+  "protocol": "HTTPS",
+  "responses": {
+    "200": {
+      "schema": {
+        "properties": {
+          "attributes": {
+            "additionalProperties": {
+              "description_zh": "属性",
+              "example": "{'findingsEnabled': 'true'}",
+              "type": "string"
+            },
+            "backendName": "attributes",
+            "deprecated": false,
+            "description_zh": "属性",
+            "example": "{\"findingsEnabled\":\"true\"}",
+            "extMonitorInfo": false,
+            "hasServerDefaultValue": false,
+            "parseType": "struct",
+            "readOnly": false,
+            "sensitive": false,
+            "title_en": "属性",
+            "title_zh": "属性",
+            "type": "object"
+          },
+          "channel": {
+            "backendName": "channel",
+            "default": "default",
+            "description_en": "数字员工渠道类型",
+            "description_zh": "数字员工渠道类型",
+            "example": "default",
+            "pattern": "",
+            "title_en": "渠道类型",
+            "title_zh": "渠道类型",
+            "type": "string"
+          },
+          "createTime": {
+            "backendName": "createTime",
+            "backendParamType": "java.util.Date",
+            "dateFormat": "yyyy-MM-dd'T'HH:mm:ss'Z'",
+            "default": "",
+            "deprecated": false,
+            "description_en": "The creation time",
+            "description_zh": "创建时间",
+            "example": "2025-03-11T08:21:58Z",
+            "extMonitorInfo": false,
+            "format": "iso8601_normal",
+            "hasServerDefaultValue": false,
+            "pattern": "",
+            "sensitive": false,
+            "type": "string"
+          },
+          "defaultRule": {
+            "backendName": "defaultRule",
+            "default": "",
+            "deprecated": false,
+            "description_en": "The default rule",
+            "description_zh": "默认规则",
+            "example": "test",
+            "extMonitorInfo": false,
+            "hasServerDefaultValue": false,
+            "pattern": "",
+            "readOnly": false,
+            "sensitive": false,
+            "type": "string"
+          },
+          "description": {
+            "backendName": "description",
+            "default": "",
+            "deprecated": false,
+            "description_en": "The description of the digital employee",
+            "description_zh": "数字员工描述信息",
+            "example": "test",
+            "extMonitorInfo": false,
+            "hasServerDefaultValue": false,
+            "pattern": "",
+            "readOnly": false,
+            "sensitive": false,
+            "type": "string"
+          },
+          "displayName": {
+            "backendName": "displayName",
+            "default": "",
+            "deprecated": false,
+            "description_en": "The display name of the digital employee",
+            "description_zh": "数字员工显示名称",
+            "example": "test",
+            "extMonitorInfo": false,
+            "hasServerDefaultValue": false,
+            "maxLength": 128,
+            "minLength": 0,
+            "pattern": "",
+            "readOnly": false,
+            "sensitive": false,
+            "type": "string"
+          },
+          "employeeType": {
+            "description_en": "The type of the digital employee",
+            "description_zh": "数字员工类型",
+            "example": "custom",
+            "type": "string"
+          },
+          "knowledges": {
+            "description_en": "The list of knowledge bases",
+            "description_zh": "知识库列表",
+            "properties": {
+              "bailian": {
+                "description_en": "The list of Model Studio knowledge bases",
+                "description_zh": "百练知识库列表",
+                "itemName": "bailian",
+                "items": {
+                  "description_en": "The list of Model Studio knowledge bases",
+                  "description_zh": "百练知识库列表",
+                  "properties": {
+                    "attributes": {
+                      "description_en": "The attributes of the knowledge base",
+                      "description_zh": "知识库属性",
+                      "example": "test",
+                      "type": "string"
+                    },
+                    "indexId": {
+                      "description_en": "The Model Studio index ID",
+                      "description_zh": "百练索引 ID",
+                      "example": "index-xxxx",
+                      "type": "string"
+                    },
+                    "region": {
+                      "description_en": "The region of the Model Studio knowledge base",
+                      "description_zh": "百练知识库地域",
+                      "example": "cn-beijing",
+                      "type": "string"
+                    },
+                    "workspaceId": {
+                      "description_en": "The Model Studio workspace ID",
+                      "description_zh": "百练工作空间 ID",
+                      "example": "llm-xxxxx",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "sop": {
+                "description_en": "The list of SOP knowledge bases",
+                "description_zh": "SOP 知识库列表",
+                "itemName": "sop",
+                "items": {
+                  "description_en": "The SOP knowledge base",
+                  "description_zh": "SOP 知识库",
+                  "example": "    {\n      \"type\": \"oss\",\n      \"basePath\": \"docs/\",\n      \"region\": \"cn-hangzhou\",\n      \"endpoint\": \"oss-cn-hangzhou.aliyuncs.com\",\n      \"bucket\": \"my-sop-bucket\",\n      \"description\": \"sls sop\"\n    }",
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "name": {
+            "backendName": "name",
+            "description_en": "The name of the digital employee",
+            "description_zh": "数字员工名称",
+            "example": "test",
+            "type": "string"
+          },
+          "regionId": {
+            "description_en": "The region ID",
+            "description_zh": "区域 ID",
+            "example": "cn-beijing",
+            "type": "string"
+          },
+          "requestId": {
+            "backendName": "requestId",
+            "description_en": "The request ID",
+            "description_zh": "请求ID",
+            "example": "0B9377D9-C56B-5C2E-A8A4-************",
+            "type": "string"
+          },
+          "resourceGroupId": {
+            "description_en": "The resource group ID",
+            "description_zh": "资源组 ID",
+            "example": "rg-ae******ey",
+            "title_en": "资源组 ID",
+            "title_zh": "资源组 ID",
+            "type": "string"
+          },
+          "roleArn": {
+            "backendName": "roleArn",
+            "default": "",
+            "deprecated": false,
+            "description_en": "The ARN of the role",
+            "description_zh": "角色ARN",
+            "example": "acs:ram::12345678912:role/testrole",
+            "extMonitorInfo": false,
+            "hasServerDefaultValue": false,
+            "pattern": "",
+            "readOnly": false,
+            "sensitive": false,
+            "type": "string"
+          },
+          "sandboxNetworkPolicy": {
+            "backendName": "sandboxNetworkPolicy",
+            "description_en": "数字员工沙箱网络 ACL 策略配置",
+            "description_zh": "数字员工沙箱网络 ACL 策略配置",
+            "example": "{\"allowFqdns\":[\"api.example.com\"],\"allowCidrs\":[\"1.2.3.0/24\",\"8.8.8.8\"],\"enableAcl\":false}",
+            "parseType": "struct",
+            "properties": {
+              "allowCidrs": {
+                "backendName": "allowCidrs",
+                "description_en": "允许访问的 CIDR 或 IP 列表，最多 50 个",
+                "description_zh": "允许访问的 CIDR 或 IP 列表，最多 50 个",
+                "itemName": "allowCidrs",
+                "items": {
+                  "description_zh": "允许访问的 CIDR 或 IP 列表",
+                  "example": "127.0.0.1",
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              "allowFqdns": {
+                "backendName": "allowFqdns",
+                "description_en": "允许访问的 FQDN 列表，最多 50 个",
+                "description_zh": "允许访问的 FQDN 列表，最多 50 个",
+                "itemName": "allowFqdns",
+                "items": {
+                  "description_zh": "允许访问的 FQDN 列表",
+                  "example": "www.aliyun.com",
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              "enableAcl": {
+                "backendName": "enableAcl",
+                "description_en": "是否启用沙箱网络 ACL",
+                "description_zh": "是否启用沙箱网络 ACL",
+                "example": "false",
+                "type": "boolean"
+              }
+            },
+            "title_en": "沙箱网络策略",
+            "title_zh": "沙箱网络策略",
+            "type": "object"
+          },
+          "status": {
+            "backendName": "status",
+            "description_en": "数字员工状态：0 表示正常，1 表示禁用",
+            "description_zh": "数字员工状态：0 表示正常，1 表示禁用",
+            "example": "0",
+            "format": "int32",
+            "title_en": "数字员工状态",
+            "title_zh": "数字员工状态",
+            "type": "integer"
+          },
+          "tags": {
+            "description_en": "The tags",
+            "description_zh": "标签",
+            "itemName": "tags",
+            "items": {
+              "$ref": "#/components/schemas/Tag",
+              "description_en": "The tags",
+              "description_zh": "标签",
+              "example": "[{'value': 'rg-acfmwekrr4kufky', 'key': 'acs:rm:rgId'}]",
+              "title_en": "标签",
+              "title_zh": "标签"
+            },
+            "title_en": "标签",
+            "title_zh": "标签",
+            "type": "array"
+          },
+          "toolPolicy": {
+            "backendName": "toolPolicy",
+            "description_en": "数字员工工具调用安全策略配置",
+            "description_zh": "数字员工工具调用安全策略配置",
+            "example": "{\"aliyun\":{\"enable\":true,\"denyPolicy\":[\"ecs:RunCommand\",\"ecs:Delete*\"],\"autoPassPolicy\":[\"log:Get*\",\"log:List*\"],\"statements\":[{\"decision\":\"user_ack\",\"product\":\"Sls\",\"apiVersion\":\"2020-12-30\",\"actions\":[\"log:GetProject\",\"log:CreateDashboard\"]}]}}",
+            "parseType": "struct",
+            "properties": {
+              "aliyun": {
+                "backendName": "aliyun",
+                "description_en": "Aliyun MCP 工具调用安全策略配置",
+                "description_zh": "Aliyun MCP 工具调用安全策略配置",
+                "example": "{\"enable\":true,\"denyPolicy\":[\"ecs:RunCommand\",\"ecs:Delete*\"],\"autoPassPolicy\":[\"log:Get*\",\"log:List*\"],\"statements\":[{\"decision\":\"user_ack\",\"product\":\"Sls\",\"apiVersion\":\"2020-12-30\",\"actions\":[\"log:GetProject\",\"log:CreateDashboard\"]}]}",
+                "parseType": "struct",
+                "properties": {
+                  "autoPassPolicy": {
+                    "backendName": "autoPassPolicy",
+                    "description_en": "自动放行策略。条目为 RAM Action 字符串，格式为 product:ApiName、product:Prefix* 或 product:。命中则自动放行，不走人工确认。为空或不配置时内置只读（Get、List、Describe）自动放行；未命中一律走人工确认（HIL）",
+                    "description_zh": "自动放行策略。条目为 RAM Action 字符串，格式为 product:ApiName、product:Prefix* 或 product:。命中则自动放行，不走人工确认。为空或不配置时内置只读（Get、List、Describe）自动放行；未命中一律走人工确认（HIL）",
+                    "example": "[\"log:Get*\",\"log:List*\"]",
+                    "itemName": "autoPassPolicy",
+                    "items": {
+                      "description_en": "自动放行的 RAM Action，格式为 、product:ApiName 或 product:Prefix",
+                      "description_zh": "自动放行的 RAM Action，格式为 、product:ApiName 或 product:Prefix",
+                      "example": "log:Get*",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "denyPolicy": {
+                    "backendName": "denyPolicy",
+                    "description_en": "显式拒绝策略，优先级最高。条目为 RAM Action 字符串，格式为 product:ApiName、product:Prefix* 或 product:*。为空或不配置时不主动拒绝任何操作。STAROps 命中直接拒绝；Pop 侧再做二次兜底",
+                    "description_zh": "显式拒绝策略，优先级最高。条目为 RAM Action 字符串，格式为 product:ApiName、product:Prefix* 或 product:*。为空或不配置时不主动拒绝任何操作。STAROps 命中直接拒绝；Pop 侧再做二次兜底",
+                    "example": "[\"ecs:RunCommand\",\"ecs:Delete*\"]",
+                    "itemName": "denyPolicy",
+                    "items": {
+                      "description_en": "拒绝的 RAM Action，格式为 、product:ApiName 或 product:Prefix",
+                      "description_zh": "拒绝的 RAM Action，格式为 、product:ApiName 或 product:Prefix",
+                      "example": "ecs:Delete*",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "enable": {
+                    "backendName": "enable",
+                    "description_en": "是否启用 Aliyun MCP 工具策略。缺省为启用，仅显式设置为 false 时关闭",
+                    "description_zh": "是否启用 Aliyun MCP 工具策略。缺省为启用，仅显式设置为 false 时关闭",
+                    "example": "true",
+                    "type": "boolean"
+                  },
+                  "statements": {
+                    "backendName": "statements",
+                    "deprecated": true,
+                    "description_en": "已废弃，请改用 denyPolicy 与 autoPassPolicy。过渡期仍会回读。 原说明：Aliyun OpenAPI 工具策略语句列表",
+                    "description_zh": "已废弃，请改用 denyPolicy 与 autoPassPolicy。过渡期仍会回读。 原说明：Aliyun OpenAPI 工具策略语句列表",
+                    "example": "[{\"decision\":\"user_ack\",\"product\":\"Sls\",\"apiVersion\":\"2020-12-30\",\"actions\":[\"log:GetProject\",\"log:CreateDashboard\"]}]",
+                    "items": {
+                      "description_en": "单条 Aliyun OpenAPI 工具策略语句",
+                      "description_zh": "单条 Aliyun OpenAPI 工具策略语句",
+                      "example": "{\"decision\":\"user_ack\",\"product\":\"Sls\",\"apiVersion\":\"2020-12-30\",\"actions\":[\"log:GetProject\",\"log:CreateDashboard\"]}",
+                      "parseType": "struct",
+                      "properties": {
+                        "actions": {
+                          "backendName": "actions",
+                          "description_en": "Aliyun OpenAPI Action 列表，格式为 product:ApiName、product:Prefix* 或 product:*",
+                          "description_zh": "Aliyun OpenAPI Action 列表，格式为 product:ApiName、product:Prefix* 或 product:*",
+                          "example": "[\"log:GetProject\",\"log:CreateDashboard\"]",
+                          "itemName": "actions",
+                          "items": {
+                            "description_zh": "Mapping配置",
+                            "example": "log:GetProject",
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "apiVersion": {
+                          "backendName": "apiVersion",
+                          "deprecated": true,
+                          "description_en": "本条语句对应的 Aliyun OpenAPI API 版本",
+                          "description_zh": "本条语句对应的 Aliyun OpenAPI API 版本",
+                          "example": "2020-12-30",
+                          "required": false,
+                          "type": "string"
+                        },
+                        "decision": {
+                          "backendName": "decision",
+                          "description_en": "命中该 API 后的执行策略",
+                          "description_zh": "命中该 API 后的执行策略",
+                          "enum": [
+                            "deny",
+                            "user_ack",
+                            "allow"
+                          ],
+                          "example": "user_ack",
+                          "type": "string"
+                        },
+                        "product": {
+                          "backendName": "product",
+                          "description_en": "本条语句对应的 Aliyun OpenAPI 产品名",
+                          "description_zh": "本条语句对应的 Aliyun OpenAPI 产品名",
+                          "example": "Sls",
+                          "required": false,
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "parseType": "struct",
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              },
+              "global": {
+                "backendName": "global",
+                "description_en": "数字员工全局工具自动放行策略配置",
+                "description_zh": "全局CLI自动通过信息",
+                "parseType": "struct",
+                "properties": {
+                  "autoPassPolicy": {
+                    "backendName": "autoPassPolicy",
+                    "description_en": "自动放行规则列表。每项对应 SessionApprovalOptions 的一个选择：version 必填，fullCommand 与 commandPrefix 必须且只能选择一个；commandPrefix 仅包含一个选中的命令前缀",
+                    "description_zh": "自动放行的CLI操作",
+                    "example": "[{\"version\":\"v1.0.0\",\"fullCommand\":\"starops tool list\"},{\"version\":\"v1.0.0\",\"commandPrefix\":[\"starops sls\"]}]",
+                    "itemName": "autoPassPolicy",
+                    "items": {
+                      "$ref": "#/components/schemas/AutoPassPolicy",
+                      "description_zh": "自动放行的定义结构体"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              },
+              "hooks": {
+                "backendName": "hooks",
+                "description_en": "完整的 Hook 配置列表，按数组顺序加载和执行；每个 Hook 配置一个处理器和一个事件，仅启用且匹配 scope、event 和工具名称时执行。同名 Hook 独立执行。空数组表示不加载数字员工 Hook",
+                "description_zh": "Hook 配置",
+                "itemName": "hooks",
+                "items": {
+                  "$ref": "#/components/schemas/Hook",
+                  "description_zh": "Hook定义结构体"
+                },
+                "title_en": "Hook 配置",
+                "title_zh": "Hook 配置",
+                "type": "array"
+              }
+            },
+            "title_en": "工具策略",
+            "title_zh": "工具策略",
+            "type": "object"
+          },
+          "updateTime": {
+            "backendName": "updateTime",
+            "backendParamType": "java.util.Date",
+            "dateFormat": "yyyy-MM-dd'T'HH:mm:ss'Z'",
+            "default": "",
+            "deprecated": false,
+            "description_en": "The update time",
+            "description_zh": "更新时间",
+            "example": "2025-02-18T02:25:06Z",
+            "extMonitorInfo": false,
+            "format": "iso8601_normal",
+            "hasServerDefaultValue": false,
+            "pattern": "",
+            "sensitive": false,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    }
+  }
+}
