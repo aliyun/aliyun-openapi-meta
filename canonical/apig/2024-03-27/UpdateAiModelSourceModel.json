@@ -16,6 +16,8 @@
     "body_mapping": {
       "available_paths": "availablePaths",
       "credit": "credit",
+      "endpoint_schema_version": "endpointSchemaVersion",
+      "expected_endpoint_basis": "expectedEndpointBasis",
       "expected_version": "expectedVersion",
       "features": "features",
       "meta": "meta",
@@ -32,7 +34,7 @@
   "parameters": [
     {
       "example": "msc-d00000000000000000000",
-      "help_en": "The model identifier. Use the source model card ID for standard models and the vm- identifier for logical model entries",
+      "help_en": "The model identifier. For standard models, use the source model card ID. For logical model entries, use the vm- identifier",
       "help_zh": "模型标识；普通模型使用源模型卡 ID，逻辑模型入口使用 vm- 标识",
       "location": "path",
       "name": "model_card_id",
@@ -48,7 +50,19 @@
         "fields": [
           {
             "example": "/v1/chat/completions",
-            "help_en": "The invocation path of the model",
+            "help_en": "Set this parameter to /v1/chat/completions only when you use the new Messages conversion",
+            "help_zh": "仅新版 Messages 转换时填写 /v1/chat/completions",
+            "name": "convert_to",
+            "options": [
+              "--convert-to"
+            ],
+            "raw_name": "convertTo",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "example": "/v1/chat/completions",
+            "help_en": "The invocation path for the model",
             "help_zh": "模型的调用路径",
             "name": "path",
             "options": [
@@ -60,7 +74,7 @@
           },
           {
             "example": "OpenAI/v1",
-            "help_en": "The protocol type used by the invocation path",
+            "help_en": "The protocol type used for the invocation path",
             "help_zh": "该调用路径使用的协议类型",
             "name": "type",
             "options": [
@@ -89,7 +103,7 @@
       "fields": [
         {
           "example": "0.1",
-          "help_en": "The number of credits per million cached input tokens. The value must be a non-negative number. A value of 0 indicates that cached input is free of charge",
+          "help_en": "The number of credits per million cached input tokens. This must be a non-negative number. A value of 0 indicates that cached input is free",
           "help_zh": "每百万命中缓存的输入 Token 对应的 Credit 数量，非负数；显式 0 表示免费",
           "name": "cache_cost",
           "options": [
@@ -101,7 +115,7 @@
         },
         {
           "example": "1",
-          "help_en": "The number of credits per million input tokens. The value must be a non-negative number. A value of 0 indicates that the input is free of charge",
+          "help_en": "The number of credits per million input tokens. This must be a non-negative number. A value of 0 indicates that the input is free",
           "help_zh": "每百万输入 Token 对应的 Credit 数量，非负数；显式 0 表示免费",
           "name": "input_cost",
           "options": [
@@ -113,7 +127,7 @@
         },
         {
           "example": "2",
-          "help_en": "The number of credits per million output tokens. The value must be a non-negative number. A value of 0 indicates that the output is free of charge",
+          "help_en": "The number of credits per million output tokens. This must be a non-negative number. A value of 0 indicates that the output is free",
           "help_zh": "每百万输出 Token 对应的 Credit 数量，非负数；显式 0 表示免费",
           "name": "output_cost",
           "options": [
@@ -125,7 +139,7 @@
         },
         {
           "example": "fixed",
-          "help_en": "The pricing method. Valid value: fixed (fixed credit pricing)",
+          "help_en": "The pricing method. Currently, only fixed (fixed credit pricing) is supported",
           "help_zh": "计价方式，当前支持 fixed（固定 Credit 计价）",
           "name": "type",
           "options": [
@@ -136,7 +150,7 @@
           "type": "string"
         }
       ],
-      "help_en": "The credit pricing configuration of the model",
+      "help_en": "The credit pricing configuration for the model",
       "help_zh": "模型的 Credit 计价配置",
       "location": "body",
       "name": "credit",
@@ -147,6 +161,34 @@
       "raw_name": "credit",
       "required": false,
       "type": "object"
+    },
+    {
+      "example": "2",
+      "help_en": "The endpoint declaration version. If this parameter is left empty or set to 1, the original rules are used. If this parameter is set to 2, the confirmed invocation method is used",
+      "help_zh": "端点声明版本。缺省或 1 沿用原有规则，2 使用已确认的调用方式",
+      "location": "body",
+      "name": "endpoint_schema_version",
+      "options": [
+        "--endpoint-schema-version"
+      ],
+      "param_style": "json",
+      "raw_name": "endpointSchemaVersion",
+      "required": false,
+      "type": "int"
+    },
+    {
+      "example": "c3a9ef417bd28e6081f502db7a3649eaf2b804cd93a16f7e48d5b03cb7926ef1",
+      "help_en": "The confirmation basis returned in the preview after you bind the model source. If you use the new version declaration, submit this parameter together with the complete endpoint list",
+      "help_zh": "绑定模型源后预览返回的确认依据。采用新版声明时与完整端点列表一起提交",
+      "location": "body",
+      "name": "expected_endpoint_basis",
+      "options": [
+        "--expected-endpoint-basis"
+      ],
+      "param_style": "json",
+      "raw_name": "expectedEndpointBasis",
+      "required": false,
+      "type": "string"
     },
     {
       "example": "1",
@@ -246,7 +288,7 @@
           "type": "array"
         }
       ],
-      "help_en": "The token limits and input and output modality information of the model",
+      "help_en": "The token limits and input and output modality information for the model",
       "help_zh": "模型的 Token 上限及输入、输出模态信息",
       "location": "body",
       "name": "meta",
@@ -284,14 +326,14 @@
         "properties": {
           "code": {
             "backendName": "code",
-            "description_en": "The response status code. Ok is returned for a successful request, and a specific business error code is returned for a failed request",
+            "description_en": "The response status code. Ok is returned if the request is successful. A specific business error code is returned if the request fails",
             "description_zh": "响应状态码。成功时返回 Ok，失败时返回具体业务错误码",
             "example": "Ok",
             "type": "string"
           },
           "data": {
             "backendName": "data",
-            "description_en": "The business result returned by the operation on the model in the source",
+            "description_en": "The business result returned for the operation on the model in the source",
             "description_zh": "源内模型操作返回的业务结果",
             "properties": {
               "availablePaths": {
@@ -300,16 +342,25 @@
                 "description_zh": "模型支持的协议及调用路径",
                 "items": {
                   "properties": {
+                    "convertTo": {
+                      "backendName": "convertTo",
+                      "description_en": "Set this parameter to /v1/chat/completions only when you use the new Messages conversion",
+                      "description_zh": "仅新版 Messages 转换时填写 /v1/chat/completions",
+                      "example": "/v1/chat/completions",
+                      "title_en": "仅新版 Messages 转换时填写 /v1/chat/completions。",
+                      "title_zh": "仅新版 Messages 转换时填写 /v1/chat/completions。",
+                      "type": "string"
+                    },
                     "path": {
                       "backendName": "path",
-                      "description_en": "The invocation path of the model",
+                      "description_en": "The invocation path for the model",
                       "description_zh": "模型的调用路径",
                       "example": "/v1/chat/completions",
                       "type": "string"
                     },
                     "type": {
                       "backendName": "type",
-                      "description_en": "The protocol type used by the invocation path",
+                      "description_en": "The protocol type used for the invocation path",
                       "description_zh": "该调用路径使用的协议类型",
                       "example": "OpenAI/v1",
                       "type": "string"
@@ -321,19 +372,19 @@
               },
               "callName": {
                 "backendName": "callName",
-                "description_en": "The full name used to call this model, in the format of valid call name prefix of the model source/model name. When the model source uses the default prefix, the prefix is the provider identifier",
+                "description_en": "The full name used to call this model. The format is valid call name prefix of the model source/model name. If the model source uses the default prefix, the prefix is the provider identifier",
                 "description_zh": "调用此模型时使用的完整名称，格式为「模型源的有效调用名前缀/模型名」。模型源使用默认前缀时，前缀为供应商标识",
                 "example": "qwen-prod/qwen-plus",
                 "type": "string"
               },
               "credit": {
                 "backendName": "credit",
-                "description_en": "The credit pricing configuration of the model",
+                "description_en": "The credit pricing configuration for the model",
                 "description_zh": "模型的 Credit 计价配置",
                 "properties": {
                   "cacheCost": {
                     "backendName": "cacheCost",
-                    "description_en": "The number of credits per million cached input tokens. The value must be a non-negative number. A value of 0 indicates that cached input is free of charge",
+                    "description_en": "The number of credits per million cached input tokens. This must be a non-negative number. A value of 0 indicates that cached input is free",
                     "description_zh": "每百万命中缓存的输入 Token 对应的 Credit 数量，非负数；显式 0 表示免费",
                     "example": "0.1",
                     "format": "float",
@@ -341,7 +392,7 @@
                   },
                   "inputCost": {
                     "backendName": "inputCost",
-                    "description_en": "The number of credits per million input tokens. The value must be a non-negative number. A value of 0 indicates that the input is free of charge",
+                    "description_en": "The number of credits per million input tokens. This must be a non-negative number. A value of 0 indicates that the input is free",
                     "description_zh": "每百万输入 Token 对应的 Credit 数量，非负数；显式 0 表示免费",
                     "example": "1",
                     "format": "float",
@@ -349,7 +400,7 @@
                   },
                   "outputCost": {
                     "backendName": "outputCost",
-                    "description_en": "The number of credits per million output tokens. The value must be a non-negative number. A value of 0 indicates that the output is free of charge",
+                    "description_en": "The number of credits per million output tokens. This must be a non-negative number. A value of 0 indicates that the output is free",
                     "description_zh": "每百万输出 Token 对应的 Credit 数量，非负数；显式 0 表示免费",
                     "example": "2",
                     "format": "float",
@@ -357,13 +408,23 @@
                   },
                   "type": {
                     "backendName": "type",
-                    "description_en": "The pricing method. Valid value: fixed (fixed credit pricing)",
+                    "description_en": "The pricing method. Currently, only fixed (fixed credit pricing) is supported",
                     "description_zh": "计价方式，当前支持 fixed（固定 Credit 计价）",
                     "example": "fixed",
                     "type": "string"
                   }
                 },
                 "type": "object"
+              },
+              "endpointSchemaVersion": {
+                "backendName": "endpointSchemaVersion",
+                "description_en": "The endpoint declaration version. If this parameter is left empty or set to 1, the original rules are used. If this parameter is set to 2, the confirmed invocation method is used",
+                "description_zh": "端点声明版本。缺省或 1 沿用原有规则，2 使用已确认的调用方式",
+                "example": "2",
+                "format": "int32",
+                "title_en": "端点声明版本。缺省或 1 沿用原有规则，2 使用已确认的调用方式。",
+                "title_zh": "端点声明版本。缺省或 1 沿用原有规则，2 使用已确认的调用方式。",
+                "type": "integer"
               },
               "features": {
                 "backendName": "features",
@@ -381,7 +442,7 @@
               },
               "meta": {
                 "backendName": "meta",
-                "description_en": "The token limits and input and output modality information of the model",
+                "description_en": "The token limits and input and output modality information for the model",
                 "description_zh": "模型的 Token 上限及输入、输出模态信息",
                 "properties": {
                   "maxInputTokens": {
@@ -437,7 +498,7 @@
               },
               "modelCardId": {
                 "backendName": "modelCardId",
-                "description_en": "The model identifier. Use the source model card ID for standard models and the vm- identifier for logical model entries",
+                "description_en": "The model identifier. For standard models, use the source model card ID. For logical model entries, use the vm- identifier",
                 "description_zh": "模型标识；普通模型使用源模型卡 ID，逻辑模型入口使用 vm- 标识",
                 "example": "msc-d00000000000000000000",
                 "type": "string"
@@ -451,7 +512,7 @@
               },
               "modelProvider": {
                 "backendName": "modelProvider",
-                "description_en": "The stable identifier of the provider to which the model belongs",
+                "description_en": "The stable identifier of the provider that owns the model",
                 "description_zh": "模型所属提供者的稳定标识",
                 "example": "qwen",
                 "type": "string"
@@ -480,35 +541,35 @@
               },
               "pricingStatus": {
                 "backendName": "pricingStatus",
-                "description_en": "The synchronization status of the model pricing configuration. A value of Pending indicates that the current version has not been synchronized, and a value of Ready indicates that the current version has been synchronized",
+                "description_en": "The synchronization status of the pricing configuration for the model. A value of Pending indicates that the current version is not synchronized. A value of Ready indicates that the current version is synchronized",
                 "description_zh": "模型计价配置的同步状态，Pending 表示尚未同步当前版本，Ready 表示已经同步",
                 "example": "Ready",
                 "type": "string"
               },
               "serviceId": {
                 "backendName": "serviceId",
-                "description_en": "The ID of the actual AI service bound to the model source",
+                "description_en": "The ID of the actual AI service to which the model source is bound",
                 "description_zh": "模型源绑定的实际 AI 服务 ID",
                 "example": "svc-d00000000000000000000",
                 "type": "string"
               },
               "source": {
                 "backendName": "source",
-                "description_en": "The source of the model asset. A value of user indicates a user model, and a value of builtin indicates a system built-in model",
+                "description_en": "The source of the model asset. A value of user indicates a user-defined model. A value of builtin indicates a system built-in model",
                 "description_zh": "模型资产来源；user 表示用户模型，builtin 表示系统内置模型",
                 "example": "user",
                 "type": "string"
               },
               "updateTime": {
                 "backendName": "updateTime",
-                "description_en": "The time of the most recent business update, in RFC 3339 format and the UTC time zone",
+                "description_en": "The time of the most recent business update. The time is in RFC 3339 format and in the UTC time zone",
                 "description_zh": "最近一次业务更新时间，采用 RFC 3339 格式并使用 UTC 时区",
                 "example": "2026-11-12T00:00:00Z",
                 "type": "string"
               },
               "version": {
                 "backendName": "version",
-                "description_en": "The current version of the object, which is used for conditional validation during updates or deletions",
+                "description_en": "The current version of the object. This version is used for conditional validation when you update or delete the object",
                 "description_zh": "对象当前版本，更新或删除时用于条件校验",
                 "example": "1",
                 "format": "int64",
@@ -519,14 +580,14 @@
           },
           "message": {
             "backendName": "message",
-            "description_en": "The response message, which describes the request processing result",
+            "description_en": "The response message that describes the result of the request",
             "description_zh": "响应消息，用于说明请求处理结果",
             "example": "success",
             "type": "string"
           },
           "requestId": {
             "backendName": "requestId",
-            "description_en": "The request ID. It is generated by the system to trace the call",
+            "description_en": "The request ID. This ID is generated by the system and used to trace the call",
             "description_zh": "请求 ID，由系统生成，用于定位本次调用",
             "example": "473469C7-AA6F-4DC5-B3DB-A3DC0DE3C83E",
             "type": "string"
@@ -540,7 +601,7 @@
   },
   "v1_body_parameters": [
     {
-      "help_en": "The request configuration for the current operation on the model in the source",
+      "help_en": "The request configuration for this operation on the model in the source",
       "help_zh": "源内模型的本次操作请求配置",
       "name": "body",
       "param_style": "json",
