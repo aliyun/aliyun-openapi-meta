@@ -1,11 +1,11 @@
 {
-  "camel_example": "aliyun cloudfw CreateTlsInspectRule --region cn-hangzhou --CaCertId 'C3E91391-16CD-1BFC-A133-******D429' --TlsInspectRuleName '策略1'",
+  "camel_example": "aliyun cloudfw CreateTlsInspectRule --region cn-hangzhou --CaCertId 'C3E91391-16CD-1BFC-A133-******D429' --Domains.1 '*.example.com' --TlsInspectRuleName '策略1'",
   "cmd_full_name": "cloudfw create-tls-inspect-rule",
   "cmd_name": "create-tls-inspect-rule",
   "deprecated": false,
   "description_en": "Creates a TLS inspection policy",
   "description_zh": "此接口用于创建TLS检查策略",
-  "kebab_example": "aliyun cloudfw create-tls-inspect-rule --tls-inspect-rule-name '策略1' --ca-cert-id 'C3E91391-16CD-1BFC-A133-******D429' --region cn-hangzhou",
+  "kebab_example": "aliyun cloudfw create-tls-inspect-rule --tls-inspect-rule-name '策略1' --ca-cert-id 'C3E91391-16CD-1BFC-A133-******D429' --domains '[\"*.example.com\"]' --region cn-hangzhou",
   "method": "GET|POST",
   "multi_version": false,
   "name": "CreateTlsInspectRule",
@@ -45,7 +45,7 @@
         "--ca-cert-id"
       ],
       "raw_name": "CaCertId",
-      "required": true,
+      "required": false,
       "type": "string"
     },
     {
@@ -90,7 +90,7 @@
     },
     {
       "example": "businessFirst",
-      "help_en": "The processing policy after a TLS handshake failure. Valid values: securityFirst (prioritizes security and disconnects the session) and businessFirst (prioritizes business and does not perform TLS decryption for subsequent requests within the bypass validity period). Default value: securityFirst. If this parameter is set to businessFirst, HandshakeFailBypassTtl must be greater than 0",
+      "help_en": "The processing policy after a TLS handshake failure. Valid values: securityFirst (prioritizes security and disconnects the session) and businessFirst (prioritizes business and does not perform TLS offloading for subsequent requests within the bypass validity period). Default value: securityFirst. If this parameter is set to businessFirst, HandshakeFailBypassTtl must be greater than 0",
       "help_zh": "TLS握手失败后的处理策略。取值：securityFirst（安全优先，断开会话）、businessFirst（业务优先，后续请求在旁路有效期内不进行TLS卸载）。默认值为securityFirst。businessFirst要求HandshakeFailBypassTtl大于0",
       "location": "query",
       "name": "handshake_fail_policy",
@@ -116,7 +116,7 @@
     },
     {
       "example": "exclusion",
-      "help_en": "The matching mode for Domains. Valid values: exclusion (excludes the domain names in the list and performs TLS decryption only for the remaining domain names) and inclusion (performs TLS decryption only for the domain names in the list). Default value: exclusion. An empty list does not exclude any custom domain names in exclusion mode, and does not decrypt any domain names in inclusion mode. Built-in excluded domain names are controlled by ExcludeBuiltInDomains",
+      "help_en": "The matching mode for Domains. Valid values: exclusion (excludes the domain names in the list and performs TLS offloading only for the remaining domain names) and inclusion (performs TLS offloading only for the domain names in the list). Default value: exclusion. An empty list does not exclude any custom domain names in exclusion mode and does not offload any domain names in inclusion mode. Built-in excluded domain names are controlled by ExcludeBuiltInDomains",
       "help_zh": "Domains的匹配模式。取值：exclusion（排除列表中的域名，仅对其余域名进行TLS卸载）、inclusion（仅对列表中的域名进行TLS卸载）。默认值为exclusion。空列表在exclusion下不排除任何自定义域名，在inclusion下不卸载任何域名；内置排除域名由ExcludeBuiltInDomains控制",
       "location": "query",
       "name": "domain_match_mode",
@@ -131,7 +131,7 @@
       "element": {
         "type": "string"
       },
-      "help_en": "The list of custom domain names for TLS inspection. The domain names are included or excluded based on DomainMatchMode. Default value: an empty list. You can specify up to 1,000 domain names. Exact duplicates are not allowed. Regular domain names, wildcard domain names prefixed with ., and a single asterisk () to match all domain names are supported",
+      "help_en": "The list of custom domain names for TLS inspection. The domain names are included or excluded based on DomainMatchMode. Default value: an empty list. You can specify up to 1,000 domain names. Exact duplicates are not allowed. Regular domain names, wildcard domain names prefixed with *., and a single * to match all domain names are supported",
       "help_zh": "TLS检查的自定义域名列表，按DomainMatchMode决定包含或排除。默认为空列表，最多1000个域名，不允许完全相同的重复项。支持普通域名、前缀为.的通配域名，以及单独使用匹配全部域名",
       "location": "query",
       "name": "domains",
@@ -144,7 +144,7 @@
       "type": "array"
     },
     {
-      "help_en": "Specifies whether to add built-in domain names to the TLS decryption exclusion list. Valid values: true (excludes built-in domain names) and false (does not automatically exclude built-in domain names). Default value: true. This parameter takes effect only when DomainMatchMode is set to exclusion",
+      "help_en": "Specifies whether to add built-in domain names to the TLS offloading exclusion list. Valid values: true (excludes built-in domain names) and false (does not automatically exclude built-in domain names). Default value: true. This parameter takes effect only when DomainMatchMode is set to exclusion",
       "help_zh": "是否将内置域名加入TLS卸载排除列表。取值：true（排除内置域名）、false（不自动排除内置域名）。默认值为true。在DomainMatchMode为exclusion时生效",
       "location": "query",
       "name": "exclude_built_in_domains",
@@ -154,6 +154,32 @@
       "raw_name": "ExcludeBuiltInDomains",
       "required": false,
       "type": "bool"
+    },
+    {
+      "example": "offload",
+      "help_en": "The TLS inspection pattern. Valid values: \n\noffload: TLS uninstall and decryption inspection (default).\ncertOnly: Inspects only certificates without decrypting service traffic",
+      "help_zh": "TLS 检查模式。取值： \n\noffload：TLS 卸载解密检查（默认）。\ncertOnly：仅检查证书，不解密业务流量",
+      "location": "query",
+      "name": "inspect_mode",
+      "options": [
+        "--inspect-mode"
+      ],
+      "raw_name": "InspectMode",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "example": "block",
+      "help_en": "The action that the policy takes on TLS connections that use Encrypted Client Hello (ECH). Valid values:\n\nblock: Blocks the connection (default).\nbypass: Allows the connection and skips TLS inspection.\n\nWhen InspectMode is set to offload, the only valid value is block",
+      "help_zh": "策略对使用 ECH（Encrypted Client Hello，加密客户端问候）的 TLS 连接的处理方式。取值：\n\nblock：阻断连接（默认）。\nbypass：放行连接，跳过 TLS 检查。\n\n当 InspectMode 为 offload 时，取值只能为 block",
+      "location": "query",
+      "name": "ech_action",
+      "options": [
+        "--ech-action"
+      ],
+      "raw_name": "EchAction",
+      "required": false,
+      "type": "string"
     }
   ],
   "pathPattern": "",
@@ -162,12 +188,12 @@
   "responses": {
     "200": {
       "schema": {
-        "description_en": "The response",
+        "description_en": "The response result",
         "description_zh": "返回结果",
         "properties": {
           "RequestId": {
             "backendName": "requestId",
-            "description_en": "The ID of the request",
+            "description_en": "The request ID",
             "description_zh": "返回结果的请求ID",
             "example": "0DC783F1-B3A7-578D-8A63-*****",
             "title_en": "Id of the request",
