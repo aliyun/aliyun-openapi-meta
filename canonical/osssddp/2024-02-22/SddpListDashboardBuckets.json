@@ -3,7 +3,7 @@
   "cmd_full_name": "osssddp sddp-list-dashboard-buckets",
   "cmd_name": "sddp-list-dashboard-buckets",
   "deprecated": false,
-  "description_en": "查询 OSS 地域识别看板：listBuckets",
+  "description_en": "Performs a paging query to retrieve OSS buckets that have recognition results in a specified region, including the number of objects, the highest risk level, and the latest scan time",
   "description_zh": "分页查询指定地域已有识别结果的 OSS Bucket，以及对象数量、最高风险等级和最新扫描时间",
   "kebab_example": "aliyun osssddp sddp-list-dashboard-buckets --bucket-region-id cn-hangzhou --api-version 2024-02-22 --region cn-hangzhou",
   "method": "GET|POST",
@@ -22,7 +22,7 @@
   "parameters": [
     {
       "example": "zh_cn",
-      "help_en": "The Lang",
+      "help_en": "The language of the localizable text in the response. Common values are zh_cn for Simplified Chinese and en_us for English",
       "help_zh": "响应中可本地化文本的语言。常用值为 zh_cn（简体中文）和 en_us（英文）",
       "location": "query",
       "name": "lang",
@@ -35,7 +35,7 @@
     },
     {
       "example": "cn-hangzhou",
-      "help_en": "The BucketRegionId",
+      "help_en": "The ID of the OSS region to which the bucket belongs. Select this region when you call the operation",
       "help_zh": "Bucket 所属的 OSS 地域 ID。调用时应选择该地域",
       "importance_score": 1.0,
       "location": "query",
@@ -48,10 +48,21 @@
       "type": "string"
     },
     {
+      "help_en": "Specifies whether to perform an asynchronous query. By default, the query is synchronous. If you set this parameter to true and the SyncStatus is Processing, poll the API with the same parameters",
+      "help_zh": "是否异步查询。默认同步。传 true 时，若 SyncStatus 为 Processing，请使用相同参数轮询",
+      "location": "query",
+      "name": "async_query",
+      "options": [
+        "--async-query"
+      ],
+      "raw_name": "AsyncQuery",
+      "required": false,
+      "type": "bool"
+    },
+    {
       "example": "example-archive",
-      "help_en": "The BucketName",
+      "help_en": "Limits the scope of recognition results by the exact bucket name. If omitted, all eligible buckets in the region are queried",
       "help_zh": "按完整 Bucket 名称限定识别结果范围。省略时查询该地域所有符合条件的 Bucket",
-      "importance_score": 0.166666666667,
       "location": "query",
       "name": "bucket_name",
       "options": [
@@ -63,7 +74,7 @@
     },
     {
       "example": "1",
-      "help_en": "The CurrentPage",
+      "help_en": "The page number. Pages start from 1. Default value: 1",
       "help_zh": "页码，从 1 开始，默认值为 1",
       "importance_score": 1.0,
       "location": "query",
@@ -77,7 +88,7 @@
     },
     {
       "example": "10",
-      "help_en": "The PageSize",
+      "help_en": "The maximum number of records to return per page. Valid values: 1 to 100. Default value: 10",
       "help_zh": "每页返回的最大记录数，取值为 1 至 100，默认值为 10",
       "importance_score": 1.0,
       "location": "query",
@@ -91,7 +102,7 @@
     },
     {
       "example": "SensitiveCount desc",
-      "help_en": "The OrderBy",
+      "help_en": "The sorting format, which consists of a field name, a space, and a direction. Use asc for ascending order and desc for descending order. Sort by RiskLevelId to prioritize high-risk buckets, by SensitiveCount to locate buckets with more sensitive objects, or by LastFinishTime to view recently scanned buckets. If omitted, the results are sorted by SensitiveCount in descending order, and then by name in ascending order for identical values",
       "help_zh": "排序格式为字段名、空格和方向。asc 表示升序，desc 表示降序。按 RiskLevelId 排序可优先查看高风险 Bucket，按 SensitiveCount 排序可定位敏感对象较多的 Bucket，按 LastFinishTime 排序可查看最近扫描的 Bucket。省略时按 SensitiveCount 降序，同值按名称升序",
       "location": "query",
       "name": "order_by",
@@ -104,8 +115,9 @@
     },
     {
       "example": "2,3",
-      "help_en": "The RiskLevels",
+      "help_en": "Filters by the highest risk level ID of the bucket. ID 1 corresponds to S0, and IDs 2 to 11 correspond to S1 to S10 in sequence. Separate multiple IDs with commas (,). For example, 3,4 queries S2 or S3. If omitted, no risk level is specified",
       "help_zh": "按 Bucket 的最高风险等级 ID筛选。ID 1 对应 S0，ID 2 至 11 依次对应 S1 至 S10。多个 ID 用英文逗号分隔，例如 3,4 可查询 S2 或 S3。省略时不限定风险等级",
+      "importance_score": 0.266666666667,
       "location": "query",
       "name": "risk_levels",
       "options": [
@@ -117,8 +129,9 @@
     },
     {
       "example": "example",
-      "help_en": "The SearchKey",
+      "help_en": "Matches by the inclusion of the keyword in the bucket name. Maximum length: 4,096 characters",
       "help_zh": "按 Bucket 名称包含匹配，最长 4096 个字符",
+      "importance_score": 0.066666666667,
       "location": "query",
       "name": "search_key",
       "options": [
@@ -138,6 +151,7 @@
         "properties": {
           "CurrentPage": {
             "backendName": "content.page",
+            "description_en": "The current page number returned",
             "description_zh": "当前返回的页码",
             "example": "1",
             "format": "int32",
@@ -145,23 +159,27 @@
           },
           "Items": {
             "backendName": "content.items",
+            "description_en": "The recognition statistics for each bucket on the current page",
             "description_zh": "当前页各 Bucket 的识别统计",
             "items": {
               "properties": {
                 "CountDetails": {
                   "backendName": "sxCount",
+                  "description_en": "The number of objects at each risk level, corresponding to S0 to S10 in sequence, separated by commas (,)",
                   "description_zh": "各风险等级的对象数量，依次对应 S0 至 S10，使用英文逗号分隔",
                   "example": "22,0,8,0,0,0,0,0,0,0,0",
                   "type": "string"
                 },
                 "Id": {
                   "backendName": "id",
+                  "description_en": "The bucket identifier, which is the same as the Name",
                   "description_zh": "Bucket 标识，与 Name 相同",
                   "example": "example-archive",
                   "type": "string"
                 },
                 "LastFinishTime": {
                   "backendName": "lastFinishTime",
+                  "description_en": "The latest scan time among the recognized objects in the bucket, in the format of a UNIX timestamp in milliseconds",
                   "description_zh": "该 Bucket 已识别对象中的最新扫描时间，为 Unix 毫秒时间戳",
                   "example": "1797552000000",
                   "format": "int64",
@@ -169,11 +187,13 @@
                 },
                 "ModelTags": {
                   "backendName": "modelTags",
+                  "description_en": "The list of model tags matched in the latest recognition results of the bucket",
                   "description_zh": "该 Bucket 的最新识别结果中命中的模型标签列表",
                   "items": {
                     "properties": {
                       "Id": {
                         "backendName": "id",
+                        "description_en": "The model tag ID",
                         "description_zh": "模型标签 ID",
                         "example": "101",
                         "format": "int64",
@@ -181,6 +201,7 @@
                       },
                       "Name": {
                         "backendName": "name",
+                        "description_en": "The model tag name. Available only when the name is included in the response",
                         "description_zh": "模型标签名称。仅在返回中包含名称时可用",
                         "example": "敏感数据",
                         "type": "string"
@@ -192,30 +213,35 @@
                 },
                 "Name": {
                   "backendName": "name",
+                  "description_en": "The bucket name",
                   "description_zh": "Bucket 名称",
                   "example": "example-archive",
                   "type": "string"
                 },
                 "ProductCode": {
                   "backendName": "productCode",
+                  "description_en": "The asset type code. OSS is returned for OSS buckets",
                   "description_zh": "资产类型代码。OSS Bucket 返回 OSS",
                   "example": "OSS",
                   "type": "string"
                 },
                 "RegionId": {
                   "backendName": "regionId",
+                  "description_en": "The ID of the OSS region",
                   "description_zh": "OSS 地域 ID",
                   "example": "cn-hangzhou",
                   "type": "string"
                 },
                 "RegionName": {
                   "backendName": "regionName",
+                  "description_en": "The name of the OSS region",
                   "description_zh": "OSS 地域名称",
                   "example": "华东1（杭州）",
                   "type": "string"
                 },
                 "RiskLevelId": {
                   "backendName": "riskLevelId",
+                  "description_en": "The highest risk level of the recognized objects in the bucket. The risk level ID. ID `1` corresponds to `S0`, and IDs `2` to `11` correspond to `S1` to `S10` in sequence. A larger number indicates a higher risk level",
                   "description_zh": "Bucket 内已识别对象的最高风险等级。风险等级 ID。ID `1` 对应 `S0`，ID `2` 至 `11` 依次对应 `S1` 至 `S10`。数字越大，风险等级越高",
                   "example": "3",
                   "format": "int64",
@@ -223,6 +249,7 @@
                 },
                 "SensitiveCount": {
                   "backendName": "sensitiveCount",
+                  "description_en": "The number of objects in the bucket that match at least one piece of sensitive data",
                   "description_zh": "该 Bucket 中至少命中一条敏感数据的对象数量",
                   "example": "8",
                   "format": "int64",
@@ -230,6 +257,7 @@
                 },
                 "TemplateId": {
                   "backendName": "templateId",
+                  "description_en": "The ID of the recognition template used by OSS",
                   "description_zh": "OSS 使用的识别模板 ID",
                   "example": "99",
                   "format": "int64",
@@ -237,6 +265,7 @@
                 },
                 "TotalCount": {
                   "backendName": "totalCount",
+                  "description_en": "The number of objects included in the recognition result statistics for the bucket",
                   "description_zh": "该 Bucket 纳入识别结果统计的对象数量",
                   "example": "30",
                   "format": "int64",
@@ -249,6 +278,7 @@
           },
           "PageSize": {
             "backendName": "content.pageSize",
+            "description_en": "The number of records per page used for the current pagination",
             "description_zh": "当前分页使用的每页记录数",
             "example": "10",
             "format": "int32",
@@ -256,12 +286,23 @@
           },
           "RequestId": {
             "backendName": "requestId",
+            "description_en": "The unique identifier of the request, which can be used to query call records",
             "description_zh": "本次请求的唯一标识，可用于查询调用记录",
             "example": "7C1D2A98-8B6C-4213-9139-861EDF84EE39",
             "type": "string"
           },
+          "SyncStatus": {
+            "backendName": "syncStatus",
+            "description_en": "The status of the asynchronous query. Processing indicates that the query is in progress, and Completed indicates that the results are ready",
+            "description_zh": "异步查询状态。Processing 表示查询中，Completed 表示结果已就绪",
+            "example": "Completed",
+            "title_en": "异步查询状态。Processing 表示查询中，Completed 表示结果已就绪。",
+            "title_zh": "异步查询状态。Processing 表示查询中，Completed 表示结果已就绪。",
+            "type": "string"
+          },
           "TotalCount": {
             "backendName": "content.totalCount",
+            "description_en": "The total number of records that meet the current query conditions",
             "description_zh": "满足当前查询条件的记录总数",
             "example": "12",
             "format": "int64",
