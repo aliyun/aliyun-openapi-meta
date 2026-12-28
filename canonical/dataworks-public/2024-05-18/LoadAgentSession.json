@@ -1,11 +1,11 @@
 {
-  "camel_example": "aliyun dataworks-public LoadAgentSession --region cn-hangzhou --Jsonrpc '2.0' --Params '{\"Meta\":{\"IsReload\":true,\"BeginLogOffset\":10000},\"SessionId\":\"sess_0f12abc34\"}' --Id 4as3dasf654a",
+  "camel_example": "aliyun dataworks-public LoadAgentSession --region cn-hangzhou --Jsonrpc '2.0' --Params '{\"Meta\":{\"IsReload\":true,\"BeginLogOffset\":10000,\"IncludePendingInteractions\":true},\"SessionId\":\"sess_0f12abc34\"}' --Id 4as3dasf654a",
   "cmd_full_name": "dataworks-public load-agent-session",
   "cmd_name": "load-agent-session",
   "deprecated": false,
   "description_en": "Retrieves the historical messages of an existing agent session and returns them over Server-Sent Events (SSE) for page refresh and history recovery after exceptions",
   "description_zh": "加载已有 Agent 会话的历史消息，以 SSE 返回，用于页面刷新和异常后的历史恢复",
-  "kebab_example": "aliyun dataworks-public load-agent-session --jsonrpc 2.0 --id 4as3dasf654a --params '{\"Meta\":{\"IsReload\":true,\"BeginLogOffset\":10000},\"SessionId\":\"sess_0f12abc34\"}' --api-version 2024-05-18 --region cn-hangzhou",
+  "kebab_example": "aliyun dataworks-public load-agent-session --jsonrpc 2.0 --id 4as3dasf654a --params '{\"Meta\":{\"IsReload\":true,\"BeginLogOffset\":10000,\"IncludePendingInteractions\":true},\"SessionId\":\"sess_0f12abc34\"}' --api-version 2024-05-18 --region cn-hangzhou",
   "method": "POST",
   "multi_version": true,
   "name": "LoadAgentSession",
@@ -25,7 +25,7 @@
   "parameters": [
     {
       "example": "2.0",
-      "help_en": "The JSON-RPC version. The value is always `2.0`",
+      "help_en": "The JSON-RPC version. Fixed at 2.0",
       "help_zh": "JSON-RPC 版本，固定 2.0",
       "importance_score": 1.0,
       "location": "formData",
@@ -57,7 +57,7 @@
           "fields": [
             {
               "example": "10000",
-              "help_en": "The offset from which to retrieve subsequent SSE output when resuming an interrupted stream",
+              "help_en": "The offset from which subsequent SSE output is retrieved when resuming an interrupted stream",
               "help_zh": "断点续传场景下，基于指定的位置拉取SSE的后续输出",
               "name": "begin_log_offset",
               "options": [
@@ -69,7 +69,19 @@
             },
             {
               "example": "true",
-              "help_en": "Specifies whether to resume an interrupted SSE stream. For example, if an unstable network connection interrupts the stream, use this flag to retrieve the remaining data from the saved offset",
+              "help_en": "Specifies whether to query the pending interaction status. If you set this parameter to true, the system attempts to return hasActivePrompt and pendingInteractions in the Result._meta of the final history frame to verify unanswered questions or pending approval requests when resuming a session. If this parameter is omitted or set to false, the original loading behavior applies. The history can still be returned when the status query is unavailable. The absence of status fields indicates that the status is unknown. An empty list in an archived snapshot does not indicate that there are no pending interaction requests",
+              "help_zh": "传入 true 时，尝试在历史结束帧的 Result._meta 中返回 hasActivePrompt 和 pendingInteractions，供恢复会话时核对待回答的问题或待审批的请求。省略或传入 false 时沿用原有加载行为。状态查询不可用时仍可返回历史，缺少状态字段表示状态未知。归档快照中的空列表不能证明当前没有待交互请求",
+              "name": "include_pending_interactions",
+              "options": [
+                "--include-pending-interactions"
+              ],
+              "raw_name": "IncludePendingInteractions",
+              "required": false,
+              "type": "bool"
+            },
+            {
+              "example": "true",
+              "help_en": "Specifies whether to resume an interrupted SSE stream. If the stream is interrupted, for example, due to an unstable network connection, use this flag to indicate that SSE response data should be retrieved again from the point of interruption",
               "help_zh": "是否是断点续传场景，在SSE流不稳定的场景下，比如网络不稳定，导致SSE中途断了，可以基于该标志标识从断点点位置重新拉取SSE返回数据",
               "name": "is_reload",
               "options": [
@@ -105,7 +117,7 @@
       ],
       "help_en": "The business parameters",
       "help_zh": "业务参数",
-      "importance_score": 0.25,
+      "importance_score": 1.0,
       "location": "formData",
       "name": "params",
       "options": [
@@ -126,7 +138,7 @@
         "properties": {
           "Error": {
             "backendName": "error",
-            "description_en": "The error message in the SSE frame information. The returned content conforms to the open source Agent Client Protocol (ACP) specification. For more information, visit https://agentclientprotocol.com/protocol/prompt-turn",
+            "description_en": "The error message in the SSE frame. The returned content conforms to the open source Agent Client Protocol (ACP) specification. For more information, visit https://agentclientprotocol.com/protocol/prompt-turn",
             "description_zh": "SSE 的帧信息错误提示，返回的内容符合开源协议 Agent Client Protocol (ACP) 的规范，具体可以参考：https://agentclientprotocol.com/protocol/prompt-turn",
             "example": "{\"code\": 400, \"errorCode\": \"0x50000000001\", \"message\": \"not exist session\", \"data\": null}",
             "type": "any"
@@ -140,7 +152,7 @@
           },
           "Jsonrpc": {
             "backendName": "jsonrpc",
-            "description_en": "The JSON-RPC version. The value is always `2.0`",
+            "description_en": "The JSON-RPC version. Fixed at 2.0",
             "description_zh": "JSON-RPC 版本，固定 2.0",
             "example": "2.0",
             "type": "string"
@@ -161,7 +173,7 @@
           },
           "RequestId": {
             "backendName": "requestId",
-            "description_en": "Id of the request",
+            "description_en": "The request ID",
             "description_zh": "Id of the request",
             "example": "0D41C608-0C60-5EB0-B986-1460909CF642",
             "title_en": "Id of the request",

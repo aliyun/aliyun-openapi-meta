@@ -1,11 +1,11 @@
 {
-  "camel_example": "aliyun dataworks-public GetAgentSessionArtifactMeta --region cn-hangzhou --Jsonrpc '2.0' --Params '{\"ArtifactPath\":\"mock/mock_report.md\",\"SessionId\":\"sess_0f12abc34\"}' --Id 900335678024",
+  "camel_example": "aliyun dataworks-public GetAgentSessionArtifactMeta --region cn-hangzhou --Jsonrpc '2.0' --Params '{\"ArtifactPath\":\"mock/mock_report.md\",\"IncludeDownloadUrl\":true,\"SessionId\":\"sess_0f12abc34\",\"IncludeContent\":false}' --Id 900335678024",
   "cmd_full_name": "dataworks-public get-agent-session-artifact-meta",
   "cmd_name": "get-agent-session-artifact-meta",
   "deprecated": false,
   "description_en": "Retrieves the metadata and body content of an artifact based on the session ID and file path",
   "description_zh": "根据会话ID和文件路径获取Artifact的元信息及正文内容",
-  "kebab_example": "aliyun dataworks-public get-agent-session-artifact-meta --jsonrpc 2.0 --id 900335678024 --params ArtifactPath=mock/mock_report.md SessionId=sess_0f12abc34 --api-version 2024-05-18 --region cn-hangzhou",
+  "kebab_example": "aliyun dataworks-public get-agent-session-artifact-meta --jsonrpc 2.0 --id 900335678024 --params ArtifactPath=mock/mock_report.md IncludeDownloadUrl=true SessionId=sess_0f12abc34 IncludeContent=false --api-version 2024-05-18 --region cn-hangzhou",
   "method": "POST",
   "multi_version": true,
   "name": "GetAgentSessionArtifactMeta",
@@ -63,6 +63,30 @@
           "type": "string"
         },
         {
+          "example": "false",
+          "help_en": "Specifies whether to include the content. Default value: true. If both optional parameters are omitted, the original content reading method is retained. Set this parameter to false and omit IncludeDownloadUrl when only metadata is required",
+          "help_zh": "是否返回正文，默认 true。两个可选参数都省略时保留原有正文读取方式。仅需元数据时设置为 false，并省略 IncludeDownloadUrl",
+          "name": "include_content",
+          "options": [
+            "--include-content"
+          ],
+          "raw_name": "IncludeContent",
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "example": "true",
+          "help_en": "Specifies whether to issue a temporary download URL for the current file. Default value: false. Set this parameter to true and set IncludeContent to false when downloading binary files",
+          "help_zh": "是否为当前文件签发临时下载地址，默认 false。下载二进制文件时设置为 true，并将 IncludeContent 设置为 false",
+          "name": "include_download_url",
+          "options": [
+            "--include-download-url"
+          ],
+          "raw_name": "IncludeDownloadUrl",
+          "required": false,
+          "type": "bool"
+        },
+        {
           "example": "sess_0f12abc34",
           "help_en": "The session ID. This parameter is required",
           "help_zh": "会话 ID，必填",
@@ -94,7 +118,7 @@
   "responses": {
     "200": {
       "schema": {
-        "description_en": "The response schema",
+        "description_en": "Schema of Response",
         "description_zh": "Schema of Response",
         "properties": {
           "JsonRpcResponse": {
@@ -126,6 +150,17 @@
                     "description_en": "The artifact content",
                     "description_zh": "产出物内容",
                     "example": "This is md content",
+                    "title_en": "两个可选参数都省略时沿用原有 UTF-8 解码方式，文件超过 10 MiB 时报错。显式传入任一参数时，仅在请求正文且文件为支持的 UTF-8 文本、不超过 10 MiB 时返回。二进制文件请使用下载地址。",
+                    "title_zh": "两个可选参数都省略时沿用原有 UTF-8 解码方式，文件超过 10 MiB 时报错。显式传入任一参数时，仅在请求正文且文件为支持的 UTF-8 文本、不超过 10 MiB 时返回。二进制文件请使用下载地址。",
+                    "type": "string"
+                  },
+                  "ArtifactId": {
+                    "backendName": "fileUuid",
+                    "description_en": "The artifact ID, which is consistent with the artifact ID returned by ListAgentSessionArtifacts",
+                    "description_zh": "与 ListAgentSessionArtifacts 返回的产物标识一致",
+                    "example": "artifact-example-id",
+                    "title_en": "与 ListAgentSessionArtifacts 返回的产物标识一致。",
+                    "title_zh": "与 ListAgentSessionArtifacts 返回的产物标识一致。",
                     "type": "string"
                   },
                   "ArtifactName": {
@@ -141,6 +176,44 @@
                     "description_zh": "产出物路径",
                     "example": "mock/mock_report.md",
                     "type": "string"
+                  },
+                  "ArtifactType": {
+                    "backendName": "fileType",
+                    "description_en": "The artifact type, which is usually the file name extension",
+                    "description_zh": "文件类型，通常为文件扩展名",
+                    "example": "csv",
+                    "title_en": "文件类型，通常为文件扩展名。",
+                    "title_zh": "文件类型，通常为文件扩展名。",
+                    "type": "string"
+                  },
+                  "DownloadUrl": {
+                    "backendName": "downloadUrl",
+                    "description_en": "The temporary HTTPS download URL issued only when IncludeDownloadUrl is set to true. The URL is valid for 10 minutes. Request a new URL after it expires. Use the URL as is. Do not log or forward it",
+                    "description_zh": "仅在 IncludeDownloadUrl 为 true 时签发的临时 HTTPS 下载地址，有效期 10 分钟。过期后再次请求签发。请原样使用，不要记录或转发",
+                    "example": "https://example-bucket.oss-cn-hangzhou.aliyuncs.com/example.csv?signature=example",
+                    "sensitive": true,
+                    "title_en": "仅在 IncludeDownloadUrl 为 true 时签发的临时 HTTPS 下载地址，有效期 10 分钟。过期后再次请求签发。请原样使用，不要记录或转发。",
+                    "title_zh": "仅在 IncludeDownloadUrl 为 true 时签发的临时 HTTPS 下载地址，有效期 10 分钟。过期后再次请求签发。请原样使用，不要记录或转发。",
+                    "type": "string"
+                  },
+                  "DownloadUrlExpireTime": {
+                    "backendName": "downloadUrlExpireTime",
+                    "description_en": "The expiration time of the download URL in ISO 8601 format in UTC. This parameter is provided only when a download URL is returned",
+                    "description_zh": "下载地址到期时间，使用 ISO 8601 格式的 UTC 时间。仅在返回下载地址时提供",
+                    "example": "2026-12-22T02:30:00Z",
+                    "title_en": "下载地址到期时间，使用 ISO 8601 格式的 UTC 时间。仅在返回下载地址时提供。",
+                    "title_zh": "下载地址到期时间，使用 ISO 8601 格式的 UTC 时间。仅在返回下载地址时提供。",
+                    "type": "string"
+                  },
+                  "FileSize": {
+                    "backendName": "fileSize",
+                    "description_en": "The size of the original file, in bytes",
+                    "description_zh": "原文件大小，单位为字节",
+                    "example": "71",
+                    "format": "int64",
+                    "title_en": "原文件大小，单位为字节。",
+                    "title_zh": "原文件大小，单位为字节。",
+                    "type": "integer"
                   }
                 },
                 "type": "object"
