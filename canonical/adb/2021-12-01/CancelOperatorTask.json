@@ -1,0 +1,146 @@
+{
+  "cmd_full_name": "adb cancel-operator-task",
+  "cmd_name": "cancel-operator-task",
+  "deprecated": false,
+  "description_en": "Cancels operator items that have not entered the publishing phase. Returns CANCELLED, TOO_LATE, or ALREADY_TERMINAL for each item. The CANCELLED status guarantees that no data is written to the customer's OSS, and items that have already acquired publishing rights are not forcibly interrupted",
+  "description_zh": "取消尚未进入发布阶段的算子条目。逐条返回 CANCELLED、TOO_LATE 或 ALREADY_TERMINAL；CANCELLED 保证绝不写出客户 OSS，已拿到发布权的条目不再强行中断",
+  "kebab_example": "",
+  "method": "POST",
+  "multi_version": true,
+  "name": "CancelOperatorTask",
+  "operation": {
+    "action": "CancelOperatorTask",
+    "api_style": "RPC",
+    "api_version": "2021-12-01",
+    "method": "POST",
+    "operation_type": "write",
+    "protocol": "HTTPS",
+    "system_operation_type": "update",
+    "url": ""
+  },
+  "parameters": [
+    {
+      "example": "am-bp19aaaaaa****",
+      "help_en": "The ID of the database cluster, which is the AnalyticDB for MySQL Data Lakehouse Edition instance to which the online operator service belongs. It must be the same as the one used when the task was submitted",
+      "help_zh": "数据库集群 ID，即在线算子服务所属的 ADB 湖仓版实例，须与提交任务时一致",
+      "location": "query",
+      "name": "db_cluster_id",
+      "options": [
+        "--db-cluster-id"
+      ],
+      "raw_name": "DBClusterId",
+      "required": true,
+      "type": "string"
+    },
+    {
+      "example": "op_9f1c2b3a4d5e6f708192a3b4c5d6e7f8",
+      "help_en": "The ID of the task. It must be 1 to 64 characters in length and is obtained from the Data.TaskId returned by InvokeOperator, in the format of op_ followed by a 32-character hexadecimal string. If the task does not exist, an HTTP 200 business error TASK_NOT_FOUND is returned",
+      "help_zh": "任务 ID，1～64 字符，取 InvokeOperator 返回的 Data.TaskId（格式为 op_ 加 32 位十六进制）。任务不存在时返回 HTTP 200 业务错误 TASK_NOT_FOUND",
+      "location": "query",
+      "name": "task_id",
+      "options": [
+        "--task-id"
+      ],
+      "raw_name": "TaskId",
+      "required": true,
+      "type": "string"
+    },
+    {
+      "example": "[\"item_0\",\"item_b\"]",
+      "help_en": "The JSON string of the array of item IDs to cancel. A maximum of 50 items are supported, and each ID must match the regular expression ^[a-zA-Z0-9_-]{1,64}$. If this parameter is omitted, all items of the task are canceled. If the array contains unknown IDs that do not belong to the task, the business error INVALID_ARGUMENT is returned and no cancellation is performed. Duplicate IDs are automatically deduplicated",
+      "help_zh": "待取消条目 ID 数组的 JSON 字符串，最多 50 个，每个须匹配 ^[a-zA-Z0-9_-]{1,64}$；省略时取消该任务全部条目。含不属于该任务的未知 ID 时返回业务错误 INVALID_ARGUMENT，且不执行任何取消；重复 ID 自动去重",
+      "location": "query",
+      "name": "item_ids",
+      "options": [
+        "--item-ids"
+      ],
+      "raw_name": "ItemIds",
+      "required": false,
+      "type": "string"
+    }
+  ],
+  "pathPattern": "",
+  "product_code": "adb",
+  "protocol": "HTTPS",
+  "responses": {
+    "200": {
+      "schema": {
+        "description_en": "Schema of Response",
+        "description_zh": "Schema of Response",
+        "properties": {
+          "Data": {
+            "backendName": "data",
+            "description_en": "The returned data",
+            "description_zh": "返回数据",
+            "example": "{\n    \"Success\": true,\n    \"TraceId\": \"tr_1f2e3d4c5b6a\",\n    \"TaskId\": \"op_4d5e6f708192a3b4c5d6e7f89f1c2b3a\",\n    \"Status\": \"RUNNING\",\n    \"Results\": [\n      {\"Id\":\"item_0\",\"CancelResult\":\"CANCELLED\"},\n      {\"Id\":\"item_1\",\"CancelResult\":\"TOO_LATE\"},\n      {\"Id\":\"item_2\",\"CancelResult\":\"ALREADY_TERMINAL\"}\n    ]\n  }",
+            "properties": {
+              "Error": {
+                "backendName": "error",
+                "description_en": "The error message",
+                "description_zh": "错误消息",
+                "example": "{\"Code\":\"INVALID_ARGUMENT\",\"Message\":\"unknown item_ids for task 'op_4d5e6f708192a3b4c5d6e7f89f1c2b3a'\"}",
+                "type": "any"
+              },
+              "Results": {
+                "backendName": "results",
+                "description_en": "The list of cancellation results",
+                "description_zh": "取消的任务列表",
+                "example": " [\n      {\"Id\":\"item_0\",\"CancelResult\":\"CANCELLED\"},\n      {\"Id\":\"item_1\",\"CancelResult\":\"TOO_LATE\"},\n      {\"Id\":\"item_2\",\"CancelResult\":\"ALREADY_TERMINAL\"}\n    ]",
+                "type": "any"
+              },
+              "Status": {
+                "backendName": "status",
+                "description_en": "The recalculated aggregated status of the task after cancellation. Valid values: PENDING, RUNNING, SUCCEEDED, PARTIAL, FAILED, and CANCELLED. If there are still pending or running items, the value is RUNNING. If all items are canceled, the value is CANCELLED. If there is a mix of terminal states, the value is PARTIAL. It is returned only when the operation is successful",
+                "description_zh": "取消后重新计算的全任务聚合状态，取值 PENDING、RUNNING、SUCCEEDED、PARTIAL、FAILED、CANCELLED。仍有待处理或运行中条目时为 RUNNING，全部取消时为 CANCELLED，混合终态为 PARTIAL；仅成功时返回",
+                "example": "PARTIAL",
+                "title_en": "取消后重新计算的全任务聚合状态，取值 PENDING、RUNNING、SUCCEEDED、PARTIAL、FAILED、CANCELLED。仍有待处理或运行中条目时为 RUNNING，全部取消时为 CANCELLED，混合终态为 PARTIAL；仅成功时返回。",
+                "title_zh": "取消后重新计算的全任务聚合状态，取值 PENDING、RUNNING、SUCCEEDED、PARTIAL、FAILED、CANCELLED。仍有待处理或运行中条目时为 RUNNING，全部取消时为 CANCELLED，混合终态为 PARTIAL；仅成功时返回。",
+                "type": "string"
+              },
+              "Success": {
+                "backendName": "success",
+                "description_en": "Indicates whether the business operation is successful. If the value is true, the cancellation results for individual items are returned. If the value is false, a business error envelope is returned. In this case, Data contains only Success, TraceId, and Error, and the HTTP status code remains 200. The failure to cancel a single item does not count as a business failure and is indicated by Results[].CancelResult",
+                "description_zh": "业务是否成功。true 时返回逐条取消结果；false 时为业务错误信封，Data 仅含 Success、TraceId、Error，HTTP 状态仍为 200。单个条目取消未生效不算业务失败，由 Results[].CancelResult 表达",
+                "example": "true",
+                "title_en": "业务是否成功。true 时返回逐条取消结果；false 时为业务错误信封，Data 仅含 Success、TraceId、Error，HTTP 状态仍为 200。单个条目取消未生效不算业务失败，由 Results[].CancelResult 表达。",
+                "title_zh": "业务是否成功。true 时返回逐条取消结果；false 时为业务错误信封，Data 仅含 Success、TraceId、Error，HTTP 状态仍为 200。单个条目取消未生效不算业务失败，由 Results[].CancelResult 表达。",
+                "type": "boolean"
+              },
+              "TaskId": {
+                "backendName": "task_id",
+                "description_en": "The ID of the task, in the format of op_ followed by a 32-character hexadecimal string, totaling 35 characters. It is returned only when the operation is successful",
+                "description_zh": "任务 ID，格式为 op_ 加 32 位十六进制（共 35 字符）；仅成功时返回",
+                "example": "op_9f1c2b3a4d5e6f708192a3b4c5d6e7f8",
+                "title_en": "任务 ID，格式为 op_ 加 32 位十六进制（共 35 字符）；仅成功时返回。",
+                "title_zh": "任务 ID，格式为 op_ 加 32 位十六进制（共 35 字符）；仅成功时返回。",
+                "type": "string"
+              },
+              "TraceId": {
+                "backendName": "trace_id",
+                "description_en": "The backend Tracing Analysis ID, in the format of tr_ followed by a 12-character hexadecimal string. It is returned for both successful and failed business operations",
+                "description_zh": "后端链路追踪 ID，格式为 tr_ 加 12 位十六进制；成功与业务失败均返回",
+                "example": "tr_1a2b3c4d5e6f",
+                "title_en": "后端链路追踪 ID，格式为 tr_ 加 12 位十六进制；成功与业务失败均返回。",
+                "title_zh": "后端链路追踪 ID，格式为 tr_ 加 12 位十六进制；成功与业务失败均返回。",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "RequestId": {
+            "backendName": "requestId",
+            "description_en": "Id of the request",
+            "description_zh": "Id of the request",
+            "example": "1AD222E9-E606-4A42-BF6D-8A4442913CEF",
+            "title_en": "Id of the request",
+            "title_zh": "Id of the request",
+            "type": "string"
+          }
+        },
+        "title_en": "Schema of Response",
+        "title_zh": "Schema of Response",
+        "type": "object"
+      }
+    }
+  }
+}

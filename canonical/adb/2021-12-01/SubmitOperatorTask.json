@@ -1,0 +1,248 @@
+{
+  "cmd_full_name": "adb submit-operator-task",
+  "cmd_name": "submit-operator-task",
+  "deprecated": false,
+  "description_en": "Performs an asynchronous commit of 1 to 50 online operator nodes and immediately returns the node ID. If a request with the same idempotency key is resubmitted, the latest snapshot of the existing node is returned directly without duplicate processing",
+  "description_zh": "异步提交在线算子任务（1～50 条），立即返回任务 ID。相同幂等键重入直接返回已有任务最新快照，不重复受理",
+  "kebab_example": "",
+  "method": "POST",
+  "multi_version": true,
+  "name": "SubmitOperatorTask",
+  "operation": {
+    "action": "SubmitOperatorTask",
+    "api_style": "RPC",
+    "api_version": "2021-12-01",
+    "method": "POST",
+    "operation_type": "write",
+    "protocol": "HTTPS",
+    "system_operation_type": "create",
+    "url": ""
+  },
+  "parameters": [
+    {
+      "example": "am-bp19aaaaaa****",
+      "help_en": "The ID of the database cluster, which is the AnalyticDB for MySQL Data Lakehouse Edition instance to which the online operator service belongs",
+      "help_zh": "数据库集群 ID，即在线算子服务所属的 ADB 湖仓版实例",
+      "location": "query",
+      "name": "db_cluster_id",
+      "options": [
+        "--db-cluster-id"
+      ],
+      "raw_name": "DBClusterId",
+      "required": true,
+      "type": "string"
+    },
+    {
+      "example": "resize_image",
+      "help_en": "The name of the operator. The value must be 1 to 64 characters in length. By default, the current cluster enables the resize_image and redact_image operators. The actual available operators are subject to the cluster version and the hot configuration whitelist. If the operator is not supported or enabled, the HTTP 200 business error OPERATOR_NOT_FOUND or OPERATOR_DISABLED is returned",
+      "help_zh": "算子名，1～64 字符。当前集群默认开放 resize_image、redact_image，实际以集群版本与热配置白名单为准。算子不受支持或未开放时返回 HTTP 200 业务错误 OPERATOR_NOT_FOUND 或 OPERATOR_DISABLED",
+      "location": "query",
+      "name": "operator",
+      "options": [
+        "--operator"
+      ],
+      "raw_name": "Operator",
+      "required": true,
+      "type": "string"
+    },
+    {
+      "example": "v1",
+      "help_en": "算子版本，1～32 字符，默认 v1。与 Operator 组成 operator@version 参与白名单匹配",
+      "help_zh": "算子版本，1～32 字符，默认 v1。与 Operator 组成 operator@version 参与白名单匹配",
+      "location": "query",
+      "name": "version",
+      "options": [
+        "--biz-version"
+      ],
+      "raw_name": "Version",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "example": "resize-20261222-0001",
+      "help_en": "The idempotency key. The value must be 1 to 128 characters in length. If this parameter is omitted, the server generates a random value. When the same key and identical request parameters are used, strict idempotent deduplication is applied. A resubmitted request directly returns the latest snapshot of the existing task without duplicate processing or billing. If the same key is used but the parameters are different, the IDEMPOTENCY_CONFLICT business error is returned",
+      "help_zh": "幂等键，1～128 字符；省略时由服务端生成随机值。相同键且请求参数一致时严格幂等去重，重入直接返回已有任务最新快照，不重复受理与扣费；相同键但参数不同返回业务错误 IDEMPOTENCY_CONFLICT",
+      "location": "query",
+      "name": "idempotency_key",
+      "options": [
+        "--idempotency-key"
+      ],
+      "raw_name": "IdempotencyKey",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "example": "[{\"uri\":\"oss://bucket/img/a.png\"},{\"id\":\"item_b\",\"uri\":\"oss://bucket/img/b.png\"}]",
+      "help_en": "The JSON string of the input item array. The array must contain 1 to 50 items. Undeclared fields are not accepted. Each item can optionally include id (unique within the batch, must match ^[a-zA-Z0-9_-]{1,64}$; if omitted, item_0, item_1, and so on are generated in input order), uri (a managed internal lake path or an authorized customer-owned oss:// path, 1 to 4,096 characters in length; or a customer-signed internal network HTTPS GET input URL that hits the allowed_http_hosts whitelist in pure tagging read-only mode), text (plain text input, up to 32,768 characters), payload (an operator-specific structured input object, up to 32 KB), and source_version (the ETag or VersionId lock of the source object, 1 to 256 characters). The total JSON size of inputs and parameters must not exceed 256 KB",
+      "help_zh": "输入条目数组的 JSON 字符串，1～50 条，不接受未声明字段。每条可选 id（批内唯一，须匹配 ^[a-zA-Z0-9_-]{1,64}$，省略时按输入顺序生成 item_0、item_1 等）、uri（内湖受管或已授权客户自有 oss:// 路径，1～4096 字符；或纯打标只读模式下命中 allowed_http_hosts 白名单的客户自签内网 https:// GET 输入 URL）、text（纯文本输入，不超过 32768 字符）、payload（算子专属结构化输入对象，不超过 32 KB）、source_version（源对象 ETag 或 VersionId 锁定，1～256 字符）。inputs 与 parameters 合计 JSON 不超过 256 KB",
+      "location": "query",
+      "name": "inputs",
+      "options": [
+        "--inputs"
+      ],
+      "raw_name": "Inputs",
+      "required": true,
+      "type": "string"
+    },
+    {
+      "example": "{\"width\":150,\"output_format\":\"png\"}",
+      "help_en": "The JSON string of the operator-specific parameter object. The size must not exceed 32 KB. It is dynamically validated by mmops.online manifest.parameters_schema. If omitted, it is equivalent to an empty object. resize_image supports parameters such as width and output_format. redact_image supports targets, output_mode, and engine_profile. engine_profile only allows vlm and vlm_max. If the value is not in the allowed list of the operator or cluster, the ENGINE_PROFILE_FORBIDDEN business error is returned",
+      "help_zh": "算子专属参数对象的 JSON 字符串，不超过 32 KB，由 mmops.online manifest.parameters_schema 动态校验；省略等价于空对象。resize_image 支持 width、output_format 等；redact_image 支持 targets、output_mode、engine_profile。engine_profile 仅允许 vlm、vlm_max，不在算子或集群允许列表内时返回业务错误 ENGINE_PROFILE_FORBIDDEN",
+      "location": "query",
+      "name": "parameters",
+      "options": [
+        "--parameters"
+      ],
+      "raw_name": "Parameters",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "example": "{\"prefix\":\"oss://bucket/mmkb-out/\"}",
+      "help_en": "The JSON string of the output configuration object. It only contains prefix (1 to 1,024 characters), which points to a managed internal lake or an authorized customer-owned oss:// non-root subdirectory prefix. Pointing to internal private directories is prohibited. This parameter is required for operators that need to write files. Otherwise, items that generate file artifacts will fail. It can be omitted for pure tagging read-only operators",
+      "help_zh": "输出配置对象的 JSON 字符串，仅含 prefix（1～1024 字符），指向内湖受管或已授权客户自有 oss:// 非根子目录前缀，禁止指向内部私有目录。需写出文件的算子必须提供，否则产生文件产物的条目失败；纯打标只读算子可省略",
+      "location": "query",
+      "name": "output",
+      "options": [
+        "--biz-output"
+      ],
+      "raw_name": "Output",
+      "required": false,
+      "type": "string"
+    }
+  ],
+  "pathPattern": "",
+  "product_code": "adb",
+  "protocol": "HTTPS",
+  "responses": {
+    "200": {
+      "schema": {
+        "description_en": "Schema of Response",
+        "description_zh": "Schema of Response",
+        "properties": {
+          "Data": {
+            "backendName": "data",
+            "description_en": "The response data",
+            "description_zh": "返回数据体",
+            "example": "{\n    \"Success\": true,\n    \"TraceId\": \"tr_1a2b3c4d5e6f\",\n    \"TaskId\": \"op_9f1c2b3a4d5e6f708192a3b4c5d6e7f8\",\n    \"Operator\": \"resize_image\",\n    \"Version\": \"v1\",\n    \"Status\": \"PENDING\",\n    \"Summary\": {\"Total\":2,\"Pending\":2,\"Running\":0,\"Succeeded\":0,\"Failed\":0,\"Cancelled\":0,\"Held\":0},\n    \"Items\": [{\"Id\":\"item_0\",\"Status\":\"PENDING\"},{\"Id\":\"item_b\",\"Status\":\"PENDING\"}],\n    \"Usage\": {\"ModelCalls\":0,\"PromptTokens\":0,\"CompletionTokens\":0},\n    \"CreatedAt\": \"2026-12-24T11:15:00+08:00\",\n    \"UpdatedAt\": \"2026-12-24T11:15:00+08:00\"\n  }",
+            "properties": {
+              "CreatedAt": {
+                "backendName": "created_at",
+                "description_en": "The time when the task was created. The time is in ISO 8601 format with second precision and in the UTC+8 time zone. It is returned only when the operation is successful",
+                "description_zh": "任务创建时间，ISO 8601 东八区（+08:00），秒级精度；仅成功时返回",
+                "example": "2026-12-22T11:15:00+08:00",
+                "title_en": "任务创建时间，ISO 8601 东八区（+08:00），秒级精度；仅成功时返回。",
+                "title_zh": "任务创建时间，ISO 8601 东八区（+08:00），秒级精度；仅成功时返回。",
+                "type": "string"
+              },
+              "Error": {
+                "backendName": "error",
+                "description_en": "The error message",
+                "description_zh": "错误消息",
+                "example": "{\n      \"Code\": \"OPERATOR_DISABLED\",\n      \"Message\": \"operator 'render_sensitive_image@v1' is not enabled on the current cluster version\",\n      \"Retryable\": false\n    }",
+                "type": "any"
+              },
+              "Items": {
+                "backendName": "items",
+                "description_en": "The list data",
+                "description_zh": "列表数据",
+                "example": "[{\"Id\":\"item_0\",\"Status\":\"PENDING\"},{\"Id\":\"item_b\",\"Status\":\"PENDING\"}]",
+                "type": "any"
+              },
+              "Operator": {
+                "backendName": "operator",
+                "description_en": "The name of the operator accepted for the task. It is returned only when the operation is successful",
+                "description_zh": "任务受理的算子名；仅成功时返回",
+                "example": "resize_image",
+                "title_en": "任务受理的算子名；仅成功时返回。",
+                "title_zh": "任务受理的算子名；仅成功时返回。",
+                "type": "string"
+              },
+              "Status": {
+                "backendName": "status",
+                "description_en": "The aggregated status of the task. PENDING indicates that all items are waiting to be processed. RUNNING indicates that there are still items waiting to be processed or running. SUCCEEDED, FAILED, and CANCELLED indicate that all items are successful, failed, and canceled, respectively. PARTIAL indicates other mixed terminal states. The terminal states are SUCCEEDED, PARTIAL, FAILED, and CANCELLED. The acceptance response is usually PENDING",
+                "description_zh": "任务聚合状态。PENDING 表示全部条目待处理，RUNNING 表示仍有待处理或运行中条目，SUCCEEDED、FAILED、CANCELLED 分别表示全部成功、全部失败、全部取消，PARTIAL 表示其余混合终态。终态为 SUCCEEDED、PARTIAL、FAILED、CANCELLED；受理响应通常为 PENDING",
+                "example": "PENDING",
+                "title_en": "任务聚合状态。PENDING 表示全部条目待处理，RUNNING 表示仍有待处理或运行中条目，SUCCEEDED、FAILED、CANCELLED 分别表示全部成功、全部失败、全部取消，PARTIAL 表示其余混合终态。终态为 SUCCEEDED、PARTIAL、FAILED、CANCELLED；受理响应通常为 PENDING。",
+                "title_zh": "任务聚合状态。PENDING 表示全部条目待处理，RUNNING 表示仍有待处理或运行中条目，SUCCEEDED、FAILED、CANCELLED 分别表示全部成功、全部失败、全部取消，PARTIAL 表示其余混合终态。终态为 SUCCEEDED、PARTIAL、FAILED、CANCELLED；受理响应通常为 PENDING。",
+                "type": "string"
+              },
+              "Success": {
+                "backendName": "success",
+                "description_en": "Indicates whether the business operation is successful. If the value is true, the task snapshot is returned. If the value is false, a business error envelope is returned, and Data only contains Success, TraceId, and Error. The HTTP status code remains 200",
+                "description_zh": "业务是否成功。true 时返回任务快照；false 时为业务错误信封，Data 仅含 Success、TraceId、Error，HTTP 状态仍为 200",
+                "example": "true",
+                "title_en": "业务是否成功。true 时返回任务快照；false 时为业务错误信封，Data 仅含 Success、TraceId、Error，HTTP 状态仍为 200。",
+                "title_zh": "业务是否成功。true 时返回任务快照；false 时为业务错误信封，Data 仅含 Success、TraceId、Error，HTTP 状态仍为 200。",
+                "type": "boolean"
+              },
+              "Summary": {
+                "backendName": "summary",
+                "description_en": "The summary",
+                "description_zh": "摘要",
+                "example": "{\"Total\":2,\"Pending\":2,\"Running\":0,\"Succeeded\":0,\"Failed\":0,\"Cancelled\":0,\"Held\":0}",
+                "type": "any"
+              },
+              "TaskId": {
+                "backendName": "task_id",
+                "description_en": "The task ID. The format is an opaque random value of op_ followed by 32 hexadecimal characters (35 characters in total). This ID is used for subsequent progress queries and cancellations. It is returned only when the operation is successful",
+                "description_zh": "任务 ID，格式为 op_ 加 32 位十六进制（共 35 字符）的不透明随机值；后续查询进度与取消均使用此 ID。仅成功时返回",
+                "example": "op_9f1c2b3a4d5e6f708192a3b4c5d6e7f8",
+                "title_en": "任务 ID，格式为 op_ 加 32 位十六进制（共 35 字符）的不透明随机值；后续查询进度与取消均使用此 ID。仅成功时返回。",
+                "title_zh": "任务 ID，格式为 op_ 加 32 位十六进制（共 35 字符）的不透明随机值；后续查询进度与取消均使用此 ID。仅成功时返回。",
+                "type": "string"
+              },
+              "TraceId": {
+                "backendName": "trace_id",
+                "description_en": "The backend Tracing Analysis ID. The format is tr_ followed by 12 hexadecimal characters. It is returned for both successful and failed business operations",
+                "description_zh": "后端链路追踪 ID，格式为 tr_ 加 12 位十六进制；成功与业务失败均返回",
+                "example": "tr_1a2b3c4d5e6f",
+                "title_en": "后端链路追踪 ID，格式为 tr_ 加 12 位十六进制；成功与业务失败均返回。",
+                "title_zh": "后端链路追踪 ID，格式为 tr_ 加 12 位十六进制；成功与业务失败均返回。",
+                "type": "string"
+              },
+              "UpdatedAt": {
+                "backendName": "updated_at",
+                "description_en": "The time when the task was last updated. The value is the maximum update time of the task and all items. The time is in ISO 8601 format with second precision and in the UTC+8 time zone. It is returned only when the operation is successful",
+                "description_zh": "任务最近更新时间，取任务与全部条目的最大更新时间，ISO 8601 东八区（+08:00），秒级精度；仅成功时返回",
+                "example": "2026-12-22T11:15:00+08:00",
+                "title_en": "任务最近更新时间，取任务与全部条目的最大更新时间，ISO 8601 东八区（+08:00），秒级精度；仅成功时返回。",
+                "title_zh": "任务最近更新时间，取任务与全部条目的最大更新时间，ISO 8601 东八区（+08:00），秒级精度；仅成功时返回。",
+                "type": "string"
+              },
+              "Usage": {
+                "backendName": "usage",
+                "description_en": "The usage statistics",
+                "description_zh": "消耗量统计",
+                "example": "{\"ModelCalls\":0,\"PromptTokens\":0,\"CompletionTokens\":0}",
+                "type": "any"
+              },
+              "Version": {
+                "backendName": "version",
+                "description_en": "The version of the operator accepted for the task. It is returned only when the operation is successful",
+                "description_zh": "任务受理的算子版本；仅成功时返回",
+                "example": "v1",
+                "title_en": "任务受理的算子版本；仅成功时返回。",
+                "title_zh": "任务受理的算子版本；仅成功时返回。",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "RequestId": {
+            "backendName": "requestId",
+            "description_en": "Id of the request",
+            "description_zh": "Id of the request",
+            "example": "1AD222E9-E606-4A42-BF6D-8A4442913CEF",
+            "title_en": "Id of the request",
+            "title_zh": "Id of the request",
+            "type": "string"
+          }
+        },
+        "title_en": "Schema of Response",
+        "title_zh": "Schema of Response",
+        "type": "object"
+      }
+    }
+  }
+}
