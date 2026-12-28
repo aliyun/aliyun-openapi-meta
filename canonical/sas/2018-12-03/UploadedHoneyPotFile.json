@@ -3,7 +3,7 @@
   "cmd_full_name": "sas uploaded-honey-pot-file",
   "cmd_name": "uploaded-honey-pot-file",
   "deprecated": false,
-  "description_en": "Creates and confirms a record after a honeypot file is uploaded",
+  "description_en": "Upload a honeypot file and create and confirm the record",
   "description_zh": "蜜罐文件上传后，创建并确认记录",
   "kebab_example": "aliyun sas uploaded-honey-pot-file --file-key 'HONEYPOT_FILE/1601097845544644_********' --file-name trojan.zip --file-type application/zip --template-extra '{\\\"help\\\":\\\".zip\\\",\\\"label\\\":\\\"file\\\",\\\"type\\\":\\\"file\\\",\\\"key\\\":\\\"ftpfiles.zip\\\"}' --honeypot-image-name ruoyi --api-version 2018-12-03 --region cn-hangzhou",
   "method": "GET|POST",
@@ -22,7 +22,7 @@
   "parameters": [
     {
       "example": "HONEYPOT_FILE/1601097845544644_********",
-      "help_en": "The FileKey used to upload the file.\nFormat: HONEYPOT_FILE/{timestamp}_{custom file name}\n\nYou must obtain this value by calling GetHoneyPotUploadPolicyInfo and using the returned Data.Key. Do not construct this value based on the format. Obtain the upload policy first, use the policy to upload the file, and then call this operation to register the upload result",
+      "help_en": "The FileKey used to upload the file.\nFormat: HONEYPOT_FILE/{timestamp}_{custom file name}\n\nYou must obtain this value from GetHoneyPotUploadPolicyInfo by using the returned Data.Key. Do not construct this value based on the format. Obtain the upload policy first, use the policy to upload the file, and then call this operation to register the upload result",
       "help_zh": "上传文件使用的FileKey。\n格式为：HONEYPOT_FILE/{时间戳}_{自定义文件名}\n\n必须通过 GetHoneyPotUploadPolicyInfo 获取此值，使用返回的 Data.Key，不能按格式自行构造。请先获取上传策略，再使用该策略上传文件，最后调用本接口登记上传结果",
       "location": "query",
       "name": "file_key",
@@ -61,7 +61,7 @@
     },
     {
       "example": "cc427e14-f257-4670-9d2b-d83bbbe*****",
-      "help_en": "The ID of the honeypot management node.\nCall the [ListHoneypotNode](~~ListHoneypotNode~~) operation to obtain this value.\nNote: This parameter is required. If it is not provided, the API returns InvalidParam(400). Call ListHoneypotNode to obtain a valid NodeId",
+      "help_en": "The ID of the honeypot management node.\nCall the [ListHoneypotNode](~~ListHoneypotNode~~) operation to obtain this value.\nNote: This parameter is actually required. If you do not specify this parameter, the API returns InvalidParam(400). Call ListHoneypotNode to obtain a valid NodeId",
       "help_zh": "蜜罐管理节点ID。\n调用[ListHoneypotNode](~~ListHoneypotNode~~)接口获取该值。\n注意：本参数实际为必填项，未提供时 API 返回 InvalidParam(400)。请调用 ListHoneypotNode 获取有效 NodeId",
       "location": "query",
       "name": "node_id",
@@ -87,7 +87,7 @@
     },
     {
       "example": "ruoyi",
-      "help_en": "The name of the honeypot image.\n\nValid values must be obtained by calling ListAvailableHoneypot. Use the value of the HoneypotImageName field in the response",
+      "help_en": "The name of the honeypot image.\n\nTo obtain a valid value, call ListAvailableHoneypot and use the HoneypotImageName field in the response",
       "help_zh": "蜜罐镜像名称。\n\n有效取值需通过 ListAvailableHoneypot 获取，使用返回结果中的 HoneypotImageName 字段值",
       "location": "query",
       "name": "honeypot_image_name",
@@ -100,7 +100,7 @@
     },
     {
       "example": "zh",
-      "help_en": "The language of the request and response. Default value: zh. Valid values:\n\nzh: Chinese\nen: English",
+      "help_en": "The language type for sending requests and receiving messages. Default value: zh. Valid values:\n\nzh: Chinese\nen: English",
       "help_zh": "设置请求和接收消息的语言类型，默认为zh。取值：\n\nzh：中文\nen：英文",
       "location": "query",
       "name": "lang",
@@ -110,6 +110,19 @@
       "raw_name": "Lang",
       "required": false,
       "type": "string"
+    },
+    {
+      "example": "127608589417****",
+      "help_en": "The ID of the member account in the resource directory (Alibaba Cloud account).\nYou can call the [DescribeMonitorAccounts](~~DescribeMonitorAccounts~~) operation to obtain this parameter",
+      "help_zh": "资源目录成员账号ID（阿里云账号）。\n调用[DescribeMonitorAccounts](~~DescribeMonitorAccounts~~)接口可以获取该参数",
+      "location": "query",
+      "name": "resource_directory_account_id",
+      "options": [
+        "--resource-directory-account-id"
+      ],
+      "raw_name": "ResourceDirectoryAccountId",
+      "required": false,
+      "type": "int"
     }
   ],
   "pathPattern": "",
@@ -118,12 +131,12 @@
   "responses": {
     "200": {
       "schema": {
-        "description_en": "The response data",
+        "description_en": "The returned result data",
         "description_zh": "返回结果数据",
         "properties": {
           "Code": {
             "backendName": "code",
-            "description_en": "The result code. A value of 200 indicates success. Any other value indicates failure. You can use this field to determine the cause of the failure",
+            "description_en": "The result code. A value of 200 indicates success. Other values indicate failure. You can use this field to identify the cause of the failure",
             "description_zh": "结果代码。200表示成功，若为别的值则表示失败，调用方可根据此字段判断失败原因",
             "example": "200",
             "type": "string"
@@ -138,21 +151,21 @@
           },
           "Message": {
             "backendName": "message",
-            "description_en": "The message returned for the request",
+            "description_en": "The message returned by the request",
             "description_zh": "接口请求返回的信息",
             "example": "successful",
             "type": "string"
           },
           "RequestId": {
             "backendName": "requestId",
-            "description_en": "The ID of the request. The ID is a unique identifier generated by Alibaba Cloud for the request and can be used to troubleshoot issues",
+            "description_en": "The ID of the request. It is a unique identifier generated by Alibaba Cloud for this request and can be used to troubleshoot issues",
             "description_zh": "本次调用请求的ID，是由阿里云为该请求生成的唯一标识符，可用于排查和定位问题",
             "example": "427F89F8-6DFE-57CC-9593-3487CA93****",
             "type": "string"
           },
           "Success": {
             "backendName": "success",
-            "description_en": "Indicates whether the call was successful. Valid values:\ntrue: The call was successful.\nfalse: The call failed",
+            "description_en": "Indicates whether the operation was successful. Valid values:\ntrue: The operation was successful.\nfalse: The operation failed",
             "description_zh": "接口调用是否成功。取值：\ntrue：成功\nfalse：失败",
             "example": "true",
             "type": "boolean"
