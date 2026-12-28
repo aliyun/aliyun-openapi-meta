@@ -752,7 +752,7 @@
     }
   },
   "deprecated": false,
-  "description_en": "Retrieves the RL trajectory flow analysis of a DLC job",
+  "description_en": "Retrieves the reinforcement learning (RL) trajectory flow analysis for a Deep Learning Containers (DLC) job",
   "description_zh": "获取DLC作业RL轨迹流转分析",
   "kebab_example": "aliyun pai-dlc get-rl-flow-analysis --job-id dlc5yfk7eyg95lac --region cn-hangzhou",
   "method": "GET",
@@ -785,7 +785,7 @@
     },
     {
       "example": "2026-08-04T00:00:00Z",
-      "help_en": "The start time of the query window in UTC RFC 3339 format. Default value: EndTime-7d",
+      "help_en": "The start time of the query window in UTC RFC3339 format. Default value: EndTime minus 7 days",
       "help_zh": "查询窗口起始（UTC RFC3339），缺省 EndTime-7d",
       "importance_score": 1.0,
       "location": "query",
@@ -799,7 +799,7 @@
     },
     {
       "example": "2026-08-07T00:00:00Z",
-      "help_en": "The end time of the query window in UTC RFC 3339 format. Default value: now",
+      "help_en": "The end time of the query window in UTC RFC3339 format. Default value: the current time",
       "help_zh": "查询窗口截止（UTC RFC3339），缺省 now",
       "importance_score": 1.0,
       "location": "query",
@@ -808,6 +808,19 @@
         "--end-time"
       ],
       "raw_name": "EndTime",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "example": "eval",
+      "help_en": "The trajectory type. The value is case-sensitive. Set to train to select training sampling trajectories, or eval to select evaluation trajectories. If this parameter is omitted or left empty, the evaluation process is analyzed when only evaluation trajectories exist in the window. Otherwise, the training process is analyzed",
+      "help_zh": "取值区分大小写。train 选择训练采样轨迹，eval 选择评估轨迹。省略或留空时，窗口内只有评估轨迹则分析评估流程，否则分析训练流程",
+      "location": "query",
+      "name": "trajectory_kind",
+      "options": [
+        "--trajectory-kind"
+      ],
+      "raw_name": "TrajectoryKind",
       "required": false,
       "type": "string"
     }
@@ -821,18 +834,27 @@
         "description_en": "Schema of Response",
         "description_zh": "Schema of Response",
         "properties": {
+          "EvalOnly": {
+            "backendName": "EvalOnly",
+            "description_en": "Indicates whether the result uses the evaluation process. If TrajectoryKind is set to eval, this parameter is true even if no matching trajectories are found. If TrajectoryKind is omitted or left empty, this parameter is true only when the query window contains only evaluation trajectories",
+            "description_zh": "表示结果采用评估流程。TrajectoryKind 为 eval 时，即使没有匹配轨迹也为 true。省略或留空时，仅当查询窗口内只有评估轨迹才为 true",
+            "example": "true",
+            "title_en": "是否为评估流程",
+            "title_zh": "是否为评估流程",
+            "type": "boolean"
+          },
           "Found": {
             "backendName": "Found",
-            "description_en": "Indicates whether trajectory data exists within the query window",
+            "description_en": "Indicates whether trajectory data exists within the window",
             "description_zh": "窗口内是否有轨迹数据",
             "example": "true",
-            "title_en": "窗口内是否有轨迹数据",
-            "title_zh": "窗口内是否有轨迹数据",
+            "title_en": "是否找到轨迹",
+            "title_zh": "是否找到轨迹",
             "type": "boolean"
           },
           "Funnel": {
             "backendName": "Funnel",
-            "description_en": "The 6-level funnel: traj → dispatch → run → push → selected → trained",
+            "description_en": "The trajectory flow funnel with six levels: traj, dispatch, run, push, selected, and trained",
             "description_zh": "漏斗 6 级：traj → dispatch → run → push → selected → trained",
             "itemName": "Stage",
             "items": {
@@ -842,8 +864,8 @@
               "title_en": "漏斗层级",
               "title_zh": "漏斗层级"
             },
-            "title_en": "漏斗 7 级：traj → dispatch → run → rollout → reward → sampled → trained",
-            "title_zh": "漏斗 7 级：traj → dispatch → run → rollout → reward → sampled → trained",
+            "title_en": "轨迹流转漏斗",
+            "title_zh": "轨迹流转漏斗",
             "type": "array"
           },
           "InflightByMilestone": {
@@ -874,7 +896,7 @@
           },
           "MegaStepOffset": {
             "backendName": "MegaStepOffset",
-            "description_en": "The offset of the Megatron global_step relative to the FORM_BATCH batch_id. Valid values: 0 or 1",
+            "description_en": "The offset of the Megatron global_step relative to the FORM_BATCH batch_id. Valid values: 0 and 1",
             "description_zh": "megatron global_step 相对 FORM_BATCH batch_id 的偏移（0 或 1）",
             "example": "0",
             "format": "int64",
@@ -912,7 +934,7 @@
           },
           "StepSource": {
             "backendName": "StepSource",
-            "description_en": "The time source of steps. A value of progress indicates that the time is extracted from the step markers in the task logs. A value of trace indicates that the time is grouped by global_step in the trace. An empty value indicates that no step data is available",
+            "description_en": "The time source for steps. A value of progress indicates that the time is obtained from the step markers in the node logs. A value of trace indicates that the time is aligned with the global_step in the trace. An empty value indicates that no step data is available",
             "description_zh": "Steps 的时刻来源：progress 表示取自任务日志的 Step 标记，trace 表示按 trace 里的 global_step 归步，空表示无 step 数据",
             "example": "progress",
             "title_en": "Steps 的时刻来源：progress 表示取自任务日志的 Step 标记，trace 表示按 trace 里的 global_step 归步，空表示无 step 数据",
@@ -938,12 +960,12 @@
           },
           "Stuck": {
             "backendName": "Stuck",
-            "description_en": "The top 100 in-flight stuck points, sorted by IdleSec in descending order",
+            "description_en": "The top 100 in-flight bottlenecks sorted by IdleSec in descending order",
             "description_zh": "在途卡点 Top100（按 IdleSec 降序）",
             "itemName": "StuckItem",
             "items": {
               "$ref": "#/components/schemas/RLFlowStuckItem",
-              "description_en": "The in-flight trajectory stuck point",
+              "description_en": "The in-flight trajectory bottleneck",
               "description_zh": "在途轨迹卡点",
               "example": "[]",
               "title_en": "在途轨迹卡点",
@@ -965,7 +987,7 @@
           },
           "Transitions": {
             "backendName": "Transitions",
-            "description_en": "The percentile statistics for the duration in seconds of 8 stages",
+            "description_en": "The percentile statistics for the duration in seconds of eight stages",
             "description_zh": "8 个阶段耗时（秒）分位统计",
             "itemName": "Transition",
             "items": {
@@ -975,14 +997,14 @@
               "title_en": "阶段耗时统计",
               "title_zh": "阶段耗时统计"
             },
-            "title_en": "12 个阶段耗时（秒）分位统计",
-            "title_zh": "12 个阶段耗时（秒）分位统计",
+            "title_en": "阶段耗时分位统计",
+            "title_zh": "阶段耗时分位统计",
             "type": "array"
           },
           "Turns": {
             "$ref": "#/components/schemas/RLFlowTurns",
             "backendName": "Turns",
-            "description_en": "The distribution of generation turns",
+            "description_en": "The generation turn distribution",
             "description_zh": "生成轮数分布",
             "example": "{'Count': 0, 'Max': None, 'Avg': None, 'P50': None, 'P90': None}",
             "nullable": true,

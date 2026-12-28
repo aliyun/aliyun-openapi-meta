@@ -30,7 +30,7 @@
           "LatestStatus": {
             "backendName": "LatestStatus",
             "descriptionEn": "Latest sample_status value.",
-            "description_en": "The latest sample_status",
+            "description_en": "The latest sample status",
             "description_zh": "最新 sample_status",
             "example": "COMPLETE",
             "title": "最新 sample_status",
@@ -39,7 +39,7 @@
           "LatestTimestampMs": {
             "backendName": "LatestTimestampMs",
             "descriptionEn": "Millisecond timestamp of the latest event.",
-            "description_en": "The millisecond timestamp of the latest event",
+            "description_en": "The timestamp of the latest event in milliseconds",
             "description_zh": "最新事件毫秒时间戳",
             "example": "1787293215480",
             "format": "int64",
@@ -58,7 +58,7 @@
           "SampleIndex": {
             "backendName": "SampleIndex",
             "descriptionEn": "Trajectory index within the sample, as a numeric string.",
-            "description_en": "The trajectory ordinal number (numeric string)",
+            "description_en": "The trajectory index (numeric string)",
             "description_zh": "轨迹序号（数字串）",
             "example": "2",
             "title": "轨迹序号（数字串）",
@@ -66,9 +66,9 @@
           },
           "TerminalState": {
             "backendName": "TerminalState",
-            "descriptionEn": "Trajectory terminal state. trained indicates completed training; an empty string indicates that the trajectory is still in progress.",
-            "description_en": "The desired state. Valid values: trained (training completed) and empty string (in progress). The current frame does not perform oversampling, so discarded and cancelled do not occur",
-            "description_zh": "trained 表示已完成训练，空字符串表示仍在执行",
+            "descriptionEn": "trained indicates completed training, eval indicates an evaluation trajectory, discarded indicates a discarded trajectory, and cancelled indicates a cancelled trajectory. An empty string indicates that no terminal state has been recorded.",
+            "description_en": "A value of trained indicates that training is complete, eval indicates an evaluation trajectory, discarded indicates that the trajectory is discarded, and cancelled indicates that the trajectory is canceled. An empty string indicates that the terminal state has not been recorded",
+            "description_zh": "trained 表示已完成训练，eval 表示评估轨迹，discarded 表示已丢弃，cancelled 表示已取消。空字符串表示尚未记录终态",
             "example": "trained",
             "title": "轨迹终态",
             "type": "string"
@@ -76,7 +76,7 @@
           "TraceCount": {
             "backendName": "TraceCount",
             "descriptionEn": "Number of event records associated with this trajectory.",
-            "description_en": "The number of trace rows for the trajectory, including B/C type allocations",
+            "description_en": "The number of event records associated with the trajectory",
             "description_zh": "该轨迹关联的事件记录数量",
             "example": "10",
             "format": "int64",
@@ -111,7 +111,6 @@
       "example": "dlc5yfk7eyg95lac",
       "help_en": "The job ID",
       "help_zh": "作业 ID",
-      "importance_score": 1.0,
       "location": "path",
       "name": "job_id",
       "options": [
@@ -123,9 +122,8 @@
     },
     {
       "example": "2026-08-04T00:00:00Z",
-      "help_en": "The start time of the query window in UTC RFC 3339 format. Default value: 7 days before the end time",
+      "help_en": "The start time of the query window in UTC RFC 3339 format. Default value: EndTime-7d",
       "help_zh": "查询窗口起始（UTC RFC3339），缺省 EndTime-7d",
-      "importance_score": 1.0,
       "location": "query",
       "name": "start_time",
       "options": [
@@ -137,9 +135,8 @@
     },
     {
       "example": "2026-08-07T00:00:00Z",
-      "help_en": "The end time of the query window in UTC RFC 3339 format. Default value: the current time",
+      "help_en": "The end time of the query window in UTC RFC 3339 format. Default value: now",
       "help_zh": "查询窗口截止（UTC RFC3339），缺省 now",
-      "importance_score": 1.0,
       "location": "query",
       "name": "end_time",
       "options": [
@@ -150,10 +147,22 @@
       "type": "string"
     },
     {
+      "example": "train",
+      "help_en": "取值区分大小写。train 选择训练采样轨迹，eval 选择评估轨迹。省略或留空时返回两类轨迹",
+      "help_zh": "取值区分大小写。train 选择训练采样轨迹，eval 选择评估轨迹。省略或留空时返回两类轨迹",
+      "location": "query",
+      "name": "trajectory_kind",
+      "options": [
+        "--trajectory-kind"
+      ],
+      "raw_name": "TrajectoryKind",
+      "required": false,
+      "type": "string"
+    },
+    {
       "example": "1",
-      "help_en": "The page number, starting from 1. This parameter must be specified together with PageSize. If neither parameter is specified, the default values PageNumber=1 and PageSize=10 are used",
+      "help_en": "The page number. Pages start from 1. This parameter must be specified together with PageSize. If neither is specified, the default values PageNumber=1 and PageSize=10 are used",
       "help_zh": "页码（从 1 开始）；与 PageSize 必须同时提供，均不传则按默认分页 PageNumber=1、PageSize=10 返回",
-      "importance_score": 1.0,
       "location": "query",
       "maximum": "1000000",
       "minimum": "1",
@@ -167,9 +176,8 @@
     },
     {
       "example": "50",
-      "help_en": "The number of entries per page. Maximum value: 1000. This parameter must be specified together with PageNumber. If neither parameter is specified, the default value 10 is used",
+      "help_en": "The number of entries per page. Maximum value: 1000. This parameter must be specified together with PageNumber. If neither is specified, the default value 10 is used",
       "help_zh": "每页条数（最大 1000）；与 PageNumber 必须同时提供，均不传则默认 10",
-      "importance_score": 1.0,
       "location": "query",
       "maximum": "1000",
       "minimum": "1",
@@ -202,7 +210,7 @@
           },
           "PageNumber": {
             "backendName": "PageNumber",
-            "description_en": "The effective page number. If pagination parameters are not specified, the default value 1 is used",
+            "description_en": "The actual page number returned. If pagination parameters are not specified, the default value 1 is used",
             "description_zh": "生效的页码；未传分页参数时为默认值 1",
             "example": "1",
             "format": "int32",
@@ -212,7 +220,7 @@
           },
           "PageSize": {
             "backendName": "PageSize",
-            "description_en": "The effective number of entries per page. If pagination parameters are not specified, the default value 10 is used",
+            "description_en": "The actual number of entries per page returned. If pagination parameters are not specified, the default value 10 is used",
             "description_zh": "生效的每页条数；未传分页参数时为默认值 10",
             "example": "50",
             "format": "int32",
@@ -248,7 +256,7 @@
           },
           "TotalCount": {
             "backendName": "TotalCount",
-            "description_en": "The total number of trajectories within the query window before pagination. If Truncated is true, this value is a lower bound rather than the exact total count",
+            "description_en": "The total number of trajectories within the query window before pagination. If Truncated is true, this value represents a lower bound rather than the exact total",
             "description_zh": "窗口内轨迹总数（分页前全量）；Truncated 为 true 时该值为下限而非精确总数",
             "example": "21596",
             "format": "int32",
