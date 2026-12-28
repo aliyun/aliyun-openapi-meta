@@ -3,7 +3,7 @@
   "cmd_full_name": "agentcore create-mcp",
   "cmd_name": "create-mcp",
   "deprecated": false,
-  "description_en": "Creates an MCP service in a specified workspace. The creation process is asynchronous. You can check the returned status or use the query API to confirm whether the service is ready",
+  "description_en": "Creates an MCP service in a specified workspace. The creation process is asynchronous. You can check the returned status or call the query API to confirm whether the service is ready",
   "description_zh": "在指定工作空间中创建 MCP 服务。创建为异步过程，可通过返回的状态或查询接口确认服务是否就绪",
   "kebab_example": "aliyun agentcore create-mcp --workspace-id ws-1234567890abcdef --region cn-hangzhou",
   "method": "POST",
@@ -42,7 +42,7 @@
           "element": {
             "type": "string"
           },
-          "help_en": "The list of MCP service addresses",
+          "help_en": "The list of MCP service addresses. This parameter is required when Type is DIRECT_PROXY or HTTP_TO_MCP. Do not specify this parameter when Type is CODE_PACKAGE or VIRTUAL",
           "help_zh": "MCP 服务地址列表",
           "name": "addresses",
           "options": [
@@ -55,10 +55,26 @@
         {
           "fields": [
             {
+              "enum": [
+                "API_KEY",
+                "OAUTH2"
+              ],
+              "example": "OAUTH2",
+              "help_en": "The direct authentication method",
+              "help_zh": "直连认证方式",
+              "name": "authentication_type",
+              "options": [
+                "--authentication-type"
+              ],
+              "raw_name": "authenticationType",
+              "required": false,
+              "type": "string"
+            },
+            {
               "fields": [
                 {
                   "example": "REDACTED_API_KEY",
-                  "help_en": "The API key used to validate the MCP caller",
+                  "help_en": "The API key used to verify MCP callers",
                   "help_zh": "用于校验 MCP 调用方的 API Key",
                   "name": "api_key",
                   "options": [
@@ -81,7 +97,7 @@
                   "type": "string"
                 }
               ],
-              "help_en": "The caller API key authentication configuration for the code package MCP",
+              "help_en": "The API key authentication configuration for callers of the code deployment MCP",
               "help_zh": "代码部署 MCP 的调用方 API Key 认证配置",
               "name": "code_package",
               "options": [
@@ -118,7 +134,7 @@
                   "type": "string"
                 }
               ],
-              "help_en": "The authentication configuration for the direct proxy",
+              "help_en": "The authentication configuration for direct proxy",
               "help_zh": "直连代理认证配置",
               "name": "direct_proxy",
               "options": [
@@ -201,7 +217,7 @@
                       "apiKey"
                     ],
                     "example": "basic",
-                    "help_en": "The type",
+                    "help_en": "The type. Valid values: DIRECT_PROXY (direct proxy), HTTP_TO_MCP (HTTP to MCP), CODE_PACKAGE (code deployment), and VIRTUAL (virtual aggregation)",
                     "help_zh": "类型",
                     "name": "type",
                     "options": [
@@ -223,9 +239,21 @@
               "raw_name": "httpToMcp",
               "required": false,
               "type": "array"
+            },
+            {
+              "example": "cred-123456789d3c4efbbc7db5677856744a",
+              "help_en": "The ID of the OAuth2 credential",
+              "help_zh": "OAuth2 凭证 ID",
+              "name": "oauth2_credential_id",
+              "options": [
+                "--oauth2-credential-id"
+              ],
+              "raw_name": "oauth2CredentialId",
+              "required": false,
+              "type": "string"
             }
           ],
-          "help_en": "The backend authentication configuration. When enabled is set to true: for DIRECT_PROXY, specify directProxy (name and value); for HTTP_TO_MCP, specify the httpToMcp array (each item includes id, type, and credential; apiKey also requires position and name). Multiple authentication objects are supported, and the first one is the default upstream credential. HTTP_TO_MCP credentials are merged into the securitySchemes of the Swagger document",
+          "help_en": "The backend authentication configuration. When enabled is set to true: for DIRECT_PROXY, specify directProxy (name/value) or OAuth2 credentials; for HTTP_TO_MCP, specify the httpToMcp array (each item includes id, type, and credential; apiKey also requires position and name). Multiple authentication objects are supported, and the first one is the default upstream credential. HTTP_TO_MCP credentials are merged into the securitySchemes of Swagger. For CODE_PACKAGE, specify codePackage (headerName/apiKey) to verify MCP callers",
           "help_zh": "后端认证配置。enabled=true 时：DIRECT_PROXY 填写 directProxy（name/value），HTTP_TO_MCP 填写 httpToMcp 数组（每项 id/type/credential，apiKey 还需 position/name），支持多个认证对象，第一个为默认上游凭证；HTTP_TO_MCP 凭证会合并进 swagger 的 securitySchemes",
           "name": "auth",
           "options": [
@@ -241,8 +269,8 @@
             "modern"
           ],
           "example": "modern",
-          "help_en": "Optional. Valid values: legacy and modern. This parameter is used only for DIRECT_PROXY. If omitted for direct proxy, the existing default behavior is maintained and no automatic upgrade is performed. The modern value does not support Server-Sent Events (SSE). You can use the backendMcpProtocol and protocol recommended by ProbeMcpOrigin to configure backend access, which does not limit the external protocol conversion compatibility of the gateway. This parameter is not required for CODE_PACKAGE. Valid inputs are ignored and not saved. Function Compute (FC) session affinity is configured only based on protocol and DeploymentConfig.McpConfiguration.SessionMode, and the gateway protocol is determined by the successful probing result after FC deployment. Valid values for HTTP_TO_MCP are ignored and not saved",
-          "help_zh": "可选，取值 legacy 或 modern，仅用于 DIRECT_PROXY 直连。直连省略时保持现有默认行为，不自动升级；modern 不支持 SSE，可使用 ProbeMcpOrigin 推荐的 backendMcpProtocol 和 protocol 配置后端访问，不限制网关对外协议转换兼容能力。CODE_PACKAGE 无需传入，合法输入忽略且不保存；FC 会话亲和仅按 protocol 和 DeploymentConfig.McpConfiguration.SessionMode 配置，网关协议由 FC 部署后成功探测的结果决定。HTTP_TO_MCP 合法值忽略且不保存",
+          "help_en": "The backend MCP protocol policy",
+          "help_zh": "后端 MCP 协议策略",
           "name": "backend_mcp_protocol",
           "options": [
             "--backend-mcp-protocol"
@@ -271,7 +299,7 @@
               "fields": [
                 {
                   "example": "credential-id",
-                  "help_en": "The AgentCore credential referenced when mode is CREDENTIAL",
+                  "help_en": "References an AgentCore credential when the mode is set to CREDENTIAL",
                   "help_zh": "mode 为 CREDENTIAL 时引用 AgentCore Credential",
                   "name": "credential_id",
                   "options": [
@@ -282,7 +310,7 @@
                   "type": "string"
                 },
                 {
-                  "help_en": "Specifies whether to enable entry access control",
+                  "help_en": "Specifies whether ingress access control is enabled",
                   "help_zh": "是否启用入口访问控制",
                   "name": "enabled",
                   "options": [
@@ -298,7 +326,7 @@
                     "CREDENTIAL"
                   ],
                   "example": "CREDENTIAL",
-                  "help_en": "The access control mode. ANONYMOUS indicates anonymous access, and CREDENTIAL indicates the use of AgentCore access credentials",
+                  "help_en": "ANONYMOUS indicates anonymous access, and CREDENTIAL indicates the use of AgentCore access credentials",
                   "help_zh": "ANONYMOUS 表示匿名访问，CREDENTIAL 表示使用 AgentCore 访问凭证",
                   "name": "mode",
                   "options": [
@@ -309,7 +337,7 @@
                   "type": "string"
                 }
               ],
-              "help_en": "The MCP entry access control",
+              "help_en": "The MCP ingress access control configuration",
               "help_zh": "MCP 入口访问控制",
               "name": "access_control",
               "options": [
@@ -322,7 +350,7 @@
             {
               "fields": [
                 {
-                  "help_en": "Specifies whether to enable authorization",
+                  "help_en": "Specifies whether authorization is enabled",
                   "help_zh": "是否启用授权",
                   "name": "authorization_enabled",
                   "options": [
@@ -334,7 +362,7 @@
                 },
                 {
                   "example": "acs:agentidentity:cn-hangzhou:1234567890123456:provider/example",
-                  "help_en": "The ARN of the credential provider",
+                  "help_en": "The credential provider ARN",
                   "help_zh": "凭证提供者 ARN",
                   "name": "credential_provider_arn",
                   "options": [
@@ -350,7 +378,7 @@
                     "api_key"
                   ],
                   "example": "oauth2",
-                  "help_en": "The type of the credential provider",
+                  "help_en": "The credential provider type",
                   "help_zh": "凭证提供者类型",
                   "name": "credential_provider_type",
                   "options": [
@@ -361,7 +389,7 @@
                   "type": "string"
                 },
                 {
-                  "help_en": "Specifies whether to enable Agent Identity",
+                  "help_en": "Specifies whether Agent Identity is enabled",
                   "help_zh": "是否启用 Agent Identity",
                   "name": "enabled",
                   "options": [
@@ -388,7 +416,7 @@
                 "Container"
               ],
               "example": "Code",
-              "help_en": "The artifact type. A value of Code indicates a ZIP code package, and a value of Container indicates a custom container",
+              "help_en": "The artifact type. Code indicates a ZIP code package, and Container indicates a custom container",
               "help_zh": "Code 表示 ZIP 代码包，Container 表示自定义容器",
               "name": "artifact_type",
               "options": [
@@ -402,7 +430,7 @@
               "fields": [
                 {
                   "example": "upload-token",
-                  "help_en": "The temporary code package token returned by GetMcpCodePackageUploadUrl. It is used to create a code deployment after a presigned upload is completed. You must specify either this parameter or CodePackageUrl",
+                  "help_en": "The temporary code package token returned by GetMcpCodePackageUploadUrl. Used to create a code deployment after a presigned upload is completed. Mutually exclusive with CodePackageUrl",
                   "help_zh": "GetMcpCodePackageUploadUrl 返回的临时代码包令牌；完成预签名上传后用于创建代码部署。与 CodePackageUrl 二选一",
                   "name": "code_package_token",
                   "options": [
@@ -414,7 +442,7 @@
                 },
                 {
                   "example": "https://example-bucket.oss-cn-hangzhou.aliyuncs.com/server.zip",
-                  "help_en": "The public Alibaba Cloud OSS HTTP(S) URL that can be directly passed when creating a code deployment. You must specify either this parameter or CodePackageToken. This parameter is only supported by CreateMcp, and is not supported for update and query operations",
+                  "help_en": "The public Alibaba Cloud OSS HTTP(S) URL that can be directly passed when creating a code deployment. Mutually exclusive with CodePackageToken. Only supported by CreateMcp, not supported for update and query operations",
                   "help_zh": "创建代码部署时可直接传入的公网阿里云 OSS HTTP(S) 地址。与 CodePackageToken 二选一；仅 CreateMcp 支持，更新和查询不支持",
                   "name": "code_package_url",
                   "options": [
@@ -445,7 +473,7 @@
                     "java17"
                   ],
                   "example": "python3.13",
-                  "help_en": "The runtime of the code package. Valid values: python3.13, nodejs22, and java17",
+                  "help_en": "The runtime environment for the code package: python3.13, nodejs22, or java17",
                   "help_zh": "代码包运行时：python3.13、nodejs22 或 java17",
                   "name": "language",
                   "options": [
@@ -457,8 +485,8 @@
                 },
                 {
                   "example": "agentcore-my-bucket-hz",
-                  "help_en": "The name of the OSS bucket that belongs to the current Alibaba Cloud account, is in the same region as the workspace, and starts with agentcore-. This matches the default oss:GetObject authorization scope of AliyunServiceRoleForAgentCore. This parameter must be provided in pairs with ossObjectName and is mutually exclusive with codePackageToken and codePackageUrl. Function Compute directly pulls the code for deployment, and the platform does not retain a copy",
-                  "help_zh": "当前阿里云账号下与工作空间同地域且以 agentcore- 开头的 OSS Bucket 名称（匹配 AliyunServiceRoleForAgentCore 默认 oss:GetObject 授权范围），需与 ossObjectName 成对提供，与 codePackageToken、codePackageUrl 互斥；函数计算直接拉取部署，平台不留存副本",
+                  "help_en": "The name of the self-managed OSS bucket",
+                  "help_zh": "客户自有 OSS Bucket 名称",
                   "name": "oss_bucket_name",
                   "options": [
                     "--oss-bucket-name"
@@ -469,8 +497,8 @@
                 },
                 {
                   "example": "mcp/releases/server-v1.zip",
-                  "help_en": "The relative object key of the ZIP code package in the customer-owned same-region OSS bucket. The key must end with .zip and cannot start with / or . This parameter must be provided in pairs with ossBucketName",
-                  "help_zh": "客户自有同地域 OSS Bucket 中的 ZIP 代码包相对对象键（.zip 结尾，不以 / 或 \\ 开头），需与 ossBucketName 成对提供",
+                  "help_en": "The object key of the code package in the self-managed OSS bucket",
+                  "help_zh": "客户自有 OSS 代码包对象键",
                   "name": "oss_object_name",
                   "options": [
                     "--oss-object-name"
@@ -566,7 +594,7 @@
                     "SELF_HOSTED"
                   ],
                   "example": "SELF_HOSTED",
-                  "help_en": "The MCP runtime mode. Custom containers must expose the standard MCP by themselves. Set the value to SELF_HOSTED",
+                  "help_en": "The MCP runtime mode for the custom container. Currently, the container must expose the standard MCP itself. Set the value to SELF_HOSTED",
                   "help_zh": "自定义容器当前需自行暴露标准 MCP，取值为 SELF_HOSTED",
                   "name": "mcp_runtime_mode",
                   "options": [
@@ -582,8 +610,8 @@
                       "fields": [
                         {
                           "example": "example-password",
-                          "help_en": "The password for the image registry. The password is encrypted and stored on the server, and is not returned in query responses. If you omit this parameter during an update, the existing password is retained",
-                          "help_zh": "镜像仓库密码，由服务端加密保存，查询时不返回。更新时省略该字段保留已有密码",
+                          "help_en": "The password for the image registry",
+                          "help_zh": "镜像仓库密码",
                           "name": "password",
                           "options": [
                             "--password"
@@ -605,8 +633,8 @@
                           "type": "string"
                         }
                       ],
-                      "help_en": "The authentication configuration of the image registry. Specify this parameter when the image registry requires username and password authentication",
-                      "help_zh": "镜像仓库需要用户名密码认证时填写",
+                      "help_en": "The authentication configuration for the image registry",
+                      "help_zh": "镜像仓库认证配置",
                       "name": "auth_config",
                       "options": [
                         "--auth-config"
@@ -619,8 +647,8 @@
                       "fields": [
                         {
                           "example": "false",
-                          "help_en": "Specifies whether to skip the verification of the TLS certificate of the image registry. A value of true indicates that the verification is skipped. Default value: false",
-                          "help_zh": "true 表示不校验镜像仓库 TLS 证书，默认 false",
+                          "help_en": "Specifies whether to skip certificate verification",
+                          "help_zh": "是否跳过证书校验",
                           "name": "insecure",
                           "options": [
                             "--insecure"
@@ -631,8 +659,8 @@
                         },
                         {
                           "example": "LS0tLS1CRUdJTi...",
-                          "help_en": "The Base64-encoded root CA certificate of the image registry, which is used to verify self-signed certificates",
-                          "help_zh": "Base64 编码的镜像仓库根 CA 证书，用于校验自签证书",
+                          "help_en": "The root certificate",
+                          "help_zh": "根证书",
                           "name": "root_ca_cert_base64",
                           "options": [
                             "--root-ca-cert-base64"
@@ -642,8 +670,8 @@
                           "type": "string"
                         }
                       ],
-                      "help_en": "The TLS certificate verification configuration of the image registry",
-                      "help_zh": "镜像仓库 TLS 证书校验配置",
+                      "help_en": "The certificate configuration for the image registry",
+                      "help_zh": "镜像仓库证书配置",
                       "name": "cert_config",
                       "options": [
                         "--cert-config"
@@ -656,8 +684,8 @@
                       "fields": [
                         {
                           "example": "sg-example",
-                          "help_en": "The ID of the security group used to pull images",
-                          "help_zh": "拉取镜像使用的安全组 ID",
+                          "help_en": "The ID of the security group",
+                          "help_zh": "安全组 ID",
                           "name": "security_group_id",
                           "options": [
                             "--security-group-id"
@@ -668,8 +696,8 @@
                         },
                         {
                           "example": "vsw-example",
-                          "help_en": "The ID of the vSwitch used to pull images",
-                          "help_zh": "拉取镜像使用的交换机 ID",
+                          "help_en": "The ID of the vSwitch",
+                          "help_zh": "交换机 ID",
                           "name": "vswitch_id",
                           "options": [
                             "--vswitch-id"
@@ -680,8 +708,8 @@
                         },
                         {
                           "example": "vpc-example",
-                          "help_en": "The ID of the VPC where the image registry resides",
-                          "help_zh": "镜像仓库所在 VPC ID",
+                          "help_en": "VPC ID",
+                          "help_zh": "VPC ID",
                           "name": "vpc_id",
                           "options": [
                             "--vpc-id"
@@ -691,8 +719,8 @@
                           "type": "string"
                         }
                       ],
-                      "help_en": "The network configuration for image pulling. Specify this parameter when the image registry is accessible only within a VPC. Function Compute pulls images through this network",
-                      "help_zh": "镜像仓库仅在 VPC 内可访问时填写，FC 通过该网络拉取镜像",
+                      "help_en": "The network configuration for pulling images",
+                      "help_zh": "镜像拉取网络配置",
                       "name": "network_config",
                       "options": [
                         "--network-config"
@@ -702,8 +730,8 @@
                       "type": "object"
                     }
                   ],
-                  "help_en": "The custom image registry configuration. This parameter takes effect only when ImageRegistryType is set to CUSTOM. It is used to configure image pull authentication, TLS certificate verification, and the private network for image pulling",
-                  "help_zh": "仅 ImageRegistryType 为 CUSTOM 时生效，用于配置镜像拉取认证、TLS 证书校验和私网拉取网络",
+                  "help_en": "The configuration of the custom image registry",
+                  "help_zh": "自定义镜像仓库配置",
                   "name": "registry_config",
                   "options": [
                     "--registry-config"
@@ -717,7 +745,7 @@
                     "CONTAINER_IMAGE"
                   ],
                   "example": "CONTAINER_IMAGE",
-                  "help_en": "The source type of the container. This parameter is fixed to CONTAINER_IMAGE",
+                  "help_en": "The source type of the container. Currently fixed to CONTAINER_IMAGE",
                   "help_zh": "当前固定为 CONTAINER_IMAGE",
                   "name": "source_type",
                   "options": [
@@ -745,7 +773,7 @@
                     "fields": [
                       {
                         "example": "1.0",
-                        "help_en": "The API version of the hook",
+                        "help_en": "The hook API version",
                         "help_zh": "Hook API 版本",
                         "name": "api_version",
                         "options": [
@@ -757,7 +785,7 @@
                       },
                       {
                         "example": "记录 MCP 工具调用",
-                        "help_en": "The description of the hook",
+                        "help_en": "The hook description",
                         "help_zh": "Hook 描述",
                         "name": "description",
                         "options": [
@@ -768,7 +796,7 @@
                         "type": "string"
                       },
                       {
-                        "help_en": "Specifies whether to enable the hook",
+                        "help_en": "Specifies whether the hook is enabled",
                         "help_zh": "是否启用 Hook",
                         "name": "enabled",
                         "options": [
@@ -797,7 +825,7 @@
                         "type": "string"
                       },
                       {
-                        "help_en": "The request headers of the hook",
+                        "help_en": "The hook request headers",
                         "help_zh": "Hook 请求头",
                         "name": "headers",
                         "options": [
@@ -824,7 +852,7 @@
                       },
                       {
                         "example": "https://example.com/mcp-hook",
-                        "help_en": "The callback URL of the hook",
+                        "help_en": "The hook callback URL",
                         "help_zh": "Hook 回调地址",
                         "name": "url",
                         "options": [
@@ -837,7 +865,7 @@
                     ],
                     "type": "object"
                   },
-                  "help_en": "The list of hooks executed in array order, including PRE_LIST_TOOLS, PRE_CALL_TOOL, POST_LIST_TOOLS, and POST_CALL_TOOL hooks",
+                  "help_en": "Executes the PRE_LIST_TOOLS, PRE_CALL_TOOL, POST_LIST_TOOLS, and POST_CALL_TOOL hooks in the order they appear in the array",
                   "help_zh": "按数组顺序执行 PRE_LIST_TOOLS、PRE_CALL_TOOL、POST_LIST_TOOLS 和 POST_CALL_TOOL Hook",
                   "name": "hooks",
                   "options": [
@@ -933,7 +961,7 @@
               "fields": [
                 {
                   "example": "/mcp",
-                  "help_en": "Example: /mcp or /sse",
+                  "help_en": "The endpoint path, such as /mcp or /sse",
                   "help_zh": "例如 /mcp 或 /sse",
                   "name": "endpoint_path",
                   "options": [
@@ -945,7 +973,7 @@
                 },
                 {
                   "example": "1",
-                  "help_en": "Currently fixed at 1",
+                  "help_en": "The value is currently fixed at 1",
                   "help_zh": "当前固定为 1",
                   "name": "session_concurrency_per_instance",
                   "options": [
@@ -957,7 +985,7 @@
                 },
                 {
                   "example": "1800",
-                  "help_en": "Unit: seconds. Default value: 1800",
+                  "help_en": "The unit is seconds. Default value: 1800",
                   "help_zh": "单位为秒，默认 1800",
                   "name": "session_idle_timeout_seconds",
                   "options": [
@@ -969,7 +997,7 @@
                 },
                 {
                   "example": "21600",
-                  "help_en": "Unit: seconds. Default value: 21600",
+                  "help_en": "The unit is seconds. Default value: 21600",
                   "help_zh": "单位为秒，默认 21600",
                   "name": "session_max_lifetime_seconds",
                   "options": [
@@ -985,8 +1013,8 @@
                     "STATELESS"
                   ],
                   "example": "STATEFUL",
-                  "help_en": "Applicable only to StreamableHTTP. The default value is STATEFUL when created. If omitted during an update, the original value is retained. STATELESS disables Function Compute session affinity, and the stdio gateway does not enable stateful mode. Native HTTP services must support stateless MCP themselves",
-                  "help_zh": "仅适用于 StreamableHTTP。创建时默认 STATEFUL，更新时省略表示保持原值。STATELESS 关闭 FC 会话亲和，且 stdio 网关不启用有状态模式；原生 HTTP 服务需自身支持无状态 MCP",
+                  "help_en": "The session mode",
+                  "help_zh": "会话模式",
                   "name": "session_mode",
                   "options": [
                     "--session-mode"
@@ -1010,7 +1038,7 @@
               "fields": [
                 {
                   "example": "1000",
-                  "help_en": "The group ID",
+                  "help_en": "The user group ID",
                   "help_zh": "运行用户组 ID",
                   "name": "group_id",
                   "options": [
@@ -1048,7 +1076,7 @@
                       },
                       {
                         "example": "example.cn-hangzhou.nas.aliyuncs.com",
-                        "help_en": "The service address of the NAS file system",
+                        "help_en": "The NAS server address",
                         "help_zh": "NAS 服务地址",
                         "name": "server_addr",
                         "options": [
@@ -1061,7 +1089,7 @@
                     ],
                     "type": "object"
                   },
-                  "help_en": "The list of NAS mount targets",
+                  "help_en": "The list of NAS mount points",
                   "help_zh": "NAS 挂载点列表",
                   "name": "mount_points",
                   "options": [
@@ -1141,7 +1169,7 @@
                 },
                 {
                   "example": "vpc-example",
-                  "help_en": "The ID of the virtual private cloud (VPC)",
+                  "help_en": "The VPC ID",
                   "help_zh": "专有网络 VPC ID",
                   "name": "vpc_id",
                   "options": [
@@ -1193,7 +1221,7 @@
                       },
                       {
                         "example": "https://oss-cn-hangzhou.aliyuncs.com",
-                        "help_en": "The endpoint of the OSS service",
+                        "help_en": "The OSS endpoint",
                         "help_zh": "OSS 服务访问端点",
                         "name": "endpoint",
                         "options": [
@@ -1216,7 +1244,7 @@
                         "type": "string"
                       },
                       {
-                        "help_en": "Specifies whether the mount target is read-only",
+                        "help_en": "Specifies whether the mount point is read-only",
                         "help_zh": "是否只读",
                         "name": "read_only",
                         "options": [
@@ -1229,7 +1257,7 @@
                     ],
                     "type": "object"
                   },
-                  "help_en": "The list of OSS mount targets",
+                  "help_en": "The list of OSS mount points",
                   "help_zh": "OSS 挂载点列表",
                   "name": "mount_points",
                   "options": [
@@ -1253,7 +1281,7 @@
             {
               "fields": [
                 {
-                  "help_en": "Specifies whether to enable parameter transformation and result augmentation",
+                  "help_en": "Specifies whether parameter transformation and result enhancement are enabled",
                   "help_zh": "是否启用参数转换和结果增强",
                   "name": "enabled",
                   "options": [
@@ -1265,7 +1293,7 @@
                 },
                 {
                   "example": "rules-1",
-                  "help_en": "The reference to the reserved parameter transformation and result augmentation rule set",
+                  "help_en": "The reserved reference for the parameter transformation and result enhancement rule set",
                   "help_zh": "预留的参数转换和结果增强规则集引用",
                   "name": "rule_set_id",
                   "options": [
@@ -1277,7 +1305,7 @@
                 },
                 {
                   "example": "1.0",
-                  "help_en": "The version of the transformation rule",
+                  "help_en": "The transformation rule version",
                   "help_zh": "转换规则版本",
                   "name": "version",
                   "options": [
@@ -1288,7 +1316,7 @@
                   "type": "string"
                 }
               ],
-              "help_en": "The configuration for parameter transformation and result augmentation",
+              "help_en": "The parameter transformation and result enhancement configuration",
               "help_zh": "参数转换和结果增强配置",
               "name": "parameter_transform_configuration",
               "options": [
@@ -1301,7 +1329,7 @@
             {
               "fields": [
                 {
-                  "help_en": "Specifies whether to enable the MCP proxy",
+                  "help_en": "Specifies whether the MCP proxy is enabled",
                   "help_zh": "是否启用 MCP 代理",
                   "name": "enabled",
                   "options": [
@@ -1326,7 +1354,7 @@
               "fields": [
                 {
                   "example": "0.25",
-                  "help_en": "The CPU specification. Unit: cores. Default value: 0.25",
+                  "help_en": "The CPU specification, in cores. Default value: 0.25",
                   "help_zh": "单位为核，默认 0.25",
                   "name": "cpu",
                   "options": [
@@ -1338,7 +1366,7 @@
                 },
                 {
                   "example": "512",
-                  "help_en": "The size of the ephemeral disk. Unit: MB. Valid values: 512 and 10240",
+                  "help_en": "The size of the ephemeral disk, in MB. Valid values: 512 and 10240",
                   "help_zh": "单位为 MB，支持 512 或 10240",
                   "name": "disk_size",
                   "options": [
@@ -1376,7 +1404,7 @@
                 },
                 {
                   "example": "200",
-                  "help_en": "The maximum number of concurrent requests per instance. Default value: 200",
+                  "help_en": "Default value: 200",
                   "help_zh": "默认 200",
                   "name": "instance_concurrency",
                   "options": [
@@ -1388,7 +1416,7 @@
                 },
                 {
                   "example": "512",
-                  "help_en": "The memory specification. Unit: MB. Default value: 512",
+                  "help_en": "The memory specification, in MB. Default value: 512",
                   "help_zh": "单位为 MB，默认 512",
                   "name": "memory",
                   "options": [
@@ -1412,7 +1440,7 @@
                 },
                 {
                   "example": "300",
-                  "help_en": "The timeout period of the function. Unit: seconds. Default value: 300",
+                  "help_en": "The timeout period for the function, in seconds. Default value: 300",
                   "help_zh": "单位为秒，默认 300",
                   "name": "timeout",
                   "options": [
@@ -1434,7 +1462,7 @@
               "type": "object"
             }
           ],
-          "help_en": "The code deployment configuration. Required when Type is CODE_PACKAGE. When creating a Code artifact, you must specify exactly one of CodeConfiguration.CodePackageToken and CodePackageUrl. CodePackageUrl only supports public Alibaba Cloud OSS HTTP(S) URLs",
+          "help_en": "The code deployment configuration. Required when Type is CODE_PACKAGE. When creating a Code artifact, you must specify exactly one of CodeConfiguration.CodePackageToken or CodePackageUrl. CodePackageUrl only supports public Alibaba Cloud OSS HTTP(S) URLs",
           "help_zh": "代码部署配置。Type 为 CODE_PACKAGE 时必填。Code 制品创建时，CodeConfiguration.CodePackageToken 与 CodePackageUrl 必须且只能填写一个；CodePackageUrl 仅支持公网阿里云 OSS HTTP(S) 地址",
           "name": "deployment_config",
           "options": [
@@ -1457,6 +1485,44 @@
           "type": "string"
         },
         {
+          "fields": [
+            {
+              "help_en": "Specifies whether to enable request header passthrough for direct MCP. A value of true indicates that the request headers specified in headerNames are passed through. A value of false indicates that passthrough is disabled. This switch is independent of the backend authentication switch",
+              "help_zh": "是否开启直连 MCP 的请求头透传。true 表示透传 headerNames 中指定的请求头，false 表示关闭透传。该开关与后端认证开关相互独立",
+              "name": "enabled",
+              "options": [
+                "--enabled"
+              ],
+              "raw_name": "enabled",
+              "required": false,
+              "type": "bool"
+            },
+            {
+              "element": {
+                "type": "string"
+              },
+              "help_en": "The names of the headers to be passed through",
+              "help_zh": "透传的 Header 名称",
+              "name": "header_names",
+              "options": [
+                "--header-names"
+              ],
+              "raw_name": "headerNames",
+              "required": false,
+              "type": "array"
+            }
+          ],
+          "help_en": "The header passthrough configuration for direct MCP",
+          "help_zh": "直连 MCP 的 Header 透传",
+          "name": "header_passthrough",
+          "options": [
+            "--header-passthrough"
+          ],
+          "raw_name": "headerPassthrough",
+          "required": false,
+          "type": "object"
+        },
+        {
           "example": "my-mcp-server",
           "help_en": "The name of the MCP service",
           "help_zh": "MCP 名称",
@@ -1470,8 +1536,8 @@
         },
         {
           "example": "2025-03-26",
-          "help_en": "Optional. The format is YYYY-MM-DD. You can use the originProtocolVersion recommended by ProbeMcpOrigin. You can specify this parameter during creation and modify it during updates. If omitted during an update, the current value is retained. This parameter only saves and displays the origin protocol date metadata. It is not a software version, does not limit the external protocol of the gateway, and does not control backend requests. If omitted during creation, the value is null, no default value is set, and the date is not restricted by legacy or modern. Valid dates for HTTP_TO_MCP are ignored and not saved",
-          "help_zh": "可选，格式为 YYYY-MM-DD；可使用 ProbeMcpOrigin 推荐的 originProtocolVersion。创建时可填写，更新时可修改，更新省略时保留当前值。仅保存和展示源站协议日期元信息，不是软件版本，不限制网关对外协议，不控制后端请求。创建省略时为 null，不设置默认值，不按 legacy/modern 限制日期。HTTP_TO_MCP 忽略合法日期且不保存",
+          "help_en": "The origin server MCP protocol date version",
+          "help_zh": "源站 MCP 协议日期版本",
           "name": "origin_protocol_version",
           "options": [
             "--origin-protocol-version"
@@ -1486,7 +1552,7 @@
             "CONTROLLED"
           ],
           "example": "CONTROLLED",
-          "help_en": "The access permission mode. PUBLIC indicates public access, and CONTROLLED indicates that access is controlled based on permission rules",
+          "help_en": "PUBLIC indicates public access. CONTROLLED indicates that access is controlled based on permission rules",
           "help_zh": "PUBLIC 表示公开访问；CONTROLLED 表示根据权限规则控制访问",
           "name": "permission_mode",
           "options": [
@@ -1510,7 +1576,7 @@
         },
         {
           "example": "{\"type\":\"object\"}",
-          "help_en": "Specify this field if the type is HTTP_TO_MCP",
+          "help_en": "This parameter is required when Type is HTTP_TO_MCP",
           "help_zh": "如果Type=HTTP_TO_MCP，填写该字段",
           "name": "swagger_config",
           "options": [
@@ -1528,7 +1594,7 @@
             "VIRTUAL"
           ],
           "example": "DIRECT_PROXY",
-          "help_en": "The type",
+          "help_en": "The type. Valid values: DIRECT_PROXY (direct proxy), HTTP_TO_MCP (HTTP to MCP), CODE_PACKAGE (code deployment), and VIRTUAL (virtual aggregation)",
           "help_zh": "类型",
           "name": "type",
           "options": [
@@ -1545,7 +1611,7 @@
                 "fields": [
                   {
                     "example": "mcp-server-source-1",
-                    "help_en": "Required for virtual MCP. The ID of the source MCP in the current workspace",
+                    "help_en": "The ID of the source MCP in the current workspace. This parameter is required for virtual MCP",
                     "help_zh": "虚拟 MCP 必填：当前工作空间的源 MCP ID",
                     "name": "mcp_server_id",
                     "options": [
@@ -1560,8 +1626,8 @@
                       "fields": [
                         {
                           "example": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-                          "help_en": "Required for virtual MCP. The definition digest obtained from the ListMcpTools operation or validation result of the source MCP. The client passes this value back as-is without calculating it. This value is used only as a baseline for manual update validation and does not freeze the runtime schema",
-                          "help_zh": "虚拟 MCP 必填：从源 MCP 的 ListMcpTools 或校验结果取得的定义摘要，客户端原样回传，不自行计算。仅用作手动更新校验基线，不冻结运行时 Schema",
+                          "help_en": "The SHA-256 definition digest returned by ListMcpTools or the verification result. This parameter is required for virtual MCP",
+                          "help_zh": "虚拟 MCP 必填：ListMcpTools 或校验结果返回的 SHA-256 定义摘要",
                           "name": "expected_digest",
                           "options": [
                             "--expected-digest"
@@ -1572,7 +1638,7 @@
                         },
                         {
                           "example": "get-current-time",
-                          "help_en": "Required for virtual MCP. The name of the source tool",
+                          "help_en": "The name of the source tool. This parameter is required for virtual MCP",
                           "help_zh": "虚拟 MCP 必填：源工具名称",
                           "name": "name",
                           "options": [
@@ -1585,7 +1651,7 @@
                       ],
                       "type": "object"
                     },
-                    "help_en": "Required for virtual MCP. The manually selected tools. Specify at least one tool for each source, and up to 100 tools in total across all sources",
+                    "help_en": "The manually selected tools. At least one tool is required for each source, and a maximum of 100 tools are allowed across all sources. This parameter is required for virtual MCP",
                     "help_zh": "虚拟 MCP 必填：手动选择的工具，每个源至少一个，全部源最多 100 个",
                     "name": "tools",
                     "options": [
@@ -1598,8 +1664,8 @@
                 ],
                 "type": "object"
               },
-              "help_en": "Required for virtual MCP. Specify 1 to 10 different source MCPs",
-              "help_zh": "虚拟 MCP 必填，填写 1 到 10 个不同的源 MCP",
+              "help_en": "The source MCPs selected for the virtual MCP",
+              "help_zh": "虚拟 MCP 选择的源 MCP",
               "name": "sources",
               "options": [
                 "--sources"
@@ -1609,7 +1675,7 @@
               "type": "array"
             }
           ],
-          "help_en": "The source and tool selection for a virtual MCP. This is used only when the type is VIRTUAL. The tool list can only be updated manually",
+          "help_en": "The source and tool selection for virtual MCP. This parameter is used only for the VIRTUAL type, and the tool list is updated only manually",
           "help_zh": "虚拟 MCP 的源和工具选择；仅 VIRTUAL 使用，工具列表仅手动更新",
           "name": "virtual_config",
           "options": [
@@ -1635,9 +1701,9 @@
     },
     {
       "example": "123e4567-e89b-12d3-a456-426614174000",
-      "help_en": "The reserved query request identifier. The current console backend does not read this parameter and does not provide idempotency guarantees for deduplication or restoring the original processing result based on this identifier",
+      "help_en": "The reserved query request identifier. The console backend does not read this parameter and does not provide idempotency guarantees for deduplication or restoring the original processing result based on this identifier",
       "help_zh": "预留 Query 请求标识，当前控制台后端不读取此参数，不提供按此标识去重或恢复原受理结果的幂等保证",
-      "importance_score": 0.5,
+      "importance_score": 1.0,
       "location": "query",
       "name": "client_token",
       "options": [
@@ -1675,7 +1741,7 @@
             "properties": {
               "addresses": {
                 "backendName": "addresses",
-                "description_en": "The list of MCP service addresses",
+                "description_en": "The list of MCP service addresses. This parameter is required when Type is DIRECT_PROXY or HTTP_TO_MCP. Do not specify this parameter when Type is CODE_PACKAGE or VIRTUAL",
                 "description_zh": "MCP 服务地址列表",
                 "itemName": "addresses",
                 "items": {
@@ -1692,7 +1758,7 @@
               },
               "appliedRevision": {
                 "backendName": "appliedRevision",
-                "description_en": "The applied revision",
+                "description_en": "The applied revision number",
                 "description_zh": "已生效修订号",
                 "example": "1",
                 "format": "int64",
@@ -1707,13 +1773,13 @@
                 "properties": {
                   "sources": {
                     "backendName": "sources",
-                    "description_en": "Required for virtual MCP. Specify 1 to 10 different source MCPs",
-                    "description_zh": "虚拟 MCP 必填，填写 1 到 10 个不同的源 MCP",
+                    "description_en": "The source MCPs selected for the virtual MCP",
+                    "description_zh": "虚拟 MCP 选择的源 MCP",
                     "items": {
                       "properties": {
                         "mcpServerId": {
                           "backendName": "mcpServerId",
-                          "description_en": "Required for virtual MCP. The ID of the source MCP in the current workspace",
+                          "description_en": "The ID of the source MCP in the current workspace. This parameter is required for virtual MCP",
                           "description_zh": "虚拟 MCP 必填：当前工作空间的源 MCP ID",
                           "example": "mcp-server-source-1",
                           "title_en": "虚拟 MCP 必填：当前工作空间的源 MCP ID",
@@ -1722,15 +1788,15 @@
                         },
                         "tools": {
                           "backendName": "tools",
-                          "description_en": "Required for virtual MCP. The manually selected tools. Specify at least one tool for each source, and up to 100 tools in total across all sources",
+                          "description_en": "The manually selected tools. At least one tool is required for each source, and a maximum of 100 tools are allowed across all sources. This parameter is required for virtual MCP",
                           "description_zh": "虚拟 MCP 必填：手动选择的工具，每个源至少一个，全部源最多 100 个",
                           "items": {
                             "properties": {
                               "expectedDigest": {
                                 "backendName": "expectedDigest",
                                 "descriptionEn": "Definition digest returned by ListMcpTools or validation.",
-                                "description_en": "Required for virtual MCP. The definition digest obtained from the ListMcpTools operation or validation result of the source MCP. The client passes this value back as-is without calculating it. This value is used only as a baseline for manual update validation and does not freeze the runtime schema",
-                                "description_zh": "虚拟 MCP 必填：从源 MCP 的 ListMcpTools 或校验结果取得的定义摘要，客户端原样回传，不自行计算。仅用作手动更新校验基线，不冻结运行时 Schema",
+                                "description_en": "The SHA-256 definition digest returned by ListMcpTools or the verification result. This parameter is required for virtual MCP",
+                                "description_zh": "虚拟 MCP 必填：ListMcpTools 或校验结果返回的 SHA-256 定义摘要",
                                 "example": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
                                 "title_en": "虚拟 MCP 必填：ListMcpTools 或校验结果返回的 SHA-256 定义摘要",
                                 "title_zh": "虚拟 MCP 必填：ListMcpTools 或校验结果返回的 SHA-256 定义摘要",
@@ -1739,7 +1805,7 @@
                               "name": {
                                 "backendName": "name",
                                 "descriptionEn": "Original tool name.",
-                                "description_en": "Required for virtual MCP. The name of the source tool",
+                                "description_en": "The name of the source tool. This parameter is required for virtual MCP",
                                 "description_zh": "虚拟 MCP 必填：源工具名称",
                                 "example": "get-current-time",
                                 "title_en": "虚拟 MCP 必填：源工具名称",
@@ -1767,17 +1833,30 @@
               },
               "auth": {
                 "backendName": "auth",
-                "description_en": "The backend authentication configuration. The enabled field indicates whether it is enabled. The directProxy field specifies custom authentication headers for the direct proxy. The httpToMcp field specifies the list of OpenAPI credentials for HTTP_TO_MCP",
+                "description_en": "The backend authentication configuration. enabled specifies whether it is enabled. directProxy is the custom authentication header for the direct proxy. httpToMcp is the list of OpenAPI credentials for HTTP_TO_MCP",
                 "description_zh": "后端认证配置。enabled 表示是否启用；directProxy 为直连代理自定义认证头；httpToMcp 为 HTTP_TO_MCP 的 OpenAPI 凭证列表",
                 "properties": {
+                  "authenticationType": {
+                    "backendName": "authenticationType",
+                    "description_en": "The direct authentication method",
+                    "description_zh": "直连认证方式",
+                    "enum": [
+                      "API_KEY",
+                      "OAUTH2"
+                    ],
+                    "example": "OAUTH2",
+                    "title_en": "直连认证方式",
+                    "title_zh": "直连认证方式",
+                    "type": "string"
+                  },
                   "codePackage": {
                     "backendName": "codePackage",
-                    "description_en": "The caller API key authentication configuration for the code package MCP",
+                    "description_en": "The API key authentication configuration for callers of the code deployment MCP",
                     "description_zh": "代码部署 MCP 的调用方 API Key 认证配置",
                     "properties": {
                       "apiKey": {
                         "backendName": "apiKey",
-                        "description_en": "The API key used to validate the MCP caller",
+                        "description_en": "The API key used to verify MCP callers",
                         "description_zh": "用于校验 MCP 调用方的 API Key",
                         "example": "REDACTED_API_KEY",
                         "sensitive": true,
@@ -1801,7 +1880,7 @@
                   },
                   "directProxy": {
                     "backendName": "directProxy",
-                    "description_en": "The authentication configuration for the direct proxy",
+                    "description_en": "The authentication configuration for direct proxy",
                     "description_zh": "直连代理认证配置",
                     "properties": {
                       "name": {
@@ -1890,7 +1969,7 @@
                         },
                         "type": {
                           "backendName": "type",
-                          "description_en": "The type",
+                          "description_en": "The type. Valid values: DIRECT_PROXY (direct proxy), HTTP_TO_MCP (HTTP to MCP), CODE_PACKAGE (code deployment), and VIRTUAL (virtual aggregation)",
                           "description_zh": "类型",
                           "enum": [
                             "basic",
@@ -1913,16 +1992,25 @@
                     "title_en": "HTTP 转 MCP 的后端认证配置列表",
                     "title_zh": "HTTP 转 MCP 的后端认证配置列表",
                     "type": "array"
+                  },
+                  "oauth2CredentialId": {
+                    "backendName": "oauth2CredentialId",
+                    "description_en": "The ID of the OAuth2 credential",
+                    "description_zh": "OAuth2 凭证 ID",
+                    "example": "cred-123456789d3c4efbbc7db5677856744a",
+                    "title_en": "OAuth2 凭证 ID",
+                    "title_zh": "OAuth2 凭证 ID",
+                    "type": "string"
                   }
                 },
-                "title_en": "认证配置。directProxy 用于直连后端；httpToMcp 用于 HTTP_TO_MCP 后端；codePackage 用于代码部署 MCP 的调用方 API Key 鉴权",
-                "title_zh": "认证配置。directProxy 用于直连后端；httpToMcp 用于 HTTP_TO_MCP 后端；codePackage 用于代码部署 MCP 的调用方 API Key 鉴权",
+                "title_en": "认证配置。直连后端使用 directProxy 或 OAuth2 凭证；httpToMcp 用于 HTTP_TO_MCP 后端；codePackage 用于代码部署 MCP 的调用方 API Key 鉴权",
+                "title_zh": "认证配置。直连后端使用 directProxy 或 OAuth2 凭证；httpToMcp 用于 HTTP_TO_MCP 后端；codePackage 用于代码部署 MCP 的调用方 API Key 鉴权",
                 "type": "object"
               },
               "backendMcpProtocol": {
                 "backendName": "backendMcpProtocol",
-                "description_en": "The saved legacy or modern backend policy. This policy is separate from the transport indicated by the protocol field and does not indicate verification. This field is not saved for newly created CODE_PACKAGE resources. For historical CODE_PACKAGE resources, the saved value does not control Function Compute session affinity or the gateway protocol. For the actual protocol, refer to OriginProbe.LastResult.ActualConfiguration.BackendMcpProtocol. This field returns null for historically unspecified values and HTTP_TO_MCP scenarios",
-                "description_zh": "已保存的 legacy 或 modern 后端策略，与 protocol 表示的 Transport 分开，不表示已验证。新建 CODE_PACKAGE 不保存该字段；历史 CODE_PACKAGE 已存值不控制 FC 会话亲和或网关协议，实际协议见 OriginProbe.LastResult.ActualConfiguration.BackendMcpProtocol。历史未指定值及 HTTP_TO_MCP 返回为空",
+                "description_en": "The backend MCP protocol policy",
+                "description_zh": "后端 MCP 协议策略",
                 "enum": [
                   "legacy",
                   "modern"
@@ -1938,7 +2026,7 @@
                 "description_zh": "自定义标签，支持多个",
                 "itemName": "customTags",
                 "items": {
-                  "description_en": "A single MCP custom tag",
+                  "description_en": "The MCP custom tag",
                   "description_zh": "单个 MCP 自定义标签",
                   "example": "知识库",
                   "title_en": "单个 MCP 自定义标签",
@@ -1957,13 +2045,13 @@
                   "accessControl": {
                     "backendName": "accessControl",
                     "deprecated": true,
-                    "description_en": "The MCP entry access control",
+                    "description_en": "The MCP ingress access control configuration",
                     "description_zh": "MCP 入口访问控制",
                     "properties": {
                       "credentialId": {
                         "backendName": "credentialId",
                         "deprecated": true,
-                        "description_en": "The AgentCore credential referenced when mode is CREDENTIAL",
+                        "description_en": "References an AgentCore credential when the mode is set to CREDENTIAL",
                         "description_zh": "mode 为 CREDENTIAL 时引用 AgentCore Credential",
                         "example": "credential-id",
                         "title_en": "访问凭证 ID（当前版本暂未开放，请勿传入）",
@@ -1973,7 +2061,7 @@
                       "enabled": {
                         "backendName": "enabled",
                         "deprecated": true,
-                        "description_en": "Specifies whether to enable entry access control",
+                        "description_en": "Specifies whether ingress access control is enabled",
                         "description_zh": "是否启用入口访问控制",
                         "title_en": "是否启用入口访问控制（当前版本暂未开放，请勿传入）",
                         "title_zh": "是否启用入口访问控制（当前版本暂未开放，请勿传入）",
@@ -1982,7 +2070,7 @@
                       "mode": {
                         "backendName": "mode",
                         "deprecated": true,
-                        "description_en": "The access control mode. ANONYMOUS indicates anonymous access, and CREDENTIAL indicates the use of AgentCore access credentials",
+                        "description_en": "ANONYMOUS indicates anonymous access, and CREDENTIAL indicates the use of AgentCore access credentials",
                         "description_zh": "ANONYMOUS 表示匿名访问，CREDENTIAL 表示使用 AgentCore 访问凭证",
                         "enum": [
                           "ANONYMOUS",
@@ -2009,7 +2097,7 @@
                     "properties": {
                       "authorizationEnabled": {
                         "backendName": "authorizationEnabled",
-                        "description_en": "Specifies whether to enable authorization",
+                        "description_en": "Specifies whether authorization is enabled",
                         "description_zh": "是否启用授权",
                         "title_en": "是否启用授权",
                         "title_zh": "是否启用授权",
@@ -2017,7 +2105,7 @@
                       },
                       "credentialProviderArn": {
                         "backendName": "credentialProviderArn",
-                        "description_en": "The ARN of the credential provider",
+                        "description_en": "The credential provider ARN",
                         "description_zh": "凭证提供者 ARN",
                         "example": "acs:agentidentity:cn-hangzhou:1234567890123456:provider/example",
                         "title_en": "凭证提供者 ARN",
@@ -2026,7 +2114,7 @@
                       },
                       "credentialProviderType": {
                         "backendName": "credentialProviderType",
-                        "description_en": "The type of the credential provider",
+                        "description_en": "The credential provider type",
                         "description_zh": "凭证提供者类型",
                         "enum": [
                           "oauth2",
@@ -2043,7 +2131,7 @@
                       },
                       "enabled": {
                         "backendName": "enabled",
-                        "description_en": "Specifies whether to enable Agent Identity",
+                        "description_en": "Specifies whether Agent Identity is enabled",
                         "description_zh": "是否启用 Agent Identity",
                         "title_en": "是否启用 Agent Identity",
                         "title_zh": "是否启用 Agent Identity",
@@ -2056,7 +2144,7 @@
                   },
                   "artifactType": {
                     "backendName": "artifactType",
-                    "description_en": "The artifact type. A value of Code indicates a ZIP code package, and a value of Container indicates a custom container",
+                    "description_en": "The artifact type. Code indicates a ZIP code package, and Container indicates a custom container",
                     "description_zh": "Code 表示 ZIP 代码包，Container 表示自定义容器",
                     "enum": [
                       "Code",
@@ -2091,7 +2179,7 @@
                         "description_en": "The complete startup command, passed sequentially by parameter boundaries. For example, when using supergateway to start a stdio MCP, pass supergateway, --stdio, the complete subcommand, and the remaining parameters",
                         "description_zh": "完整启动命令，按参数边界依次传入。例如使用 supergateway 启动 stdio MCP 时传入 supergateway、--stdio、完整子命令和其余参数",
                         "items": {
-                          "description_en": "The startup command or a single command parameter",
+                          "description_en": "The startup command or a single command argument",
                           "description_zh": "启动命令或单个命令参数",
                           "example": "python",
                           "title_en": "启动命令或单个命令参数",
@@ -2104,7 +2192,7 @@
                       },
                       "language": {
                         "backendName": "language",
-                        "description_en": "The runtime of the code package. Valid values: python3.13, nodejs22, and java17",
+                        "description_en": "The runtime environment for the code package: python3.13, nodejs22, or java17",
                         "description_zh": "代码包运行时：python3.13、nodejs22 或 java17",
                         "enum": [
                           "python3.13",
@@ -2123,8 +2211,8 @@
                       },
                       "ossBucketName": {
                         "backendName": "ossBucketName",
-                        "description_en": "The name of the OSS bucket that belongs to the current Alibaba Cloud account, is in the same region as the workspace, and starts with agentcore-. This matches the default oss:GetObject authorization scope of AliyunServiceRoleForAgentCore. This parameter must be provided in pairs with ossObjectName and is mutually exclusive with codePackageToken. Explicitly passing this parameter during an update triggers a new deployment generation. The original value is returned as is during a query, and the platform does not retain a copy",
-                        "description_zh": "当前阿里云账号下与工作空间同地域且以 agentcore- 开头的 OSS Bucket 名称（匹配 AliyunServiceRoleForAgentCore 默认 oss:GetObject 授权范围），需与 ossObjectName 成对提供，与 codePackageToken 互斥；更新时显式传入会触发新部署代次，查询时原样回显，平台不留存副本",
+                        "description_en": "The name of the self-managed OSS bucket",
+                        "description_zh": "客户自有 OSS Bucket 名称",
                         "example": "agentcore-my-bucket-hz",
                         "title_en": "客户自有 OSS Bucket 名称",
                         "title_zh": "客户自有 OSS Bucket 名称",
@@ -2132,8 +2220,8 @@
                       },
                       "ossObjectName": {
                         "backendName": "ossObjectName",
-                        "description_en": "The relative object key of the ZIP code package in the customer-owned same-region OSS bucket. The key must end with .zip and cannot start with / or . This parameter must be provided in pairs with ossBucketName. Explicitly passing this parameter during an update triggers a new deployment generation, and the original value is returned as is during a query",
-                        "description_zh": "客户自有同地域 OSS Bucket 中的 ZIP 代码包相对对象键（.zip 结尾，不以 / 或 \\ 开头），需与 ossBucketName 成对提供；更新时显式传入会触发新部署代次，查询时原样回显",
+                        "description_en": "The object key of the code package in the self-managed OSS bucket",
+                        "description_zh": "客户自有 OSS 代码包对象键",
                         "example": "mcp/releases/server-v1.zip",
                         "title_en": "客户自有 OSS 代码包对象键",
                         "title_zh": "客户自有 OSS 代码包对象键",
@@ -2163,7 +2251,7 @@
                         "description_en": "The startup command",
                         "description_zh": "启动命令",
                         "items": {
-                          "description_en": "The startup command or a single command parameter",
+                          "description_en": "The startup command or a single command argument",
                           "description_zh": "启动命令或单个命令参数",
                           "example": "python",
                           "title_en": "启动命令或单个命令参数",
@@ -2220,7 +2308,7 @@
                       },
                       "mcpRuntimeMode": {
                         "backendName": "mcpRuntimeMode",
-                        "description_en": "The MCP runtime mode. Custom containers must expose the standard MCP by themselves. Set the value to SELF_HOSTED",
+                        "description_en": "The MCP runtime mode for the custom container. Currently, the container must expose the standard MCP itself. Set the value to SELF_HOSTED",
                         "description_zh": "自定义容器当前需自行暴露标准 MCP，取值为 SELF_HOSTED",
                         "enum": [
                           "SELF_HOSTED"
@@ -2235,18 +2323,18 @@
                       },
                       "registryConfig": {
                         "backendName": "registryConfig",
-                        "description_en": "The custom image registry configuration. This parameter takes effect only when ImageRegistryType is set to CUSTOM. It is used to configure image pull authentication, TLS certificate verification, and the private network for image pulling",
-                        "description_zh": "仅 ImageRegistryType 为 CUSTOM 时生效，用于配置镜像拉取认证、TLS 证书校验和私网拉取网络",
+                        "description_en": "The configuration of the custom image registry",
+                        "description_zh": "自定义镜像仓库配置",
                         "properties": {
                           "authConfig": {
                             "backendName": "authConfig",
-                            "description_en": "The authentication configuration of the image registry. Specify this parameter when the image registry requires username and password authentication",
-                            "description_zh": "镜像仓库需要用户名密码认证时填写",
+                            "description_en": "The authentication configuration for the image registry",
+                            "description_zh": "镜像仓库认证配置",
                             "properties": {
                               "password": {
                                 "backendName": "password",
-                                "description_en": "The password for the image registry. The password is encrypted and stored on the server, and is not returned in query responses. If you omit this parameter during an update, the existing password is retained",
-                                "description_zh": "镜像仓库密码，由服务端加密保存，查询时不返回。更新时省略该字段保留已有密码",
+                                "description_en": "The password for the image registry",
+                                "description_zh": "镜像仓库密码",
                                 "example": "example-password",
                                 "sensitive": true,
                                 "title_en": "镜像仓库密码",
@@ -2269,13 +2357,13 @@
                           },
                           "certConfig": {
                             "backendName": "certConfig",
-                            "description_en": "The TLS certificate verification configuration of the image registry",
-                            "description_zh": "镜像仓库 TLS 证书校验配置",
+                            "description_en": "The certificate configuration for the image registry",
+                            "description_zh": "镜像仓库证书配置",
                             "properties": {
                               "insecure": {
                                 "backendName": "insecure",
-                                "description_en": "Specifies whether to skip the verification of the TLS certificate of the image registry. A value of true indicates that the verification is skipped. Default value: false",
-                                "description_zh": "true 表示不校验镜像仓库 TLS 证书，默认 false",
+                                "description_en": "Specifies whether to skip certificate verification",
+                                "description_zh": "是否跳过证书校验",
                                 "example": "false",
                                 "title_en": "是否跳过证书校验",
                                 "title_zh": "是否跳过证书校验",
@@ -2283,8 +2371,8 @@
                               },
                               "rootCaCertBase64": {
                                 "backendName": "rootCaCertBase64",
-                                "description_en": "The Base64-encoded root CA certificate of the image registry, which is used to verify self-signed certificates",
-                                "description_zh": "Base64 编码的镜像仓库根 CA 证书，用于校验自签证书",
+                                "description_en": "The root certificate",
+                                "description_zh": "根证书",
                                 "example": "LS0tLS1CRUdJTi...",
                                 "title_en": "根证书",
                                 "title_zh": "根证书",
@@ -2297,13 +2385,13 @@
                           },
                           "networkConfig": {
                             "backendName": "networkConfig",
-                            "description_en": "The network configuration for image pulling. Specify this parameter when the image registry is accessible only within a VPC. Function Compute pulls images through this network",
-                            "description_zh": "镜像仓库仅在 VPC 内可访问时填写，FC 通过该网络拉取镜像",
+                            "description_en": "The network configuration for pulling images",
+                            "description_zh": "镜像拉取网络配置",
                             "properties": {
                               "securityGroupId": {
                                 "backendName": "securityGroupId",
-                                "description_en": "The ID of the security group used to pull images",
-                                "description_zh": "拉取镜像使用的安全组 ID",
+                                "description_en": "The ID of the security group",
+                                "description_zh": "安全组 ID",
                                 "example": "sg-example",
                                 "title_en": "安全组 ID",
                                 "title_zh": "安全组 ID",
@@ -2311,8 +2399,8 @@
                               },
                               "vSwitchId": {
                                 "backendName": "vSwitchId",
-                                "description_en": "The ID of the vSwitch used to pull images",
-                                "description_zh": "拉取镜像使用的交换机 ID",
+                                "description_en": "The ID of the vSwitch",
+                                "description_zh": "交换机 ID",
                                 "example": "vsw-example",
                                 "title_en": "交换机 ID",
                                 "title_zh": "交换机 ID",
@@ -2320,8 +2408,8 @@
                               },
                               "vpcId": {
                                 "backendName": "vpcId",
-                                "description_en": "The ID of the VPC where the image registry resides",
-                                "description_zh": "镜像仓库所在 VPC ID",
+                                "description_en": "VPC ID",
+                                "description_zh": "VPC ID",
                                 "example": "vpc-example",
                                 "title_en": "VPC ID",
                                 "title_zh": "VPC ID",
@@ -2339,7 +2427,7 @@
                       },
                       "sourceType": {
                         "backendName": "sourceType",
-                        "description_en": "The source type of the container. This parameter is fixed to CONTAINER_IMAGE",
+                        "description_en": "The source type of the container. Currently fixed to CONTAINER_IMAGE",
                         "description_zh": "当前固定为 CONTAINER_IMAGE",
                         "enum": [
                           "CONTAINER_IMAGE"
@@ -2364,13 +2452,13 @@
                     "properties": {
                       "hooks": {
                         "backendName": "hooks",
-                        "description_en": "The list of hooks executed in array order, including PRE_LIST_TOOLS, PRE_CALL_TOOL, POST_LIST_TOOLS, and POST_CALL_TOOL hooks",
+                        "description_en": "Executes the PRE_LIST_TOOLS, PRE_CALL_TOOL, POST_LIST_TOOLS, and POST_CALL_TOOL hooks in the order they appear in the array",
                         "description_zh": "按数组顺序执行 PRE_LIST_TOOLS、PRE_CALL_TOOL、POST_LIST_TOOLS 和 POST_CALL_TOOL Hook",
                         "items": {
                           "properties": {
                             "apiVersion": {
                               "backendName": "apiVersion",
-                              "description_en": "The API version of the hook",
+                              "description_en": "The hook API version",
                               "description_zh": "Hook API 版本",
                               "example": "1.0",
                               "title_en": "Hook API 版本",
@@ -2379,7 +2467,7 @@
                             },
                             "description": {
                               "backendName": "description",
-                              "description_en": "The description of the hook",
+                              "description_en": "The hook description",
                               "description_zh": "Hook 描述",
                               "example": "记录 MCP 工具调用",
                               "title_en": "Hook 描述",
@@ -2388,7 +2476,7 @@
                             },
                             "enabled": {
                               "backendName": "enabled",
-                              "description_en": "Specifies whether to enable the hook",
+                              "description_en": "Specifies whether the hook is enabled",
                               "description_zh": "是否启用 Hook",
                               "title_en": "是否启用 Hook",
                               "title_zh": "是否启用 Hook",
@@ -2425,7 +2513,7 @@
                                 "type": "string"
                               },
                               "backendName": "headers",
-                              "description_en": "The request headers of the hook",
+                              "description_en": "The hook request headers",
                               "description_zh": "Hook 请求头",
                               "title_en": "Hook 请求头",
                               "title_zh": "Hook 请求头",
@@ -2443,7 +2531,7 @@
                             },
                             "url": {
                               "backendName": "url",
-                              "description_en": "The callback URL of the hook",
+                              "description_en": "The hook callback URL",
                               "description_zh": "Hook 回调地址",
                               "example": "https://example.com/mcp-hook",
                               "title_en": "Hook 回调地址",
@@ -2522,7 +2610,7 @@
                     "properties": {
                       "endpointPath": {
                         "backendName": "endpointPath",
-                        "description_en": "Example: /mcp or /sse",
+                        "description_en": "The endpoint path, such as /mcp or /sse",
                         "description_zh": "例如 /mcp 或 /sse",
                         "example": "/mcp",
                         "title_en": "MCP Endpoint 路径",
@@ -2531,7 +2619,7 @@
                       },
                       "sessionConcurrencyPerInstance": {
                         "backendName": "sessionConcurrencyPerInstance",
-                        "description_en": "Currently fixed at 1",
+                        "description_en": "The value is currently fixed at 1",
                         "description_zh": "当前固定为 1",
                         "example": "1",
                         "format": "int32",
@@ -2541,7 +2629,7 @@
                       },
                       "sessionIdleTimeoutSeconds": {
                         "backendName": "sessionIdleTimeoutSeconds",
-                        "description_en": "Unit: seconds. Default value: 1800",
+                        "description_en": "The unit is seconds. Default value: 1800",
                         "description_zh": "单位为秒，默认 1800",
                         "example": "1800",
                         "format": "int32",
@@ -2551,7 +2639,7 @@
                       },
                       "sessionMaxLifetimeSeconds": {
                         "backendName": "sessionMaxLifetimeSeconds",
-                        "description_en": "Unit: seconds. Default value: 21600",
+                        "description_en": "The unit is seconds. Default value: 21600",
                         "description_zh": "单位为秒，默认 21600",
                         "example": "21600",
                         "format": "int32",
@@ -2561,8 +2649,8 @@
                       },
                       "sessionMode": {
                         "backendName": "sessionMode",
-                        "description_en": "Applicable only to StreamableHTTP. The default value is STATEFUL when created. If omitted during an update, the original value is retained. STATELESS disables Function Compute session affinity, and the stdio gateway does not enable stateful mode. Native HTTP services must support stateless MCP themselves",
-                        "description_zh": "仅适用于 StreamableHTTP。创建时默认 STATEFUL，更新时省略表示保持原值。STATELESS 关闭 FC 会话亲和，且 stdio 网关不启用有状态模式；原生 HTTP 服务需自身支持无状态 MCP",
+                        "description_en": "The session mode",
+                        "description_zh": "会话模式",
                         "enum": [
                           "STATEFUL",
                           "STATELESS"
@@ -2584,7 +2672,7 @@
                     "properties": {
                       "groupId": {
                         "backendName": "groupId",
-                        "description_en": "The group ID",
+                        "description_en": "The user group ID",
                         "description_zh": "运行用户组 ID",
                         "example": "1000",
                         "format": "int32",
@@ -2594,7 +2682,7 @@
                       },
                       "mountPoints": {
                         "backendName": "mountPoints",
-                        "description_en": "The list of NAS mount targets",
+                        "description_en": "The list of NAS mount points",
                         "description_zh": "NAS 挂载点列表",
                         "items": {
                           "properties": {
@@ -2617,7 +2705,7 @@
                             },
                             "serverAddr": {
                               "backendName": "serverAddr",
-                              "description_en": "The service address of the NAS file system",
+                              "description_en": "The NAS server address",
                               "description_zh": "NAS 服务地址",
                               "example": "example.cn-hangzhou.nas.aliyuncs.com",
                               "title_en": "NAS 服务地址",
@@ -2684,7 +2772,7 @@
                         "description_en": "The list of vSwitch IDs",
                         "description_zh": "交换机 ID 列表",
                         "items": {
-                          "description_en": "The ID of a vSwitch",
+                          "description_en": "The vSwitch ID",
                           "description_zh": "单个交换机 ID",
                           "example": "vsw-example",
                           "title_en": "单个交换机 ID",
@@ -2697,7 +2785,7 @@
                       },
                       "vpcId": {
                         "backendName": "vpcId",
-                        "description_en": "The ID of the virtual private cloud (VPC)",
+                        "description_en": "The VPC ID",
                         "description_zh": "专有网络 VPC ID",
                         "example": "vpc-example",
                         "title_en": "专有网络 VPC ID",
@@ -2716,7 +2804,7 @@
                     "properties": {
                       "mountPoints": {
                         "backendName": "mountPoints",
-                        "description_en": "The list of OSS mount targets",
+                        "description_en": "The list of OSS mount points",
                         "description_zh": "OSS 挂载点列表",
                         "items": {
                           "properties": {
@@ -2740,7 +2828,7 @@
                             },
                             "endpoint": {
                               "backendName": "endpoint",
-                              "description_en": "The endpoint of the OSS service",
+                              "description_en": "The OSS endpoint",
                               "description_zh": "OSS 服务访问端点",
                               "example": "https://oss-cn-hangzhou.aliyuncs.com",
                               "title_en": "OSS 服务访问端点",
@@ -2758,7 +2846,7 @@
                             },
                             "readOnly": {
                               "backendName": "readOnly",
-                              "description_en": "Specifies whether the mount target is read-only",
+                              "description_en": "Specifies whether the mount point is read-only",
                               "description_zh": "是否只读",
                               "title_en": "是否只读",
                               "title_zh": "是否只读",
@@ -2778,12 +2866,12 @@
                   },
                   "parameterTransformConfiguration": {
                     "backendName": "parameterTransformConfiguration",
-                    "description_en": "The configuration for parameter transformation and result augmentation",
+                    "description_en": "The parameter transformation and result enhancement configuration",
                     "description_zh": "参数转换和结果增强配置",
                     "properties": {
                       "enabled": {
                         "backendName": "enabled",
-                        "description_en": "Specifies whether to enable parameter transformation and result augmentation",
+                        "description_en": "Specifies whether parameter transformation and result enhancement are enabled",
                         "description_zh": "是否启用参数转换和结果增强",
                         "title_en": "是否启用参数转换和结果增强",
                         "title_zh": "是否启用参数转换和结果增强",
@@ -2791,7 +2879,7 @@
                       },
                       "ruleSetId": {
                         "backendName": "ruleSetId",
-                        "description_en": "The reference to the reserved parameter transformation and result augmentation rule set",
+                        "description_en": "The reserved reference for the parameter transformation and result enhancement rule set",
                         "description_zh": "预留的参数转换和结果增强规则集引用",
                         "example": "rules-1",
                         "title_en": "转换规则集 ID",
@@ -2800,7 +2888,7 @@
                       },
                       "version": {
                         "backendName": "version",
-                        "description_en": "The version of the transformation rule",
+                        "description_en": "The transformation rule version",
                         "description_zh": "转换规则版本",
                         "example": "1.0",
                         "title_en": "转换规则版本",
@@ -2819,7 +2907,7 @@
                     "properties": {
                       "enabled": {
                         "backendName": "enabled",
-                        "description_en": "Specifies whether to enable the MCP proxy",
+                        "description_en": "Specifies whether the MCP proxy is enabled",
                         "description_zh": "是否启用 MCP 代理",
                         "title_en": "是否启用 MCP 代理",
                         "title_zh": "是否启用 MCP 代理",
@@ -2837,7 +2925,7 @@
                     "properties": {
                       "cpu": {
                         "backendName": "cpu",
-                        "description_en": "The CPU specification. Unit: cores. Default value: 0.25",
+                        "description_en": "The CPU specification, in cores. Default value: 0.25",
                         "description_zh": "单位为核，默认 0.25",
                         "example": "0.25",
                         "format": "double",
@@ -2847,7 +2935,7 @@
                       },
                       "diskSize": {
                         "backendName": "diskSize",
-                        "description_en": "The size of the ephemeral disk. Unit: MB. Valid values: 512 and 10240",
+                        "description_en": "The size of the ephemeral disk, in MB. Valid values: 512 and 10240",
                         "description_zh": "单位为 MB，支持 512 或 10240",
                         "example": "512",
                         "format": "int32",
@@ -2882,7 +2970,7 @@
                       },
                       "instanceConcurrency": {
                         "backendName": "instanceConcurrency",
-                        "description_en": "The maximum number of concurrent requests per instance. Default value: 200",
+                        "description_en": "Default value: 200",
                         "description_zh": "默认 200",
                         "example": "200",
                         "format": "int32",
@@ -2892,7 +2980,7 @@
                       },
                       "memory": {
                         "backendName": "memory",
-                        "description_en": "The memory specification. Unit: MB. Default value: 512",
+                        "description_en": "The memory specification, in MB. Default value: 512",
                         "description_zh": "单位为 MB，默认 512",
                         "example": "512",
                         "format": "int32",
@@ -2912,7 +3000,7 @@
                       },
                       "timeout": {
                         "backendName": "timeout",
-                        "description_en": "The timeout period of the function. Unit: seconds. Default value: 300",
+                        "description_en": "The timeout period for the function, in seconds. Default value: 300",
                         "description_zh": "单位为秒，默认 300",
                         "example": "300",
                         "format": "int32",
@@ -2941,7 +3029,7 @@
               },
               "endpoint": {
                 "backendName": "endpoint",
-                "description_en": "The MCP endpoint that can be invoked by users or agents. This field is empty before deployment is complete",
+                "description_en": "The MCP endpoint that can be invoked by users or agents. This field is empty before the deployment is complete",
                 "description_zh": "可供用户或 Agent 调用的 MCP Endpoint。部署完成前为空",
                 "example": "https://example.com/mcp",
                 "title_en": "可供用户或 Agent 调用的 MCP Endpoint。部署完成前为空。",
@@ -2950,12 +3038,40 @@
               },
               "functionName": {
                 "backendName": "functionName",
-                "description_en": "The name of the Function Compute function corresponding to the CODE_PACKAGE MCP. This field is empty before deployment is complete or for other types",
+                "description_en": "The Function Compute function name corresponding to the CODE_PACKAGE MCP. This field is empty before the deployment is complete and is empty for other types",
                 "description_zh": "CODE_PACKAGE MCP 对应的函数计算函数名称。部署完成前为空，其他类型为空",
                 "example": "agentcore-mcp-example",
                 "title_en": "CODE_PACKAGE MCP 对应的函数计算函数名称。部署完成前为空，其他类型为空。",
                 "title_zh": "CODE_PACKAGE MCP 对应的函数计算函数名称。部署完成前为空，其他类型为空。",
                 "type": "string"
+              },
+              "headerPassthrough": {
+                "backendName": "headerPassthrough",
+                "description_en": "The header passthrough configuration for direct MCP",
+                "description_zh": "直连 MCP 的 Header 透传",
+                "properties": {
+                  "enabled": {
+                    "backendName": "enabled",
+                    "description_en": "Specifies whether to enable request header passthrough for direct MCP. A value of true indicates that the request headers specified in headerNames are passed through. A value of false indicates that passthrough is disabled. This switch is independent of the backend authentication switch",
+                    "description_zh": "是否开启直连 MCP 的请求头透传。true 表示透传 headerNames 中指定的请求头，false 表示关闭透传。该开关与后端认证开关相互独立",
+                    "type": "boolean"
+                  },
+                  "headerNames": {
+                    "backendName": "headerNames",
+                    "description_en": "The names of the headers to be passed through",
+                    "description_zh": "透传的 Header 名称",
+                    "items": {
+                      "example": "X-Request-Id",
+                      "type": "string"
+                    },
+                    "title_en": "透传的 Header 名称",
+                    "title_zh": "透传的 Header 名称",
+                    "type": "array"
+                  }
+                },
+                "title_en": "直连 MCP 的 Header 透传",
+                "title_zh": "直连 MCP 的 Header 透传",
+                "type": "object"
               },
               "marketSource": {
                 "backendName": "marketSource",
@@ -2964,7 +3080,7 @@
                 "properties": {
                   "marketItemId": {
                     "backendName": "marketItemId",
-                    "description_en": "The MCP marketplace template ID",
+                    "description_en": "The ID of the MCP marketplace template",
                     "description_zh": "MCP 市场模板 ID",
                     "example": "market-1",
                     "title_en": "MCP 市场模板 ID",
@@ -3005,7 +3121,7 @@
               },
               "officialTag": {
                 "backendName": "officialTag",
-                "description_en": "The official purpose tag managed by the server",
+                "description_en": "The official usage tag, which is managed by the server",
                 "description_zh": "官方用途标签，由服务端管理",
                 "example": "KNOWLEDGE_BASE",
                 "title_en": "官方用途标签，由服务端管理",
@@ -3014,18 +3130,18 @@
               },
               "operation": {
                 "backendName": "operation",
-                "description_en": "The read-only progress that reuses an existing deployment task. This field does not change the primary status of the resource and is empty if no historical operation information is available",
-                "description_zh": "复用现有发布任务的只读进度；不改变资源主状态，历史无操作信息时为空",
+                "description_en": "The publish operation progress",
+                "description_zh": "发布操作进度",
                 "properties": {
                   "error": {
                     "backendName": "error",
-                    "description_en": "The sanitized error for the current deployment operation. This field indicates failures in the gateway or production pipeline after the origin server validation passes",
-                    "description_zh": "当前发布操作的脱敏错误；源站通过后的网关或正式链路失败由本字段表达",
+                    "description_en": "The deployment error",
+                    "description_zh": "发布错误",
                     "properties": {
                       "code": {
                         "backendName": "code",
-                        "description_en": "The bounded diagnostic code. Only bounded diagnostic codes are returned, and the original error body from the origin is not returned",
-                        "description_zh": "仅返回有界诊断码，不返回源站原始错误正文",
+                        "description_en": "The diagnostic error code",
+                        "description_zh": "诊断错误码",
                         "example": "PROBE_TIMEOUT",
                         "title_en": "诊断错误码",
                         "title_zh": "诊断错误码",
@@ -3033,8 +3149,8 @@
                       },
                       "message": {
                         "backendName": "message",
-                        "description_en": "The necessary diagnostics that are trimmed and desensitized. This message does not contain credentials or original responses",
-                        "description_zh": "经过裁剪和脱敏的必要诊断，不包含凭据或原始响应",
+                        "description_en": "The diagnostic message",
+                        "description_zh": "诊断信息",
                         "example": "The probe deadline was exceeded.",
                         "title_en": "诊断信息",
                         "title_zh": "诊断信息",
@@ -3042,16 +3158,16 @@
                       },
                       "retryable": {
                         "backendName": "retryable",
-                        "description_en": "Indicates whether the operation is suitable for retry based on a restricted policy. This field does not trigger automatic retries",
-                        "description_zh": "表示是否适合按受限策略重试，不触发自动重试",
+                        "description_en": "Indicates whether it is retryable",
+                        "description_zh": "是否可重试",
                         "title_en": "是否可重试",
                         "title_zh": "是否可重试",
                         "type": "boolean"
                       },
                       "source": {
                         "backendName": "source",
-                        "description_en": "The source of the error. Valid values: MAGIC, ROUTER, NETWORK, ORIGIN, and UNKNOWN. The value is determined only based on actual evidence",
-                        "description_zh": "MAGIC、ROUTER、NETWORK、ORIGIN 或 UNKNOWN；仅按实际证据判断",
+                        "description_en": "The error source",
+                        "description_zh": "错误来源",
                         "example": "UNKNOWN",
                         "title_en": "错误来源",
                         "title_zh": "错误来源",
@@ -3059,8 +3175,8 @@
                       },
                       "stage": {
                         "backendName": "stage",
-                        "description_en": "The detection or deployment stage where the error occurred",
-                        "description_zh": "发生错误的检测或发布阶段",
+                        "description_en": "The error stage",
+                        "description_zh": "错误阶段",
                         "example": "INITIALIZE",
                         "title_en": "错误阶段",
                         "title_zh": "错误阶段",
@@ -3073,8 +3189,8 @@
                   },
                   "operationId": {
                     "backendName": "operationId",
-                    "description_en": "The identifier of the current or most recent deployment operation",
-                    "description_zh": "当前或最近一次发布操作的标识",
+                    "description_en": "The deployment operation ID",
+                    "description_zh": "发布操作 ID",
                     "example": "3541f1af-87cc-45d1-a28e-94ec5633b931",
                     "title_en": "发布操作 ID",
                     "title_zh": "发布操作 ID",
@@ -3082,8 +3198,8 @@
                   },
                   "stage": {
                     "backendName": "stage",
-                    "description_en": "The deployment stage. Valid values: compute deployment, origin verification, summary saving, gateway deployment, ingress credential synchronization, formal link verification, and deployment submission. Old tasks retain their original stage semantics",
-                    "description_zh": "计算部署、源站校验、摘要保存、网关发布、入口凭据同步、正式链路验证或部署提交；旧任务保留其原阶段语义",
+                    "description_en": "The deployment stage",
+                    "description_zh": "发布阶段",
                     "example": "VALIDATE_ORIGIN",
                     "title_en": "发布阶段",
                     "title_zh": "发布阶段",
@@ -3091,8 +3207,8 @@
                   },
                   "status": {
                     "backendName": "status",
-                    "description_en": "The status of the operation. Valid values: PENDING, RUNNING, SUCCEEDED, and FAILED",
-                    "description_zh": "PENDING、RUNNING、SUCCEEDED 或 FAILED",
+                    "description_en": "The operation status",
+                    "description_zh": "操作状态",
                     "example": "RUNNING",
                     "title_en": "操作状态",
                     "title_zh": "操作状态",
@@ -3100,8 +3216,8 @@
                   },
                   "type": {
                     "backendName": "type",
-                    "description_en": "The type of the operation. The current valid value is PUBLISH",
-                    "description_zh": "当前为 PUBLISH",
+                    "description_en": "The operation type",
+                    "description_zh": "操作类型",
                     "example": "PUBLISH",
                     "title_en": "操作类型",
                     "title_zh": "操作类型",
@@ -3109,8 +3225,8 @@
                   },
                   "updatedAt": {
                     "backendName": "updatedAt",
-                    "description_en": "The time in ISO 8601 UTC format",
-                    "description_zh": "ISO 8601 UTC 时间",
+                    "description_en": "The operation update time",
+                    "description_zh": "操作更新时间",
                     "example": "2026-11-19T08:30:00Z",
                     "title_en": "操作更新时间",
                     "title_zh": "操作更新时间",
@@ -3123,8 +3239,8 @@
               },
               "operationTaskId": {
                 "backendName": "operationTaskId",
-                "description_en": "The ID of the most recent virtual MCP publish task, which can be used to query and locate asynchronous publish results",
-                "description_zh": "最近一次虚拟 MCP 发布任务 ID，可用于查询和定位异步发布结果",
+                "description_en": "The publish task ID",
+                "description_zh": "发布任务 ID",
                 "example": "task-1234567890",
                 "title_en": "发布任务 ID",
                 "title_zh": "发布任务 ID",
@@ -3132,23 +3248,23 @@
               },
               "originProbe": {
                 "backendName": "originProbe",
-                "description_en": "The minimal origin verification summary of the most recent task, returned only for code deployments. This field is empty for direct connections and HTTP-to-MCP scenarios. Querying this field does not trigger probing",
-                "description_zh": "仅代码部署返回最近一次任务的最小源站校验摘要；直连和 HTTP 转 MCP 为空，查询不触发探测",
+                "description_en": "The origin server probe summary",
+                "description_zh": "源站校验摘要",
                 "properties": {
                   "lastResult": {
                     "backendName": "lastResult",
-                    "description_en": "The result returned only for CODE_PACKAGE resources. This field is cleared when a new task starts and is empty if no verification has been performed or if an old task did not perform verification. If a subsequent deployment fails, this summary is retained, but it does not indicate real-time health or the active version status",
-                    "description_zh": "仅 CODE_PACKAGE 返回。新任务开始时清空，尚未校验或旧任务未执行校验时为空；后续发布失败保留本次摘要，不表示实时健康或生效版本状态",
+                    "description_en": "The latest origin server probe summary",
+                    "description_zh": "最近一次源站校验摘要",
                     "properties": {
                       "actualConfiguration": {
                         "backendName": "actualConfiguration",
-                        "description_en": "The actual configuration confirmed by evidence in the current verification. This field is empty if no confirmed information is available and is not inferred from the expected configuration",
-                        "description_zh": "本次有证据确认的实际配置；无已确认信息时为空，不从期望配置推断",
+                        "description_en": "The actual protocol combination",
+                        "description_zh": "实际协议组合",
                         "properties": {
                           "backendMcpProtocol": {
                             "backendName": "backendMcpProtocol",
-                            "description_en": "The verified legacy or modern backend MCP protocol policy. This field is empty if the policy is not confirmed",
-                            "description_zh": "已验证的 legacy 或 modern；未确认时为空",
+                            "description_en": "The actual backend MCP protocol policy",
+                            "description_zh": "实际后端 MCP 协议策略",
                             "example": "modern",
                             "title_en": "实际后端 MCP 协议策略",
                             "title_zh": "实际后端 MCP 协议策略",
@@ -3156,8 +3272,8 @@
                           },
                           "protocol": {
                             "backendName": "protocol",
-                            "description_en": "The verified SSE or StreamableHTTP transport. This field is empty if the transport is not confirmed",
-                            "description_zh": "已验证的 SSE 或 StreamableHTTP；未确认时为空",
+                            "description_en": "The actual MCP transport",
+                            "description_zh": "实际 MCP Transport",
                             "example": "StreamableHTTP",
                             "title_en": "实际 MCP Transport",
                             "title_zh": "实际 MCP Transport",
@@ -3165,8 +3281,8 @@
                           },
                           "protocolVersion": {
                             "backendName": "protocolVersion",
-                            "description_en": "The actual date version negotiated or selected and verified. This field is empty if the version is not confirmed",
-                            "description_zh": "实际协商或选择并验证的日期版本，未确认时为空",
+                            "description_en": "The actual MCP protocol version",
+                            "description_zh": "实际 MCP 协议版本",
                             "example": "2025-03-26",
                             "title_en": "实际 MCP 协议版本",
                             "title_zh": "实际 MCP 协议版本",
@@ -3174,8 +3290,8 @@
                           },
                           "sessionMode": {
                             "backendName": "sessionMode",
-                            "description_en": "The actual session mode. Valid values: STATEFUL, STATELESS, and NOT_APPLICABLE. This field is empty if the mode is not confirmed",
-                            "description_zh": "STATEFUL、STATELESS 或 NOT_APPLICABLE；未确认时为空",
+                            "description_en": "The actual session mode",
+                            "description_zh": "实际会话模式",
                             "example": "STATELESS",
                             "title_en": "实际会话模式",
                             "title_zh": "实际会话模式",
@@ -3188,13 +3304,13 @@
                       },
                       "error": {
                         "backendName": "error",
-                        "description_en": "The verification error. This field is empty if the verification is successful. It saves only the desensitized diagnostics required for the current verification",
-                        "description_zh": "成功时为空；仅保存本次校验所需的脱敏诊断",
+                        "description_en": "The probe error",
+                        "description_zh": "校验错误",
                         "properties": {
                           "code": {
                             "backendName": "code",
-                            "description_en": "The bounded diagnostic code. Only bounded diagnostic codes are returned, and the original error body from the origin is not returned",
-                            "description_zh": "仅返回有界诊断码，不返回源站原始错误正文",
+                            "description_en": "The diagnostic error code",
+                            "description_zh": "诊断错误码",
                             "example": "PROBE_TIMEOUT",
                             "title_en": "诊断错误码",
                             "title_zh": "诊断错误码",
@@ -3202,8 +3318,8 @@
                           },
                           "message": {
                             "backendName": "message",
-                            "description_en": "The necessary diagnostics that are trimmed and desensitized. This message does not contain credentials or original responses",
-                            "description_zh": "经过裁剪和脱敏的必要诊断，不包含凭据或原始响应",
+                            "description_en": "The diagnostic message",
+                            "description_zh": "诊断信息",
                             "example": "The probe deadline was exceeded.",
                             "title_en": "诊断信息",
                             "title_zh": "诊断信息",
@@ -3211,16 +3327,16 @@
                           },
                           "retryable": {
                             "backendName": "retryable",
-                            "description_en": "Indicates whether the operation is suitable for retry based on a restricted policy. This field does not trigger automatic retries",
-                            "description_zh": "表示是否适合按受限策略重试，不触发自动重试",
+                            "description_en": "Indicates whether it is retryable",
+                            "description_zh": "是否可重试",
                             "title_en": "是否可重试",
                             "title_zh": "是否可重试",
                             "type": "boolean"
                           },
                           "source": {
                             "backendName": "source",
-                            "description_en": "The source of the error. Valid values: MAGIC, ROUTER, NETWORK, ORIGIN, and UNKNOWN. The value is determined only based on actual evidence",
-                            "description_zh": "MAGIC、ROUTER、NETWORK、ORIGIN 或 UNKNOWN；仅按实际证据判断",
+                            "description_en": "The error source",
+                            "description_zh": "错误来源",
                             "example": "UNKNOWN",
                             "title_en": "错误来源",
                             "title_zh": "错误来源",
@@ -3228,8 +3344,8 @@
                           },
                           "stage": {
                             "backendName": "stage",
-                            "description_en": "The detection or deployment stage where the error occurred",
-                            "description_zh": "发生错误的检测或发布阶段",
+                            "description_en": "The error stage",
+                            "description_zh": "错误阶段",
                             "example": "INITIALIZE",
                             "title_en": "错误阶段",
                             "title_zh": "错误阶段",
@@ -3242,8 +3358,8 @@
                       },
                       "probedAt": {
                         "backendName": "probedAt",
-                        "description_en": "The time of the current origin verification, in ISO 8601 UTC format",
-                        "description_zh": "本次源站校验时间，ISO 8601 UTC",
+                        "description_en": "The probe time",
+                        "description_zh": "校验时间",
                         "example": "2026-11-19T08:30:00Z",
                         "title_en": "校验时间",
                         "title_zh": "校验时间",
@@ -3251,8 +3367,8 @@
                       },
                       "stage": {
                         "backendName": "stage",
-                        "description_en": "The verification stage. Valid values: CONNECT, DISCOVER, INITIALIZE, SESSION_CHECK, CLEANUP, and COMPLETE",
-                        "description_zh": "CONNECT、DISCOVER、INITIALIZE、SESSION_CHECK、CLEANUP 或 COMPLETE",
+                        "description_en": "The probe stage",
+                        "description_zh": "校验阶段",
                         "example": "COMPLETE",
                         "title_en": "校验阶段",
                         "title_zh": "校验阶段",
@@ -3260,8 +3376,8 @@
                       },
                       "status": {
                         "backendName": "status",
-                        "description_en": "The verification result. Valid values: SUCCESS and FAILED. A value of SUCCESS indicates that the protocol and applicable session checks have passed. Not declaring any capabilities does not affect the passing status",
-                        "description_zh": "SUCCESS 或 FAILED。协议及适用会话检查通过即为 SUCCESS，未声明任何能力不影响通过",
+                        "description_en": "The probe result",
+                        "description_zh": "校验结果",
                         "example": "SUCCESS",
                         "title_en": "校验结果",
                         "title_zh": "校验结果",
@@ -3279,8 +3395,8 @@
               },
               "originProtocolVersion": {
                 "backendName": "originProtocolVersion",
-                "description_en": "The optional saved display metadata for the origin MCP protocol date, in YYYY-MM-DD format. You can specify this field during creation and modify it during updates. If omitted during an update, the current value is retained. This field is used only for saving and displaying information. It is not a software version, does not restrict the external gateway protocol, does not control backend requests, and does not indicate that real-time verification has passed. This field returns null if it is omitted during creation and never updated, missing historically, or used in HTTP_TO_MCP scenarios. No default value is provided",
-                "description_zh": "可选的已保存源站 MCP 协议日期展示元信息，格式为 YYYY-MM-DD。创建时可填写，更新时可修改，更新省略时保留当前值。仅保存和展示信息，不是软件版本，不限制网关对外协议，不控制后端请求，也不表示实时验证通过。创建省略且未更新、历史缺失或 HTTP_TO_MCP 时返回 null，无默认值",
+                "description_en": "The origin server MCP protocol date version",
+                "description_zh": "源站 MCP 协议日期版本",
                 "example": "2025-03-26",
                 "title_en": "源站 MCP 协议日期版本",
                 "title_zh": "源站 MCP 协议日期版本",
@@ -3288,7 +3404,7 @@
               },
               "permissionMode": {
                 "backendName": "permissionMode",
-                "description_en": "The access permission mode. PUBLIC indicates public access, and CONTROLLED indicates that access is controlled based on permission rules",
+                "description_en": "PUBLIC indicates public access. CONTROLLED indicates that access is controlled based on permission rules",
                 "description_zh": "PUBLIC 表示公开访问；CONTROLLED 表示根据权限规则控制访问",
                 "enum": [
                   "PUBLIC",
@@ -3314,8 +3430,8 @@
               },
               "resolvedImageUri": {
                 "backendName": "resolvedImageUri",
-                "description_en": "Read-only. Records the image URI and digest read from Function Compute for the current active deployment. The deployment still uses the tag in deploymentConfig.containerConfiguration.image. This field is not used as a deployment input parameter. It is empty when the deployment is not yet active or the image digest is not obtained",
-                "description_zh": "只读，记录当前生效部署从 FC 读取的镜像地址及 Digest。部署仍使用 deploymentConfig.containerConfiguration.image 中的 Tag；该字段不作为部署入参。部署尚未生效或未取得镜像摘要时为空",
+                "description_en": "The immutable address of the currently active image",
+                "description_zh": "当前生效镜像的不可变地址",
                 "example": "registry.example.com/mcp@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
                 "title_en": "当前生效镜像的不可变地址",
                 "title_zh": "当前生效镜像的不可变地址",
@@ -3323,7 +3439,7 @@
               },
               "revision": {
                 "backendName": "revision",
-                "description_en": "The target revision",
+                "description_en": "The target revision number",
                 "description_zh": "目标修订号",
                 "example": "1",
                 "format": "int64",
@@ -3375,8 +3491,8 @@
               },
               "statusReasonCode": {
                 "backendName": "statusReasonCode",
-                "description_en": "The security reason code for the virtual MCP publish failure",
-                "description_zh": "虚拟 MCP 发布失败的安全原因码",
+                "description_en": "The publish failure reason code",
+                "description_zh": "发布失败原因码",
                 "example": "PublishFailed",
                 "title_en": "发布失败原因码",
                 "title_zh": "发布失败原因码",
@@ -3393,7 +3509,7 @@
               },
               "template": {
                 "backendName": "template",
-                "description_en": "The template version and input schema bound to the MCP",
+                "description_en": "The bound template version and input schema of the MCP",
                 "description_zh": "MCP 绑定的模板版本及输入 Schema",
                 "properties": {
                   "appliedTemplateVersion": {
@@ -3416,7 +3532,7 @@
                   },
                   "schemaVersion": {
                     "backendName": "schemaVersion",
-                    "description_en": "The template schema version",
+                    "description_en": "The schema version of the template",
                     "description_zh": "模板 Schema 版本",
                     "example": "1.0",
                     "title_en": "模板 Schema 版本",
@@ -3425,7 +3541,7 @@
                   },
                   "templateInputSchema": {
                     "backendName": "inputSchema",
-                    "description_en": "The template input schema, represented as a JSON Schema string",
+                    "description_en": "The input schema of the template, represented as a JSON Schema string",
                     "description_zh": "模板输入 Schema，采用 JSON Schema 字符串表示",
                     "example": "{\"type\":\"object\",\"properties\":{\"addresses\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}}}}",
                     "title_en": "模板输入 Schema，采用 JSON Schema 字符串表示",
@@ -3434,7 +3550,7 @@
                   },
                   "updateAvailable": {
                     "backendName": "updateAvailable",
-                    "description_en": "Indicates whether an updated template version is available",
+                    "description_en": "Specifies whether an updated template version is available",
                     "description_zh": "是否有可更新的模板版本",
                     "title_en": "是否有可更新的模板版本",
                     "title_zh": "是否有可更新的模板版本",
@@ -3457,7 +3573,7 @@
               },
               "type": {
                 "backendName": "type",
-                "description_en": "The type",
+                "description_en": "The type. Valid values: DIRECT_PROXY (direct proxy), HTTP_TO_MCP (HTTP to MCP), CODE_PACKAGE (code deployment), and VIRTUAL (virtual aggregation)",
                 "description_zh": "类型",
                 "example": "file",
                 "title_en": "MCP 类型：DIRECT_PROXY（直连代理）、HTTP_TO_MCP（HTTP 转 MCP）、CODE_PACKAGE（代码部署）或 VIRTUAL（虚拟聚合）",
@@ -3466,7 +3582,7 @@
               },
               "usageActive": {
                 "backendName": "usageActive",
-                "description_en": "Indicates whether the MCP is still subject to the usage constraints of the official template",
+                "description_en": "Specifies whether the MCP is still subject to the usage constraints of the official template",
                 "description_zh": "MCP 是否仍受官方模板的用途约束",
                 "title_en": "MCP 是否仍受官方模板的用途约束",
                 "title_zh": "MCP 是否仍受官方模板的用途约束",
@@ -3479,13 +3595,13 @@
                 "properties": {
                   "sources": {
                     "backendName": "sources",
-                    "description_en": "Required for virtual MCP. Specify 1 to 10 different source MCPs",
-                    "description_zh": "虚拟 MCP 必填，填写 1 到 10 个不同的源 MCP",
+                    "description_en": "The source MCPs selected for the virtual MCP",
+                    "description_zh": "虚拟 MCP 选择的源 MCP",
                     "items": {
                       "properties": {
                         "mcpServerId": {
                           "backendName": "mcpServerId",
-                          "description_en": "Required for virtual MCP. The ID of the source MCP in the current workspace",
+                          "description_en": "The ID of the source MCP in the current workspace. This parameter is required for virtual MCP",
                           "description_zh": "虚拟 MCP 必填：当前工作空间的源 MCP ID",
                           "example": "mcp-server-source-1",
                           "title_en": "虚拟 MCP 必填：当前工作空间的源 MCP ID",
@@ -3494,15 +3610,15 @@
                         },
                         "tools": {
                           "backendName": "tools",
-                          "description_en": "Required for virtual MCP. The manually selected tools. Specify at least one tool for each source, and up to 100 tools in total across all sources",
+                          "description_en": "The manually selected tools. At least one tool is required for each source, and a maximum of 100 tools are allowed across all sources. This parameter is required for virtual MCP",
                           "description_zh": "虚拟 MCP 必填：手动选择的工具，每个源至少一个，全部源最多 100 个",
                           "items": {
                             "properties": {
                               "expectedDigest": {
                                 "backendName": "expectedDigest",
                                 "descriptionEn": "Definition digest returned by ListMcpTools or validation.",
-                                "description_en": "Required for virtual MCP. The definition digest obtained from the ListMcpTools operation or validation result of the source MCP. The client passes this value back as-is without calculating it. This value is used only as a baseline for manual update validation and does not freeze the runtime schema",
-                                "description_zh": "虚拟 MCP 必填：从源 MCP 的 ListMcpTools 或校验结果取得的定义摘要，客户端原样回传，不自行计算。仅用作手动更新校验基线，不冻结运行时 Schema",
+                                "description_en": "The SHA-256 definition digest returned by ListMcpTools or the verification result. This parameter is required for virtual MCP",
+                                "description_zh": "虚拟 MCP 必填：ListMcpTools 或校验结果返回的 SHA-256 定义摘要",
                                 "example": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
                                 "title_en": "虚拟 MCP 必填：ListMcpTools 或校验结果返回的 SHA-256 定义摘要",
                                 "title_zh": "虚拟 MCP 必填：ListMcpTools 或校验结果返回的 SHA-256 定义摘要",
@@ -3511,7 +3627,7 @@
                               "name": {
                                 "backendName": "name",
                                 "descriptionEn": "Original tool name.",
-                                "description_en": "Required for virtual MCP. The name of the source tool",
+                                "description_en": "The name of the source tool. This parameter is required for virtual MCP",
                                 "description_zh": "虚拟 MCP 必填：源工具名称",
                                 "example": "get-current-time",
                                 "title_en": "虚拟 MCP 必填：源工具名称",

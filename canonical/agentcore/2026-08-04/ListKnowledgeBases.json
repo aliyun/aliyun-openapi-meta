@@ -3,7 +3,7 @@
   "cmd_full_name": "agentcore list-knowledge-bases",
   "cmd_name": "list-knowledge-bases",
   "deprecated": false,
-  "description_en": "Performs a paging query of knowledge bases in a specified workspace of the current tenant. Each returned item includes the status and lastError fields, which can be used to query the progress of knowledge base creation and deletion, and the cause of any failures",
+  "description_en": "Performs a paging query on knowledge bases in a specified workspace of the current tenant. Each item returns the status and lastError fields, which can be used to query the progress of knowledge base creation and deletion and the reasons for failures",
   "description_zh": "分页查询当前租户指定工作空间中的知识库；每项返回 status 和 lastError，可用于查询知识库创建、删除进度及失败原因",
   "kebab_example": "aliyun agentcore list-knowledge-bases --workspace-id ws-2f5f9c5a8d0e4c3b --region cn-hangzhou",
   "method": "GET",
@@ -22,7 +22,7 @@
   "parameters": [
     {
       "example": "ws-2f5f9c5a8d0e4c3b",
-      "help_en": "The ID of the AgentCore workspace. Magic resolves the tenant ID from the trusted gateway identity and verifies workspace ownership. Knowledge bases are created or accessed within this tenant and workspace. Cross-tenant queries cannot be performed by using only the knowledge base ID",
+      "help_en": "Magic resolves the tenant ID from the trusted gateway and verifies workspace ownership. Knowledge bases are created or accessed within this tenant and workspace. You cannot query knowledge bases across tenants by using only the knowledge base ID",
       "help_zh": "由 Magic 从可信网关调用身份解析 tenantId 并校验工作空间归属；知识库在该租户及工作空间内创建或访问，不能仅凭 knowledgeBaseId 跨租户查询",
       "importance_score": 1.0,
       "location": "path",
@@ -36,7 +36,7 @@
     },
     {
       "example": "20",
-      "help_en": "The maximum number of records to return on a single page. If this parameter is not specified or is set to 0, the default value 20 is used. Valid values: 0 to 100",
+      "help_en": "If you do not specify this parameter or set it to 0, the default value 20 is used. Valid values: 0 to 100",
       "help_zh": "未传或传 0 时使用默认值 20，取值范围为 0～100",
       "importance_score": 1.0,
       "location": "query",
@@ -52,7 +52,7 @@
     },
     {
       "example": "eyJvZmZzZXQiOjIwfQ==",
-      "help_en": "The pagination token for the next page. Do not specify this parameter for the first query. For subsequent queries, pass the nextToken value returned in the previous response",
+      "help_en": "Do not specify this parameter for the first query. For subsequent queries, specify the nextToken value returned in the previous response",
       "help_zh": "首次查询不传；后续传入上一次响应中的 nextToken",
       "location": "query",
       "name": "next_token",
@@ -95,7 +95,7 @@
               "properties": {
                 "assetTagsEnabled": {
                   "backendName": "assetTagsEnabled",
-                  "description_en": "Specifies whether asset tags can be set and used for filtering through the tags parameter of SearchKnowledgeBase",
+                  "description_en": "Specifies whether asset tags can be set and filtered by using the tags parameter of SearchKnowledgeBase",
                   "description_zh": "是否支持设置资产标签，并通过 SearchKnowledgeBase 的 tags 参数过滤",
                   "example": "true",
                   "title_en": "资产标签过滤能力",
@@ -105,12 +105,12 @@
                 "chunkConfiguration": {
                   "backendName": "chunkConfiguration",
                   "deprecated": true,
-                  "description_en": "The valid configuration with default values resolved. This configuration only affects subsequently uploaded or explicitly reprocessed assets",
+                  "description_en": "The valid configuration with default values resolved. This configuration affects only subsequently uploaded or explicitly reprocessed assets",
                   "description_zh": "已解析默认值的有效配置，仅影响后续新上传或显式重新处理的资产",
                   "properties": {
                     "headingLevel": {
                       "backendName": "headingLevel",
-                      "description_en": "Required when the strategy is BY_HEADING. Valid values: 1 to 6. Headings at or above this level are used as boundaries. Deeper headings are retained in the body text. Overlong sections fall back to paragraph or sentence chunking. Documents without headings fall back to intelligent chunking. This parameter is ignored for other strategies and validated by the backend based on the strategy",
+                      "description_en": "The heading level. This parameter is required when the strategy is BY_HEADING. Valid values: an integer from 1 to 6. Headings at or above this level are used as boundaries. Deeper headings are retained in the body text. Overlong sections fall back to paragraph or sentence chunking. Documents without headings fall back to intelligent chunking. This parameter is ignored for other strategies and validated by the backend based on the strategy",
                       "description_zh": "BY_HEADING 下必填且范围为 1 至 6。小于等于此级数的标题均作为边界；更深标题保留在正文，超长节按段落或句子回退，无标题文档退化为智能切分。其他策略忽略，由后端按策略校验",
                       "example": "2",
                       "format": "int32",
@@ -120,7 +120,7 @@
                     },
                     "maxChunkSize": {
                       "backendName": "maxChunkSize",
-                      "description_en": "Valid values: 1 to 6000 characters. This parameter measures character length rather than token count. If omitted, the server default value is used",
+                      "description_en": "The maximum chunk size. Valid values: an integer from 1 to 6000. The unit is characters, not tokens, following the EB character length standard. If omitted, the server default value is used",
                       "description_zh": "1 至 6000 字符，沿用 EB 的字符长度口径，不是 Token 数；省略使用服务端默认值",
                       "example": "512",
                       "format": "int32",
@@ -132,7 +132,7 @@
                     },
                     "overlapSize": {
                       "backendName": "overlapSize",
-                      "description_en": "Takes effect only when the strategy is BY_LENGTH. The unit is characters, and the default value is 0. Valid values must be greater than or equal to 0 and less than the effective maxChunkSize. The chunk length after overlapping must not exceed the maximum chunk length. This parameter is ignored for other strategies and validated by the backend based on the strategy",
+                      "description_en": "The overlap size in characters. This parameter takes effect only when the strategy is BY_LENGTH. Default value: 0. Valid values: an integer greater than or equal to 0 and less than the effective maxChunkSize. The chunk size after overlapping must not exceed the maximum chunk length. This parameter is ignored for other strategies and validated by the backend based on the strategy",
                       "description_zh": "仅 BY_LENGTH 生效，单位为字符，缺省为 0；有效值须大于等于 0 且小于有效 maxChunkSize，重叠后仍不超过最大分块长度。其他策略忽略，由后端按策略校验",
                       "example": "40",
                       "format": "int32",
@@ -180,7 +180,7 @@
                     },
                     "strategy": {
                       "backendName": "strategy",
-                      "description_en": "Returns the saved chunking strategy. AUTO indicates automatic chunking, and BY_SEPARATOR indicates chunking by separator. BY_LENGTH and BY_HEADING are returned only for backward compatibility with historical configurations. Only AUTO and BY_SEPARATOR are accepted when you create or update a configuration in the first phase",
+                      "description_en": "The saved chunking strategy. Valid values:\nAUTO: Automatic chunking.\nBY_SEPARATOR: Chunking by separator.\nBY_LENGTH: Chunking by length. This value is returned only for backward compatibility with historical configurations.\nBY_HEADING: Chunking by heading. This value is returned only for backward compatibility with historical configurations.\nOnly AUTO and BY_SEPARATOR are accepted when you create or update a configuration",
                       "description_zh": "返回已保存的分块策略。AUTO 为自动分块，BY_SEPARATOR 为分隔符分块；BY_LENGTH 和 BY_HEADING 仅为历史配置兼容返回，新建或更新配置时一期仅接受 AUTO 和 BY_SEPARATOR",
                       "enum": [
                         "AUTO",
@@ -207,7 +207,7 @@
                 },
                 "configurationMode": {
                   "backendName": "configurationMode",
-                  "description_en": "The configuration mode selected during creation. AUTO indicates intelligent configuration, and CUSTOM indicates custom configuration. This mode cannot be changed after creation",
+                  "description_en": "The configuration mode selected during creation. AUTO indicates intelligent configuration, and CUSTOM indicates custom configuration. The mode cannot be changed after creation",
                   "description_zh": "创建时选择的配置模式。AUTO 表示智能配置，CUSTOM 表示自定义配置。创建后不可切换",
                   "enum": [
                     "AUTO",
@@ -220,7 +220,7 @@
                 },
                 "createdAt": {
                   "backendName": "createdAt",
-                  "description_en": "The time in ISO 8601 UTC format",
+                  "description_en": "The creation time in ISO 8601 UTC format",
                   "description_zh": "ISO 8601 UTC 时间",
                   "example": "2026-10-27T02:00:00Z",
                   "title_en": "创建时间",
@@ -240,7 +240,7 @@
                 "embeddingDimension": {
                   "backendName": "embeddingDimension",
                   "deprecated": true,
-                  "description_en": "The vector dimensions that actually take effect. Default value: 1024. This parameter cannot be modified after creation",
+                  "description_en": "The vector dimensions that actually take effect. Default value: 1024. It cannot be modified after creation",
                   "description_zh": "实际生效的向量维度，默认 1024，创建后不可修改",
                   "example": "1024",
                   "format": "int32",
@@ -251,7 +251,7 @@
                 "embeddingModel": {
                   "backendName": "embeddingModel",
                   "deprecated": true,
-                  "description_en": "The name of the model that actually takes effect. This parameter cannot be modified after creation. Default value: text-embedding-v4",
+                  "description_en": "The name of the model that actually takes effect. It cannot be modified after creation. Default value: text-embedding-v4",
                   "description_zh": "实际生效的模型名称，创建后不可修改；默认 text-embedding-v4",
                   "enum": [
                     "text-embedding-v3",
@@ -286,7 +286,7 @@
                     },
                     "keyStatus": {
                       "backendName": "keyStatus",
-                      "description_en": "Based on the current key probe, the detailed status is AVAILABLE, ACCESS_DENIED, KEY_DISABLED, KEY_PENDING_DELETION, KEY_NOT_FOUND, or DEPENDENCY_UNAVAILABLE. If real-time probing is not performed, the status is PENDING_VERIFICATION",
+                      "description_en": "The key status returned by the current key probe. Valid values: AVAILABLE, ACCESS_DENIED, KEY_DISABLED, KEY_PENDING_DELETION, KEY_NOT_FOUND, and DEPENDENCY_UNAVAILABLE. If real-time probing is not performed, the value is PENDING_VERIFICATION",
                       "description_zh": "详情按当前用钥探针返回 AVAILABLE、ACCESS_DENIED、KEY_DISABLED、KEY_PENDING_DELETION、KEY_NOT_FOUND 或 DEPENDENCY_UNAVAILABLE；未实时探测时为 PENDING_VERIFICATION",
                       "example": "AVAILABLE",
                       "title_en": "密钥状态",
@@ -295,7 +295,7 @@
                     },
                     "maskedKeyId": {
                       "backendName": "maskedKeyId",
-                      "description_en": "Only the masked key ID used for identification is returned",
+                      "description_en": "The masked key ID returned for identification purposes",
                       "description_zh": "仅返回脱敏后用于辨认的密钥 ID",
                       "example": "****b1c2d3",
                       "title_en": "脱敏密钥 ID",
@@ -304,7 +304,7 @@
                     },
                     "mode": {
                       "backendName": "mode",
-                      "description_en": "NONE indicates that resource-level KMS encryption is disabled. PLATFORM_MANAGED indicates platform-managed encryption. CUSTOMER_MANAGED indicates customer-managed keys",
+                      "description_en": "The encryption mode. Valid values:\nNONE: Resource-level KMS encryption is disabled.\nPLATFORM_MANAGED: Platform-managed encryption.\nCUSTOMER_MANAGED: Customer-managed key encryption",
                       "description_zh": "NONE 表示不启用资源级 KMS 加密，PLATFORM_MANAGED 表示平台管理加密，CUSTOMER_MANAGED 表示客户密钥",
                       "example": "CUSTOMER_MANAGED",
                       "title_en": "加密模式",
@@ -321,7 +321,7 @@
                     },
                     "protectedSearchEnabled": {
                       "backendName": "protectedSearchEnabled",
-                      "description_en": "Indicates whether the published version of the knowledge base can be queried through existing search endpoints. This is independent of the verification status of physical encryption for index replicas",
+                      "description_en": "Specifies whether you can query published versions of the knowledge base through existing search portals. This is independent of the verification status of physical encryption for index replicas",
                       "description_zh": "是否允许通过现有检索入口查询该知识库的已发布版本。与索引副本物理加密的核验状态独立",
                       "title_en": "受保护检索能力",
                       "title_zh": "受保护检索能力",
@@ -329,7 +329,7 @@
                     },
                     "scope": {
                       "backendName": "scope",
-                      "description_en": "This field is omitted in NONE mode. UNVERIFIED indicates that the coverage is pending verification. ORIGINALS_ONLY indicates original files. ORIGINALS_AND_PROCESSING indicates original files and processed artifacts. OTS_BASE_TABLES_AND_OSS_BUCKET indicates the default encryption configuration for OTS base tables and OSS buckets",
+                      "description_en": "The encryption scope. This field is omitted when the mode is NONE. Valid values:\nUNVERIFIED: Coverage pending verification.\nORIGINALS_ONLY: Original files only.\nORIGINALS_AND_PROCESSING: Original files and processed artifacts.\nOTS_BASE_TABLES_AND_OSS_BUCKET: Default encryption configuration for OTS base tables and OSS buckets",
                       "description_zh": "NONE 模式省略此字段。UNVERIFIED 表示覆盖待核验。ORIGINALS_ONLY 表示原件，ORIGINALS_AND_PROCESSING 表示原件及加工产物，OTS_BASE_TABLES_AND_OSS_BUCKET 表示 OTS 基表和 OSS 桶默认加密配置",
                       "example": "ORIGINALS_ONLY",
                       "title_en": "可用覆盖范围",
@@ -358,7 +358,7 @@
                   "properties": {
                     "code": {
                       "backendName": "code",
-                      "description_en": "The stable product error code. Internal task identifiers, stacks, or storage addresses are not returned",
+                      "description_en": "The stable product error code. Internal task identifiers, stack traces, and storage addresses are not returned",
                       "description_zh": "稳定的产品错误码；不返回内部任务标识、堆栈或存储地址",
                       "example": "ProcessingFailed",
                       "title_en": "错误码",
@@ -381,14 +381,14 @@
                 },
                 "metadataSchema": {
                   "backendName": "metadataSchema",
-                  "description_en": "The metadata field definitions. These are determined upon creation and cannot be modified afterward. They include configurations for constants or system variables",
+                  "description_en": "The metadata schema. It is determined upon creation and cannot be modified afterwards. It includes constant or system variable configurations",
                   "description_zh": "创建时确定，创建后不可修改；包含常量或系统变量配置",
                   "itemName": "metadataSchema",
                   "items": {
                     "properties": {
                       "name": {
                         "backendName": "name",
-                        "description_en": "The name of the metadata field for the knowledge base within the workspace. It must be unique within the same schema and cannot occupy system control fields",
+                        "description_en": "The name of the metadata field for the knowledge base in the workspace. The name must be unique within the same schema and cannot occupy system control fields",
                         "description_zh": "工作空间内知识库的元数据字段名；同一 schema 中唯一，不得占用系统控制字段",
                         "example": "department",
                         "maxLength": 64,
@@ -399,7 +399,7 @@
                       },
                       "type": {
                         "backendName": "type",
-                        "description_en": "The field type. Valid values: STRING, LONG, DOUBLE, BOOLEAN, and DATETIME. Uploaded and updated string values are parsed by the backend based on this type. Nested objects are not accepted",
+                        "description_en": "The data type of the field. Valid values: STRING, LONG, DOUBLE, BOOLEAN, and DATETIME. Uploaded and updated string values are parsed by the backend based on this type. Nested objects are not accepted",
                         "description_zh": "STRING、LONG、DOUBLE、BOOLEAN 或 DATETIME。上传和更新的字符串 value 由后端按此类型解析；不接受嵌套对象",
                         "enum": [
                           "STRING",
@@ -423,7 +423,7 @@
                       },
                       "value": {
                         "backendName": "value",
-                        "description_en": "The fixed value or system variable name. The following variables are used: DOCUMENT_NAME, FILE_TYPE, FILE_SIZE, DOCUMENT_UPLOAD_TIME, SOURCE_TYPE, SOURCE_URI, and SOURCE_MODIFIED_TIME. In this operation, DOCUMENT_* refers to the original asset. The variable names are retained for EB compatibility",
+                        "description_en": "The fixed value or system variable name. Supported system variables include DOCUMENT_NAME, FILE_TYPE, FILE_SIZE, DOCUMENT_UPLOAD_TIME, SOURCE_TYPE, SOURCE_URI, and SOURCE_MODIFIED_TIME. In this operation, DOCUMENT_* refers to the original asset. The variable names are retained for EB compatibility",
                         "description_zh": "固定值或系统变量名。沿用 DOCUMENT_NAME、FILE_TYPE、FILE_SIZE、DOCUMENT_UPLOAD_TIME、SOURCE_TYPE、SOURCE_URI、SOURCE_MODIFIED_TIME；DOCUMENT_* 在本接口中指资产原件，变量名保留 EB 兼容性",
                         "example": "engineering",
                         "maxLength": 255,
@@ -434,7 +434,7 @@
                       },
                       "valueMode": {
                         "backendName": "valueMode",
-                        "description_en": "The value mode. CONSTANT indicates a constant: a fixed value is used when the value is not empty, and the value is assigned during upload if no value is configured. SYSTEM_VARIABLE indicates that the value is generated by the system and cannot be overwritten by users. This mode cannot be modified after the schema is created",
+                        "description_en": "The value mode. Valid values: CONSTANT (indicates a constant; if the value is not empty, a fixed value is used, and if no value is configured, the value is assigned during upload) and SYSTEM_VARIABLE (indicates that the value is generated by the system and cannot be overwritten by users). The value mode cannot be modified after the schema is created",
                         "description_zh": "CONSTANT 表示常量：value 非空时使用固定值，未配置值时由上传赋值；SYSTEM_VARIABLE 表示由系统生成，客户不得覆盖。schema 创建后不可修改",
                         "enum": [
                           "CONSTANT",
@@ -459,17 +459,17 @@
                 },
                 "multimodal": {
                   "backendName": "multimodal",
-                  "description_en": "In intelligent mode, only the actually allowed file types (assetTypes) are returned. In custom mode, text configurations are returned through multimodal.text, and enabled image and video configurations are also returned. When creating a multimodal knowledge base, if any of embeddingModel, embeddingDimension, or chunkConfiguration is passed at the top level, the response also returns these three items at the top level. Updates do not change the return location",
-                  "description_zh": "智能模式仅返回实际允许上传的文件类型 assetTypes。自定义模式通过 multimodal.text 返回文本配置，并返回已启用的图片和视频配置。新建多模态知识库时，如果在顶层传入 embeddingModel、embeddingDimension 或 chunkConfiguration 中的任一项，响应还会在顶层返回这三项。更新不会改变返回位置",
+                  "description_en": "In intelligent mode, only the multimodal switch enabled and the actually allowed file types assetTypes are returned. In custom mode, text configurations are returned through multimodal.text, and enabled image, audio, and video configurations are also returned. When creating a knowledge base, if any of embeddingModel, embeddingDimension, or chunkConfiguration is passed at the top level, the response also returns these three items at the top level. Updates do not change the return location",
+                  "description_zh": "智能模式仅返回多模态开关 enabled 和实际允许上传的文件类型 assetTypes。自定义模式通过 multimodal.text 返回文本配置，并返回已启用的图片、音频和视频配置。新建知识库时，如果在顶层传入 embeddingModel、embeddingDimension 或 chunkConfiguration 中的任一项，响应还会在顶层返回这三项。更新不会改变返回位置",
                   "properties": {
                     "assetTypes": {
                       "backendName": "assetTypes",
-                      "description_en": "If this parameter is omitted or an empty array is passed during creation, all four types (DOCUMENT, IMAGE, AUDIO, and VIDEO) are supported by default. If a non-empty array is passed, only the listed types can be uploaded, and duplicates are not allowed. Pass [\"DOCUMENT\"] to allow only documents, or [\"IMAGE\"] to allow only standalone images. When documents are allowed, not selecting IMAGE does not affect the extraction and retrieval of embedded images in documents. This setting does not restrict query inputs. The response returns the actual allowed upload types",
-                      "description_zh": "创建时省略或传空数组，默认支持 DOCUMENT、IMAGE、AUDIO、VIDEO 全部四种类型。传入非空数组时仅允许上传列出的类型，不得重复。仅允许文档时传 [\"DOCUMENT\"]，仅允许独立图片时传 [\"IMAGE\"]。允许上传文档时，未选择 IMAGE 不影响文档内嵌图片的提取和检索。此设置不限制查询输入。响应返回实际允许上传的类型",
+                      "description_en": "If multimodal capabilities are disabled, only DOCUMENT is allowed. If multimodal capabilities are enabled and this parameter is omitted or an empty array is passed, all four types (DOCUMENT, IMAGE, AUDIO, and VIDEO) are supported by default. If a non-empty array is passed, only the listed types can be uploaded, and duplicates are not allowed. Pass [\"DOCUMENT\"] to allow only documents, or [\"IMAGE\"] to allow only independent images. When multimodal capabilities are enabled and document uploads are allowed, omitting IMAGE does not affect the extraction and retrieval of embedded images in documents. This setting does not restrict query inputs. The response returns the actual allowed upload types",
+                      "description_zh": "未开启多模态时仅允许 DOCUMENT。开启后省略或传空数组，默认支持 DOCUMENT、IMAGE、AUDIO、VIDEO 全部四种类型。传入非空数组时仅允许上传列出的类型，不得重复。仅允许文档时传 [\"DOCUMENT\"]，仅允许独立图片时传 [\"IMAGE\"]。开启多模态且允许上传文档时，未选择 IMAGE 不影响文档内嵌图片的提取和检索。此设置不限制查询输入。响应返回实际允许上传的类型",
                       "example": "[\"IMAGE\",\"VIDEO\"]",
                       "itemName": "assetTypes",
                       "items": {
-                        "description_en": "DOCUMENT indicates documents, IMAGE indicates standalone images, AUDIO indicates audio, and VIDEO indicates videos",
+                        "description_en": "DOCUMENT indicates a document, IMAGE indicates an independent image, AUDIO indicates audio, and VIDEO indicates a video",
                         "description_zh": "DOCUMENT 表示文档，IMAGE 表示独立图片，AUDIO 表示音频，VIDEO 表示视频",
                         "example": "IMAGE",
                         "title_en": "文件类型",
@@ -480,9 +480,53 @@
                       "title_zh": "允许上传的文件类型",
                       "type": "array"
                     },
+                    "audio": {
+                      "backendName": "audio",
+                      "description_en": "The audio processing configuration. Settings are available only when AUDIO uploads are allowed. A text embedding model is used after audio transcription. Omit audio to use the default configurations",
+                      "description_zh": "仅当允许上传 AUDIO 时可设置。音频转写后使用文本向量模型。使用默认配置时请省略 audio",
+                      "properties": {
+                        "chunkStrategy": {
+                          "backendName": "chunkStrategy",
+                          "description_en": "The audio chunking strategy. Valid values:\nAUTO: Automatically chunks audio based on speech content.\nFIXED_DURATION: Chunks audio by a fixed duration.\nDefault value: AUTO",
+                          "description_zh": "AUTO 按语音内容自动切片，FIXED_DURATION 按固定时长切片。默认 AUTO",
+                          "enum": [
+                            "AUTO",
+                            "FIXED_DURATION"
+                          ],
+                          "example": "FIXED_DURATION",
+                          "title_en": "音频切片方式",
+                          "title_zh": "音频切片方式",
+                          "type": "string"
+                        },
+                        "segmentSeconds": {
+                          "backendName": "segmentSeconds",
+                          "description_en": "The audio chunk duration in seconds. Valid values: an integer from 1 to 600. This parameter is required only when chunkStrategy is set to FIXED_DURATION. Do not specify this parameter for automatic chunking",
+                          "description_zh": "取值为 1 至 600 的整数，单位为秒。仅在 chunkStrategy 为 FIXED_DURATION 时必填。自动切片时不能传入此参数",
+                          "example": "6",
+                          "format": "int32",
+                          "maximum": "600",
+                          "minimum": "1",
+                          "title_en": "音频切片时长",
+                          "title_zh": "音频切片时长",
+                          "type": "integer"
+                        }
+                      },
+                      "title_en": "音频处理配置",
+                      "title_zh": "音频处理配置",
+                      "type": "object"
+                    },
+                    "enabled": {
+                      "backendName": "enabled",
+                      "description_en": "Specifies whether to enable multimodal capabilities. Default value: false. If set to false, only the document body is parsed, and images in the document are not extracted separately. If set to true, the processing and retrieval of document illustrations and independent media are supported. This parameter cannot be modified after creation",
+                      "description_zh": "默认为 false，仅解析文档正文，不单独提取文档中的图片。设为 true 时支持文档插图及独立媒体的处理和检索。创建后不可修改",
+                      "example": "false",
+                      "title_en": "启用多模态",
+                      "title_zh": "启用多模态",
+                      "type": "boolean"
+                    },
                     "image": {
                       "backendName": "image",
-                      "description_en": "Applies to embedded images in documents and standalone images. Omit the image parameter when using the default configurations",
+                      "description_en": "Applies to both embedded images in documents and independent images. Omit the image parameter when using the default configurations",
                       "description_zh": "适用于文档内嵌图片和独立图片。使用默认配置时请省略 image",
                       "properties": {
                         "chunkStrategy": {
@@ -510,7 +554,7 @@
                         },
                         "embeddingModel": {
                           "backendName": "embeddingModel",
-                          "description_en": "The vector model shared by embedded images in documents and standalone images. If omitted, the model is selected based on the region where the knowledge base is located. Select a model available in the current region",
+                          "description_en": "The vector model shared by embedded images in documents and independent images. If omitted, the model is selected based on the region where the knowledge base is located. Select a model available in the current region",
                           "description_zh": "文档内嵌图片与独立图片共用的向量模型。省略时按知识库所在地域选择。请选用当前地域可用的模型",
                           "enum": [
                             "qwen3-vl-embedding",
@@ -561,7 +605,7 @@
                             },
                             "overlapSize": {
                               "backendName": "overlapSize",
-                              "description_en": "This parameter takes effect only when the strategy is BY_LENGTH. The number of overlapping characters between adjacent chunks. Valid values: greater than or equal to 0 and less than maxChunkSize. Default value: 0",
+                              "description_en": "This parameter takes effect only when the strategy is BY_LENGTH. The number of overlapping characters between adjacent chunks. The value must be greater than or equal to 0 and less than maxChunkSize. Default value: 0",
                               "description_zh": "仅 BY_LENGTH 生效。相邻分块的重叠字符数，取值大于等于 0 且小于 maxChunkSize，默认为 0",
                               "example": "40",
                               "format": "int32",
@@ -609,7 +653,7 @@
                             },
                             "strategy": {
                               "backendName": "strategy",
-                              "description_en": "If omitted, the default value is AUTO, which indicates automatic chunking based on content. BY_SEPARATOR indicates chunking based on separators",
+                              "description_en": "If omitted, the default value is AUTO, which indicates automatic chunking based on content. BY_SEPARATOR indicates chunking by separator",
                               "description_zh": "省略时默认 AUTO，按内容自动分块。BY_SEPARATOR 表示按分隔符分块",
                               "enum": [
                                 "AUTO",
@@ -629,7 +673,7 @@
                         },
                         "embeddingDimension": {
                           "backendName": "embeddingDimension",
-                          "description_en": "Default value: 1024. text-embedding-v3 supports 64, 128, 256, 512, 768, and 1024. text-embedding-v4 supports 64, 128, 256, 512, 768, 1024, 1536, and 2048. qwen3.7-text-embedding supports 256, 512, 768, 1024, 1536, 2048, and 2560. qwen3.7-text-embedding-flash supports 256, 512, 768, and 1024. This parameter cannot be modified after creation",
+                          "description_en": "Default value: 1024. text-embedding-v3 supports 64, 128, 256, 512, 768, and 1024. text-embedding-v4 supports 64, 128, 256, 512, 768, 1024, 1536, and 2048. qwen3.7-text-embedding supports 256, 512, 768, 1024, 1536, 2048, and 2560. qwen3.7-text-embedding-flash supports 256, 512, 768, and 1024. It cannot be modified after creation",
                           "description_zh": "默认 1024。text-embedding-v3 支持 64、128、256、512、768、1024。text-embedding-v4 支持 64、128、256、512、768、1024、1536、2048。qwen3.7-text-embedding 支持 256、512、768、1024、1536、2048、2560。qwen3.7-text-embedding-flash 支持 256、512、768、1024。创建后不可修改",
                           "example": "1024",
                           "format": "int32",
@@ -639,7 +683,7 @@
                         },
                         "embeddingModel": {
                           "backendName": "embeddingModel",
-                          "description_en": "Optional in custom mode. If omitted, the default value is text-embedding-v4. Omit this parameter in intelligent mode. This parameter cannot be modified after creation",
+                          "description_en": "Optional in custom mode. If omitted, the default value is text-embedding-v4. Omit this parameter in intelligent mode. It cannot be modified after creation",
                           "description_zh": "自定义模式下可选，省略时默认 text-embedding-v4。智能模式下请省略。创建后不可修改",
                           "enum": [
                             "text-embedding-v3",
@@ -659,12 +703,12 @@
                     },
                     "video": {
                       "backendName": "video",
-                      "description_en": "This parameter can be set in Settings only when VIDEO upload is allowed. Omit the video parameter when using the default configurations",
+                      "description_en": "The video processing configuration. Settings are available only when VIDEO uploads are allowed. Omit video to use the default configurations",
                       "description_zh": "仅当允许上传 VIDEO 时可设置。使用默认配置时请省略 video",
                       "properties": {
                         "chunkStrategy": {
                           "backendName": "chunkStrategy",
-                          "description_en": "Default value: AUTO. Chunks the video automatically based on its content. If explicitly set to FIXED_DURATION, chunks the video by a fixed duration, and the last chunk retains the remaining duration",
+                          "description_en": "The video chunking strategy. Valid values:\nAUTO: Automatically chunks video based on video content. This is the default value.\nFIXED_DURATION: Chunks video by a fixed duration. The last chunk retains the remaining duration.\nDefault value: AUTO",
                           "description_zh": "默认 AUTO，按视频内容自动切片。显式指定 FIXED_DURATION 时按固定时长切片，最后一段保留剩余时长",
                           "enum": [
                             "AUTO",
@@ -701,7 +745,7 @@
                         },
                         "segmentSeconds": {
                           "backendName": "segmentSeconds",
-                          "description_en": "Required only when chunkStrategy is set to FIXED_DURATION. Valid values: integers from 1 to 600, in seconds. Do not specify this parameter for automatic chunking",
+                          "description_en": "The video chunk duration in seconds. Valid values: an integer from 1 to 600. This parameter is required only when chunkStrategy is set to FIXED_DURATION. Do not specify this parameter for automatic chunking",
                           "description_zh": "仅在 chunkStrategy 为 FIXED_DURATION 时必填，取值为 1 至 600 的整数，单位为秒。自动切片时不能传入此参数",
                           "example": "6",
                           "format": "int32",
@@ -732,7 +776,7 @@
                 },
                 "regionId": {
                   "backendName": "regionId",
-                  "description_en": "The region where the knowledge base is located. This matches the region of the associated workspace and is maintained by the server",
+                  "description_en": "The region where the knowledge base resides. This is consistent with the workspace to which the knowledge base belongs and is maintained by the server",
                   "description_zh": "知识库所在地域，与所属工作空间一致，由服务端维护",
                   "example": "cn-hangzhou",
                   "title_en": "地域 ID",
@@ -746,7 +790,7 @@
                   "properties": {
                     "mode": {
                       "backendName": "mode",
-                      "description_en": "KEYWORD indicates keyword retrieval, VECTOR indicates vector retrieval, and HYBRID indicates hybrid retrieval. The request configuration takes precedence over the knowledge base configuration. If neither is configured, HYBRID is used",
+                      "description_en": "The retrieve mode. Valid values:\nKEYWORD: Keyword retrieve.\nVECTOR: Vector retrieve.\nHYBRID: Hybrid retrieve.\nThe request parameter takes precedence over the knowledge base configuration. If neither is configured, HYBRID is used",
                       "description_zh": "KEYWORD 为关键词检索，VECTOR 为向量检索，HYBRID 为混合检索。请求优先于知识库配置，均未配置时使用 HYBRID",
                       "enum": [
                         "AUTO",
@@ -766,7 +810,7 @@
                     },
                     "rankAlgorithm": {
                       "backendName": "rankAlgorithm",
-                      "description_en": "RRF indicates reciprocal rank fusion, and WEIGHTED indicates weighted normalization fusion. This parameter takes effect only for HYBRID search. The system default value is RRF",
+                      "description_en": "The fusion algorithm. Valid values:\nRRF: Reciprocal rank fusion.\nWEIGHTED: Weighted normalization fusion.\nThis parameter takes effect only when the search mode is HYBRID. Default value: RRF",
                       "description_zh": "RRF 为倒数排名融合，WEIGHTED 为加权归一融合。仅 HYBRID 生效，系统默认 RRF",
                       "enum": [
                         "RRF",
@@ -783,7 +827,7 @@
                     },
                     "rerankEnabled": {
                       "backendName": "rerankEnabled",
-                      "description_en": "Applies to all three search modes. This configuration is overridden if explicitly specified in the request. If neither is configured, the value is false",
+                      "description_en": "Specifies whether reranking is enabled by default. This parameter applies to all three search modes. The request parameter overrides this configuration if explicitly specified. If neither is configured, the value is false",
                       "description_zh": "适用于三种检索模式；请求显式指定时覆盖本配置，均未配置时为 false",
                       "example": "false",
                       "title_en": "默认启用重排",
@@ -792,7 +836,7 @@
                     },
                     "rerankModel": {
                       "backendName": "rerankModel",
-                      "description_en": "Supported models: qwen3-rerank, qwen3.7-text-rerank, gte-rerank-v2, and qwen3-vl-rerank. The request configuration takes precedence over this configuration. If neither is configured, qwen3-rerank is used",
+                      "description_en": "The reranking model. Valid values: qwen3-rerank, qwen3.7-text-rerank, gte-rerank-v2, and qwen3-vl-rerank. The request parameter takes precedence over this configuration. If neither is configured, qwen3-rerank is used",
                       "description_zh": "支持 qwen3-rerank、qwen3.7-text-rerank、gte-rerank-v2、qwen3-vl-rerank；请求优先于本配置，均未配置时使用 qwen3-rerank",
                       "enum": [
                         "qwen3-rerank",
@@ -813,7 +857,7 @@
                     },
                     "rrfK": {
                       "backendName": "rrfK",
-                      "description_en": "The k parameter for RRF. The system default value is 60. The value must be greater than 0",
+                      "description_en": "The k parameter for RRF. The value must be greater than 0. Default value: 60",
                       "description_zh": "RRF 的 k 参数，系统默认 60，必须大于 0",
                       "example": "60",
                       "format": "int32",
@@ -824,7 +868,7 @@
                     },
                     "topK": {
                       "backendName": "topK",
-                      "description_en": "A maximum of 100 results are returned. The request configuration takes precedence over the knowledge base configuration. If neither is configured, 10 is used. The actual number of results may be less than this value after permission and published version filtering",
+                      "description_en": "The default number of results to return. Maximum value: 100. The request parameter takes precedence over the knowledge base configuration. If neither is configured, 10 is used. The actual number of results may be less than this value after permission and published version filtering",
                       "description_zh": "最多返回 100 条。请求优先于知识库配置，均未配置时使用 10；权限和发布版本过滤后可能不足该数量",
                       "example": "20",
                       "format": "int32",
@@ -836,7 +880,7 @@
                     },
                     "vectorWeight": {
                       "backendName": "vectorWeight",
-                      "description_en": "The vector weight for WEIGHTED fusion. The system default value is 0.7. The keyword weight is 1 minus this value",
+                      "description_en": "The vector path weight for WEIGHTED fusion. Default value: 0.7. The keyword path weight is 1 minus this value",
                       "description_zh": "WEIGHTED 的向量路权重，系统默认 0.7，关键词路权重为 1 减去此值",
                       "example": "0.7",
                       "format": "double",
@@ -853,7 +897,7 @@
                 },
                 "status": {
                   "backendName": "status",
-                  "description_en": "You can call the GetKnowledgeBase and ListKnowledgeBases operations to query the creation progress. Creating indicates that the knowledge base is being created, Active indicates that the creation is successful, and CreateFailed indicates that the creation failed. The deletion acceptance response may return Deleting, DeleteFailed, or Deleted. After a deletion request is accepted, GetKnowledgeBase returns a resource not found error, ListKnowledgeBases no longer displays the resource, and the backend continues cleanup. For the cause of a creation failure, see lastError",
+                  "description_en": "You can query the creation progress by using GetKnowledgeBase and ListKnowledgeBases. Creating indicates that the knowledge base is being created, Active indicates that the creation is successful, and CreateFailed indicates that the creation failed. A deletion acceptance response may return Deleting, DeleteFailed, or Deleted. After a deletion is accepted, GetKnowledgeBase returns that the resource does not exist, ListKnowledgeBases no longer displays the resource, and the system continues to clean up the resource in the background. For the cause of a creation failure, see lastError",
                   "description_zh": "GetKnowledgeBase 和 ListKnowledgeBases 可查询创建进度：Creating 为创建中，Active 为创建成功，CreateFailed 为创建失败。删除受理响应可返回 Deleting、DeleteFailed 或 Deleted；删除受理后 GetKnowledgeBase 返回资源不存在，ListKnowledgeBases 不再显示该资源，后台继续清理。创建失败原因见 lastError",
                   "enum": [
                     "Creating",
@@ -878,7 +922,7 @@
                 },
                 "tenantId": {
                   "backendName": "tenantId",
-                  "description_en": "The read-only tenant to which the resource belongs. It is resolved by Magic based on the trusted gateway call identity and bound during creation. It matches the tenant of the associated workspace. Client-specified or modified values are not accepted",
+                  "description_en": "The read-only tenant ownership. It is resolved by Magic based on the trusted gateway call identity and bound during creation. It matches the tenant of the associated workspace. Client-specified or modified values are not accepted",
                   "description_zh": "只读租户归属，由 Magic 根据可信网关调用身份解析并在创建时绑定，与所属工作空间的租户一致；不接受客户端指定或修改",
                   "example": "1234567890123456",
                   "title_en": "租户 ID",
@@ -887,7 +931,7 @@
                 },
                 "updatedAt": {
                   "backendName": "updatedAt",
-                  "description_en": "The time in ISO 8601 UTC format",
+                  "description_en": "The creation time in ISO 8601 UTC format",
                   "description_zh": "ISO 8601 UTC 时间",
                   "example": "2026-10-27T02:05:00Z",
                   "title_en": "更新时间",
@@ -912,7 +956,7 @@
           },
           "maxResults": {
             "backendName": "maxResults",
-            "description_en": "The page size used for this request",
+            "description_en": "The page size used for the current request",
             "description_zh": "本次请求采用的分页大小",
             "example": "20",
             "format": "int32",
@@ -927,7 +971,7 @@
           },
           "nextToken": {
             "backendName": "nextToken",
-            "description_en": "The token used to retrieve the next page of results. Pass the nextToken value from the previous response as is to continue pagination. An empty value indicates that no more results are available",
+            "description_en": "The token used to retrieve the next page of results. Pass the nextToken value from the previous response as is to continue pagination. An empty value indicates the end of pagination",
             "description_zh": "继续分页时原样传入上一次响应中的 nextToken；为空时结束",
             "example": "eyJvZmZzZXQiOjIwfQ==",
             "type": "string"
