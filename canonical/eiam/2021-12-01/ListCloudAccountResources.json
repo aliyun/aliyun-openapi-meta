@@ -3,7 +3,7 @@
   "cmd_full_name": "eiam list-cloud-account-resources",
   "cmd_name": "list-cloud-account-resources",
   "deprecated": false,
-  "description_en": "Invokes ListCloudAccountResources to perform a paged query for cloud account resources with paging",
+  "description_en": "Queries the cloud account resource list with paging",
   "description_zh": "调用ListCloudAccountResources分页查询云账号资源列表",
   "kebab_example": "aliyun eiam list-cloud-account-resources --instance-id idaas_ue2jvisn35ea5lmthk267xxxxx --cloud-account-id 123456789012xxxx --region cn-hangzhou",
   "method": "GET|POST",
@@ -50,7 +50,7 @@
     },
     {
       "example": "20",
-      "help_en": "The maximum number of entries per page for paging in a paged query. Default value: 20. Maximum value: 100",
+      "help_en": "The maximum number of entries to return per page in a paging query. Default value: 20. Maximum value: 100",
       "help_zh": "分页查询时每页行数。默认值为20，最大值为100",
       "importance_score": 1.0,
       "location": "query",
@@ -94,7 +94,7 @@
     },
     {
       "example": "eiam-",
-      "help_en": "Matches resources by the prefix of the resource name",
+      "help_en": "The prefix of the resource name used for matching",
       "help_zh": "按资源名称前缀匹配",
       "location": "query",
       "max_length": "256",
@@ -108,8 +108,9 @@
     },
     {
       "example": "sso",
-      "help_en": "Fuzzy matches the resource name. This is equivalent to LIKE '%value%'",
+      "help_en": "The keyword used for fuzzy matching the resource name. This is equivalent to the LIKE '%value%' condition",
       "help_zh": "按资源名称模糊匹配，等价于 LIKE '%value%'",
+      "importance_score": 1.0,
       "location": "query",
       "max_length": "64",
       "name": "cloud_account_resource_name_contains",
@@ -119,6 +120,23 @@
       "raw_name": "CloudAccountResourceNameContains",
       "required": false,
       "type": "string"
+    },
+    {
+      "element": {
+        "type": "string"
+      },
+      "example": "[\"car_mkv7rgt4d7i4u7zqtzev2mxxxx\"]",
+      "help_en": "The list of CMDB resource IDs. You can specify 1 to 100 CMDB resource IDs. The results are intersected with other filter conditions",
+      "help_zh": "传入时为 1–100 个 CMDB 资源 ID，与其他筛选条件取交集",
+      "location": "query",
+      "name": "cloud_account_resource_ids",
+      "options": [
+        "--cloud-account-resource-ids"
+      ],
+      "param_style": "flat",
+      "raw_name": "CloudAccountResourceIds",
+      "required": false,
+      "type": "array"
     }
   ],
   "pathPattern": "",
@@ -135,6 +153,20 @@
             "itemName": "CloudAccountResource",
             "items": {
               "properties": {
+                "AccessKeyStatus": {
+                  "backendName": "accessKeyStatus",
+                  "description_en": "Returned only for RAM users. Valid values:\nactive: At least one AccessKey is enabled.\ninactive: No AccessKey is enabled, or no AccessKey exists.\nunknown: The status cannot be confirmed",
+                  "description_zh": "仅 RAM 用户返回。active 至少有一个启用的 AK，inactive 没有启用的 AK（包括无 AK），unknown 无法确认",
+                  "enum": [
+                    "active",
+                    "inactive",
+                    "unknown"
+                  ],
+                  "example": "active",
+                  "title_en": "RAM用户访问密钥状态",
+                  "title_zh": "RAM用户访问密钥状态",
+                  "type": "string"
+                },
                 "CloudAccountId": {
                   "backendName": "cloudAccountId",
                   "description_en": "The ID of the cloud account to which the resource belongs",
@@ -146,7 +178,7 @@
                 },
                 "CloudAccountResourceEntityId": {
                   "backendName": "cloudAccountResourceEntityId",
-                  "description_en": "The identifier of the resource entity, which is a unique remote identifier",
+                  "description_en": "The unique identifier of the resource entity on the remote end",
                   "description_zh": "资源实体标识，远端唯一标识",
                   "example": "System:AliyunIntelligentcockpitReadOnlyAccessexample",
                   "title_en": "资源实体标识",
@@ -178,42 +210,42 @@
                   "properties": {
                     "CamPolicyDocument": {
                       "backendName": "camPolicyDocument",
-                      "description_en": "The JSON document of the Tencent Cloud CAM policy. This is returned only for Tencent Cloud accounts",
+                      "description_en": "The JSON string of the Tencent Cloud CAM policy document. Returned only for Tencent Cloud accounts",
                       "description_zh": "腾讯云 CAM 策略文档 JSON。仅腾讯云云账号返回",
                       "example": "{\"Version\":\"1\",\"Statement\":[]}",
                       "type": "string"
                     },
                     "CamPolicyType": {
                       "backendName": "camPolicyType",
-                      "description_en": "The type of the Tencent Cloud CAM policy. Valid values: qcs and local. This is returned only for Tencent Cloud accounts",
+                      "description_en": "The type of the Tencent Cloud CAM policy. Valid values: qcs, local. Returned only for Tencent Cloud accounts",
                       "description_zh": "腾讯云 CAM 策略类型，枚举值：qcs、local。仅腾讯云云账号返回",
                       "example": "qcs",
                       "type": "string"
                     },
                     "IamPolicyDocument": {
                       "backendName": "iamPolicyDocument",
-                      "description_en": "The JSON document of the AWS IAM policy. This is returned only for AWS cloud accounts",
+                      "description_en": "The JSON string of the AWS IAM policy document. Returned only for AWS cloud accounts",
                       "description_zh": "AWS IAM 策略文档 JSON。仅 AWS 云账号返回",
                       "example": "{\"Version\":\"2012-10-17\",\"Statement\":[]}",
                       "type": "string"
                     },
                     "IamPolicyType": {
                       "backendName": "iamPolicyType",
-                      "description_en": "The type of the AWS IAM policy. Valid values: aws and local. This is returned only for AWS cloud accounts",
+                      "description_en": "The type of the AWS IAM policy. Valid values: aws, local. Returned only for AWS cloud accounts",
                       "description_zh": "AWS IAM 策略类型，枚举值：aws、local。仅 AWS 云账号返回",
                       "example": "aws",
                       "type": "string"
                     },
                     "RamPolicyDocument": {
                       "backendName": "ramPolicyDocument",
-                      "description_en": "The JSON document of the RAM policy. This is returned only by the Get API operation",
+                      "description_en": "The JSON string of the RAM policy document. This is returned only by the Get operation",
                       "description_zh": "RAM 策略文档 JSON，仅 Get 接口返回",
                       "example": "{\"Version\":\"1\",\"Statement\":[]}",
                       "type": "string"
                     },
                     "RamPolicyType": {
                       "backendName": "ramPolicyType",
-                      "description_en": "The type of the RAM policy. Valid values: system and custom",
+                      "description_en": "The type of the RAM policy. Valid values: system, custom",
                       "description_zh": "RAM 策略类型，枚举值：system、custom",
                       "example": "custom",
                       "type": "string"
@@ -264,7 +296,7 @@
           },
           "MaxResults": {
             "backendName": "maxResults",
-            "description_en": "The maximum number of entries per page for paging in a paged query",
+            "description_en": "The maximum number of entries returned per page in a paging query",
             "description_zh": "分页查询时每页行数",
             "example": "20",
             "format": "int64",
@@ -274,7 +306,7 @@
           },
           "NextToken": {
             "backendName": "nextToken",
-            "description_en": "The pagination token returned in the current call. You can use this token for the next paginated query",
+            "description_en": "The pagination token returned in the current call. You can use this token to query the next page",
             "description_zh": "本次调用返回的查询凭证（Token）值，用于下一次翻页查询",
             "example": "NTxxxexample",
             "title_en": "本次调用返回的查询凭证（Token）值。",
@@ -292,7 +324,7 @@
           },
           "TotalCount": {
             "backendName": "totalCount",
-            "description_en": "The total number of entries returned",
+            "description_en": "The total number of entries",
             "description_zh": "列表总条数目",
             "example": "100",
             "format": "int64",
