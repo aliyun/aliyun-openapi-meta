@@ -3,7 +3,7 @@
   "cmd_full_name": "agentcore create-knowledge-base",
   "cmd_name": "create-knowledge-base",
   "deprecated": false,
-  "description_en": "Creates a knowledge base in a specified workspace of the current tenant and persistently binds the trusted tenant ID and workspace ID. The creation process is asynchronous and the response returns the resource status. Query the status and lastError by calling GetKnowledgeBase or ListKnowledgeBases",
+  "description_en": "Creates a knowledge base in a specified workspace of the current tenant and persistently binds the trusted tenantId and workspaceId. The creation is an asynchronous process, and the response returns the resource status. You can query the status and lastError by calling GetKnowledgeBase or ListKnowledgeBases",
   "description_zh": "在当前租户的指定工作空间中创建知识库，持久化绑定可信 tenantId 和 workspaceId。创建为异步过程，响应返回资源状态；通过 GetKnowledgeBase 或 ListKnowledgeBases 查询 status 和 lastError",
   "kebab_example": "aliyun agentcore create-knowledge-base --workspace-id ws-2f5f9c5a8d0e4c3b --biz-body '{\"name\":\"product-docs\"}' --region cn-hangzhou",
   "method": "POST",
@@ -24,8 +24,9 @@
   "parameters": [
     {
       "example": "ws-2f5f9c5a8d0e4c3b",
-      "help_en": "Magic resolves the tenant ID from the trusted gateway call identity and verifies the workspace ownership. The knowledge base is created or accessed within this tenant and workspace. Cross-tenant queries cannot be performed solely by using the knowledgeBaseId",
+      "help_en": "Magic resolves the tenantId from the trusted gateway call identity and verifies workspace ownership. The knowledge base is created or accessed within this tenant and workspace. You cannot query the knowledge base across tenants solely by using the knowledgeBaseId",
       "help_zh": "由 Magic 从可信网关调用身份解析 tenantId 并校验工作空间归属；知识库在该租户及工作空间内创建或访问，不能仅凭 knowledgeBaseId 跨租户查询",
+      "importance_score": 1.0,
       "location": "path",
       "name": "workspace_id",
       "options": [
@@ -37,8 +38,9 @@
     },
     {
       "example": "kb-create-001",
-      "help_en": "The optional idempotency token for the creation request. If provided, it must be a non-empty string with a maximum length of 128 characters. Within the same workspace, the same token and identical request return the original result, while a different request returns IdempotencyConflict. If not provided, each request is processed as a new request, and idempotency across request retries is not guaranteed. Creation with the same name is still subject to the name uniqueness constraint",
+      "help_en": "The optional idempotency token for the creation request. If provided, it must be a non-blank string with a maximum length of 128 characters. Within the same workspace, the same token and identical request return the original result, while a different request returns IdempotencyConflict. If not provided, each call is processed as a new request, and idempotency across request retries is not guaranteed. Creation with the same name is still subject to the name uniqueness constraint",
       "help_zh": "可选的创建请求幂等标识。提供时须为非空白字符串，最长 128 个字符；同一工作空间内相同标识和相同请求返回原结果，不同请求返回 IdempotencyConflict。未提供时每次按新请求处理，不保证跨请求重试幂等；同名创建仍受名称唯一性约束",
+      "importance_score": 1.0,
       "location": "query",
       "name": "client_token",
       "options": [
@@ -54,7 +56,7 @@
           "fields": [
             {
               "example": "2",
-              "help_en": "Required for BY_HEADING, ranging from 1 to 6. Headings with a level less than or equal to this value are used as boundaries. Deeper headings are retained in the body text. Overlong sections fall back to paragraphs or sentences. Documents without headings fall back to intelligent chunking. Ignored for other strategies and validated by the backend based on the strategy",
+              "help_en": "The heading level. This parameter is required when the strategy is BY_HEADING. Valid values: 1 to 6. Headings with a level less than or equal to this value are used as boundaries. Deeper headings are retained in the body text. Overlong sections fall back to paragraph or sentence chunking. Documents without headings fall back to intelligent chunking. This parameter is ignored for other strategies and is validated by the backend based on the strategy",
               "help_zh": "BY_HEADING 下必填且范围为 1 至 6。小于等于此级数的标题均作为边界；更深标题保留在正文，超长节按段落或句子回退，无标题文档退化为智能切分。其他策略忽略，由后端按策略校验",
               "name": "heading_level",
               "options": [
@@ -66,7 +68,7 @@
             },
             {
               "example": "512",
-              "help_en": "Ranges from 1 to 6000 characters. Uses the character length metric of EB, not the token count. If omitted, the server-side default value is used",
+              "help_en": "The maximum chunk size. Valid values: 1 to 6000 characters. This parameter uses the character length metric of EB, not the token count. If omitted, the server-side default value is used",
               "help_zh": "1 至 6000 字符，沿用 EB 的字符长度口径，不是 Token 数；省略使用服务端默认值",
               "maximum": "6000",
               "minimum": "1",
@@ -80,7 +82,7 @@
             },
             {
               "example": "40",
-              "help_en": "Takes effect only for BY_LENGTH, in characters. Default value: 0. Valid values must be greater than or equal to 0 and less than the effective maxChunkSize, ensuring the length does not exceed the maximum chunk size after overlapping. Ignored for other strategies and validated by the backend based on the strategy",
+              "help_en": "The overlap size in characters. This parameter takes effect only when the strategy is BY_LENGTH. Default value: 0. The valid value must be greater than or equal to 0 and less than the valid maxChunkSize, ensuring that the chunk size does not exceed the maximum limit after overlapping. This parameter is ignored for other strategies and is validated by the backend based on the strategy",
               "help_zh": "仅 BY_LENGTH 生效，单位为字符，缺省为 0；有效值须大于等于 0 且小于有效 maxChunkSize，重叠后仍不超过最大分块长度。其他策略忽略，由后端按策略校验",
               "name": "overlap_size",
               "options": [
@@ -117,7 +119,7 @@
                   "type": "bool"
                 }
               ],
-              "help_en": "The text preprocessing rules before chunking",
+              "help_en": "The text preprocessing rules applied before chunking",
               "help_zh": "切分前的文本预处理规则",
               "name": "preprocess_rules",
               "options": [
@@ -129,7 +131,7 @@
             },
             {
               "example": "\\n\\n",
-              "help_en": "Required and non-empty when the strategy is BY_SEPARATOR. Matches the literal string as a whole without using regular expressions. Ignored for other strategies",
+              "help_en": "The separator. This parameter is required and cannot be empty when the strategy is BY_SEPARATOR. It matches the literal string as a whole without using regular expressions. This parameter is ignored for other strategies",
               "help_zh": "BY_SEPARATOR 下必填且非空，按字面字符串整体匹配，不使用正则；其他策略忽略",
               "max_length": "32",
               "name": "separator",
@@ -148,7 +150,7 @@
                 "BY_HEADING"
               ],
               "example": "AUTO",
-              "help_en": "Returns the saved chunking strategy. AUTO indicates automatic chunking, and BY_SEPARATOR indicates chunking by separator. BY_LENGTH and BY_HEADING are returned only for compatibility with historical configurations. Only AUTO and BY_SEPARATOR are accepted when creating or updating configurations in the initial phase",
+              "help_en": "The saved chunking strategy. AUTO indicates automatic chunking, and BY_SEPARATOR indicates chunking by separator. BY_LENGTH and BY_HEADING are returned only for backward compatibility with historical configurations. Only AUTO and BY_SEPARATOR are accepted when creating or updating configurations in the current phase",
               "help_zh": "返回已保存的分块策略。AUTO 为自动分块，BY_SEPARATOR 为分隔符分块；BY_LENGTH 和 BY_HEADING 仅为历史配置兼容返回，新建或更新配置时一期仅接受 AUTO 和 BY_SEPARATOR",
               "name": "strategy",
               "options": [
@@ -159,7 +161,7 @@
               "type": "string"
             }
           ],
-          "help_en": "The valid configuration with parsed default values. Affects only subsequently newly uploaded or explicitly reprocessed assets",
+          "help_en": "The valid configuration with parsed default values. This configuration affects only subsequently newly uploaded or explicitly reprocessed assets",
           "help_zh": "已解析默认值的有效配置，仅影响后续新上传或显式重新处理的资产",
           "name": "chunk_configuration",
           "options": [
@@ -175,7 +177,7 @@
             "CUSTOM"
           ],
           "example": "AUTO",
-          "help_en": "AUTO allows the system to select the model, dimensions, chunking, and retrieval strategies, and you can specify the multimodal switch, upload type, metadata, and return count. CUSTOM allows you to configure each parameter separately. If omitted, CUSTOM is used. The mode cannot be changed after creation",
+          "help_en": "Specifies the configuration mode of the knowledge base. Valid values:\nAUTO: The system selects the model, dimensions, chunking, and retrieval strategies. You can specify the multimodal switch, upload type, metadata, and number of returned results.\nCUSTOM: You can configure each parameter individually.\nIf omitted, CUSTOM is used. The mode cannot be changed after creation",
           "help_zh": "AUTO 由系统选择模型、维度、切片和检索策略，可指定多模态开关、上传类型、元数据及返回数量。CUSTOM 可分别配置各项参数。省略时使用 CUSTOM。创建后不可切换",
           "name": "configuration_mode",
           "options": [
@@ -218,7 +220,7 @@
             "qwen3.7-text-embedding-flash"
           ],
           "example": "text-embedding-v4",
-          "help_en": "Only the listed Model Studio Qwen models are supported. If omitted, text-embedding-v4 is used by default. The model cannot be modified after creation. To change the model, you must rebuild the knowledge base",
+          "help_en": "Only the listed Model Studio Qwen series models are supported. If omitted, the default value is text-embedding-v4. The model cannot be modified after creation. To change the model, you must rebuild the knowledge base",
           "help_zh": "仅支持列出的百炼通义系模型；省略时默认 text-embedding-v4。创建后不可修改，更换模型须重建知识库",
           "name": "embedding_model",
           "options": [
@@ -232,7 +234,7 @@
           "fields": [
             {
               "example": "kst-example",
-              "help_en": "The ID of the KMS instance. Provide this parameter only when you need to explicitly locate the KMS instance to which the bound key belongs",
+              "help_en": "The ID of the KMS instance. Provide this parameter only when the KMS instance to which the bound key belongs needs to be explicitly located",
               "help_zh": "仅在绑定密钥所在的 KMS 实例需要显式定位时提供",
               "max_length": "128",
               "name": "kms_instance_ref",
@@ -258,7 +260,7 @@
             },
             {
               "example": "NONE",
-              "help_en": "The encryption mode. NONE indicates that resource-level KMS encryption is not enabled, and the default configurations of the shared OSS bucket are used. PLATFORM_MANAGED indicates platform-managed encryption. CUSTOMER_MANAGED indicates customer-managed keys. You can pass the key parameter only in the CUSTOMER_MANAGED mode",
+              "help_en": "The encryption pattern. NONE indicates that resource-level KMS encryption is not enabled and the default configurations of the shared OSS bucket are used. PLATFORM_MANAGED indicates platform-managed encryption. CUSTOMER_MANAGED indicates customer-managed keys. You can pass the key parameter only in the CUSTOMER_MANAGED pattern",
               "help_zh": "NONE 表示不启用资源级 KMS 加密，继续沿用 OSS 共享桶默认配置。PLATFORM_MANAGED 表示平台管理加密，CUSTOMER_MANAGED 表示客户管理密钥。只有客户管理模式可传密钥参数",
               "name": "mode",
               "options": [
@@ -269,7 +271,7 @@
               "type": "string"
             }
           ],
-          "help_en": "The data encryption configuration. When creating a knowledge base, you can choose no encryption, platform-managed encryption, or customer-managed keys. If the encryption parameter is omitted, the default value is NONE, and KMS encryption is not enabled for the knowledge base. The customer-managed key must belong to the same account and region as the workspace",
+          "help_en": "The data encryption configuration. When creating a knowledge base, you can choose no encryption, platform-managed encryption, or customer-managed keys. If the encryption parameter is omitted, the default value is NONE, which means KMS encryption is not enabled for the knowledge base. The customer-managed key must belong to the same account and region as the workspace",
           "help_zh": "创建知识库时可选择不加密、平台管理加密或客户管理密钥。省略 encryption 时默认为 NONE，不启用知识库的 KMS 加密。客户密钥须与工作空间同账号、同地域",
           "name": "encryption",
           "options": [
@@ -284,7 +286,7 @@
             "fields": [
               {
                 "example": "department",
-                "help_en": "The name of the metadata field for the knowledge base in the workspace. It must be unique within the same schema and cannot occupy system-controlled fields",
+                "help_en": "The name of the metadata field for the knowledge base within the workspace. It must be unique within the same schema and cannot occupy system-controlled fields",
                 "help_zh": "工作空间内知识库的元数据字段名；同一 schema 中唯一，不得占用系统控制字段",
                 "max_length": "64",
                 "name": "name",
@@ -304,7 +306,7 @@
                   "DATETIME"
                 ],
                 "example": "STRING",
-                "help_en": "The type of the field. Valid values: STRING, LONG, DOUBLE, BOOLEAN, and DATETIME. Uploaded and updated string values are parsed by the backend according to this type. Nested objects are not accepted",
+                "help_en": "The type of the field. Valid values: STRING, LONG, DOUBLE, BOOLEAN, or DATETIME. Uploaded and updated string values are parsed by the backend according to this type. Nested objects are not accepted",
                 "help_zh": "STRING、LONG、DOUBLE、BOOLEAN 或 DATETIME。上传和更新的字符串 value 由后端按此类型解析；不接受嵌套对象",
                 "name": "type",
                 "options": [
@@ -333,7 +335,7 @@
                   "SYSTEM_VARIABLE"
                 ],
                 "example": "CONSTANT",
-                "help_en": "CONSTANT indicates a constant. If the value is not empty, a fixed value is used. If no value is configured, the value is assigned during upload. SYSTEM_VARIABLE indicates that the value is generated by the system and cannot be overwritten by the customer. The value mode cannot be modified after the schema is created",
+                "help_en": "Specifies the value mode. Valid values:\nCONSTANT: Indicates a constant. If the value is not empty, a fixed value is used. If no value is configured, the value is assigned during upload.\nSYSTEM_VARIABLE: Indicates that the value is generated by the system and cannot be overwritten by the customer.\nThe mode cannot be modified after the schema is created",
                 "help_zh": "CONSTANT 表示常量：value 非空时使用固定值，未配置值时由上传赋值；SYSTEM_VARIABLE 表示由系统生成，客户不得覆盖。schema 创建后不可修改",
                 "name": "value_mode",
                 "options": [
@@ -346,7 +348,7 @@
             ],
             "type": "object"
           },
-          "help_en": "Declares the metadata fields that can be used by assets. The schema cannot be modified after creation. If omitted, user metadata is not used",
+          "help_en": "Declares the metadata fields that can be used by assets. The fields cannot be modified after creation. If omitted, user metadata is not used",
           "help_zh": "声明资产可使用的元数据字段，创建后不可修改；省略表示不使用用户元数据",
           "name": "metadata_schema",
           "options": [
@@ -363,7 +365,7 @@
                 "type": "string"
               },
               "example": "[\"IMAGE\",\"VIDEO\"]",
-              "help_en": "When multimodal is not enabled, only DOCUMENT is allowed. When enabled, if this parameter is omitted or an empty array is passed, all four types (DOCUMENT, IMAGE, AUDIO, and VIDEO) are supported by default. If a non-empty array is passed, only the listed types can be uploaded, and duplicates are not allowed. Pass [\"DOCUMENT\"] to allow only documents, or [\"IMAGE\"] to allow only standalone images. When multimodal is enabled and document uploads are allowed, omitting IMAGE does not affect the extraction and retrieval of embedded images in documents. This setting does not restrict query inputs. The response returns the actual allowed upload types",
+              "help_en": "The allowed file types for upload. When multimodal is disabled, only DOCUMENT is allowed. When multimodal is enabled and this parameter is omitted or an empty array is passed, all four types (DOCUMENT, IMAGE, AUDIO, and VIDEO) are supported by default. If a non-empty array is passed, only the listed types can be uploaded, and duplicates are not allowed. Pass [\"DOCUMENT\"] to allow only documents, or [\"IMAGE\"] to allow only standalone images. When multimodal is enabled and document uploads are allowed, omitting IMAGE does not affect the extraction and retrieval of embedded images in documents. This setting does not restrict query inputs. The response returns the actual allowed upload types",
               "help_zh": "未开启多模态时仅允许 DOCUMENT。开启后省略或传空数组，默认支持 DOCUMENT、IMAGE、AUDIO、VIDEO 全部四种类型。传入非空数组时仅允许上传列出的类型，不得重复。仅允许文档时传 [\"DOCUMENT\"]，仅允许独立图片时传 [\"IMAGE\"]。开启多模态且允许上传文档时，未选择 IMAGE 不影响文档内嵌图片的提取和检索。此设置不限制查询输入。响应返回实际允许上传的类型",
               "name": "asset_types",
               "options": [
@@ -381,7 +383,7 @@
                     "FIXED_DURATION"
                   ],
                   "example": "FIXED_DURATION",
-                  "help_en": "AUTO slices audio automatically based on speech content. FIXED_DURATION slices audio by fixed duration. Default value: AUTO",
+                  "help_en": "The audio slicing strategy. AUTO indicates automatic slicing based on speech content. FIXED_DURATION indicates slicing by fixed duration. Default value: AUTO",
                   "help_zh": "AUTO 按语音内容自动切片，FIXED_DURATION 按固定时长切片。默认 AUTO",
                   "name": "chunk_strategy",
                   "options": [
@@ -393,7 +395,7 @@
                 },
                 {
                   "example": "6",
-                  "help_en": "An integer from 1 to 600, in seconds. Required only when chunkStrategy is set to FIXED_DURATION. Do not pass this parameter for automatic slicing",
+                  "help_en": "The duration of each audio slice in seconds. Valid values: integers from 1 to 600. This parameter is required only when chunkStrategy is set to FIXED_DURATION. Do not pass this parameter when automatic slicing is used",
                   "help_zh": "取值为 1 至 600 的整数，单位为秒。仅在 chunkStrategy 为 FIXED_DURATION 时必填。自动切片时不能传入此参数",
                   "maximum": "600",
                   "minimum": "1",
@@ -406,7 +408,7 @@
                   "type": "int"
                 }
               ],
-              "help_en": "Settings can be specified only when AUDIO uploads are allowed. The text embedding model is used after audio transcription. Omit the audio parameter to use the default configurations",
+              "help_en": "The audio processing configuration. Settings can be configured only when AUDIO uploads are allowed. After audio transcription, the text embedding model is used. Omit the audio parameter to use the default configurations",
               "help_zh": "仅当允许上传 AUDIO 时可设置。音频转写后使用文本向量模型。使用默认配置时请省略 audio",
               "name": "audio",
               "options": [
@@ -418,7 +420,7 @@
             },
             {
               "example": "false",
-              "help_en": "Default value: false. Only the document body is parsed, and images in the document are not extracted separately. If set to true, the processing and retrieval of document illustrations and standalone media are supported. This parameter cannot be modified after creation",
+              "help_en": "Specifies whether multimodal is enabled. Default value: false. If set to false, only the document body is parsed, and images in the document are not extracted separately. If set to true, the processing and retrieval of document illustrations and standalone media are supported. This parameter cannot be modified after creation",
               "help_zh": "默认为 false，仅解析文档正文，不单独提取文档中的图片。设为 true 时支持文档插图及独立媒体的处理和检索。创建后不可修改",
               "name": "enabled",
               "options": [
@@ -436,7 +438,7 @@
                     "SINGLE_IMAGE"
                   ],
                   "example": "SINGLE_IMAGE",
-                  "help_en": "AUTO allows the system to slice images automatically. SINGLE_IMAGE creates one slice per image. Default value in intelligent mode: AUTO. Default value in custom mode: SINGLE_IMAGE",
+                  "help_en": "The image slicing strategy. AUTO indicates automatic slicing by the system. SINGLE_IMAGE indicates one slice per image. Default value in intelligent mode: AUTO. Default value in custom mode: SINGLE_IMAGE",
                   "help_zh": "AUTO 由系统自动切片，SINGLE_IMAGE 每张图片一个切片。智能模式默认 AUTO，自定义模式默认 SINGLE_IMAGE",
                   "name": "chunk_strategy",
                   "options": [
@@ -448,7 +450,7 @@
                 },
                 {
                   "example": "1024",
-                  "help_en": "If omitted, the value is selected by the system. Current default value: 1024. qwen3-vl-embedding supports 256, 512, 768, 1024, 1536, 2048, and 2560. qwen2.5-vl-embedding supports 512, 768, 1024, and 2048. tongyi-embedding-vision-plus supports 64, 128, 256, 512, 1024, and 1152",
+                  "help_en": "The image embedding dimension. If omitted, the value is selected by the system. Current default value: 1024. qwen3-vl-embedding supports 256, 512, 768, 1024, 1536, 2048, and 2560. qwen2.5-vl-embedding supports 512, 768, 1024, and 2048. tongyi-embedding-vision-plus supports 64, 128, 256, 512, 1024, and 1152",
                   "help_zh": "省略时由系统选择，当前默认 1024。qwen3-vl-embedding 支持 256、512、768、1024、1536、2048、2560。qwen2.5-vl-embedding 支持 512、768、1024、2048。tongyi-embedding-vision-plus 支持 64、128、256、512、1024、1152",
                   "name": "embedding_dimension",
                   "options": [
@@ -476,7 +478,7 @@
                   "type": "string"
                 }
               ],
-              "help_en": "Applies to embedded images in documents and standalone images. Omit the image parameter to use the default configurations",
+              "help_en": "The image processing configuration. This configuration applies to both embedded images in documents and standalone images. Omit the image parameter to use the default configurations",
               "help_zh": "适用于文档内嵌图片和独立图片。使用默认配置时请省略 image",
               "name": "image",
               "options": [
@@ -492,7 +494,7 @@
                   "fields": [
                     {
                       "example": "2",
-                      "help_en": "Takes effect only when BY_HEADING is used. The heading level ranges from 1 to 6. Headings with a level number less than or equal to this value are used as chunk boundaries",
+                      "help_en": "The heading level for chunking. This parameter takes effect only when the strategy is BY_HEADING. Valid values: 1 to 6. Headings with a level less than or equal to this value are used as chunk boundaries",
                       "help_zh": "仅 BY_HEADING 生效。标题层级为 1 至 6，层级数字小于或等于该值的标题作为分块边界",
                       "name": "heading_level",
                       "options": [
@@ -504,7 +506,7 @@
                     },
                     {
                       "example": "1024",
-                      "help_en": "The maximum number of characters per chunk ranges from 1 to 6000. Default value: 512",
+                      "help_en": "The maximum number of characters per chunk. Valid values: 1 to 6000. Default value: 512",
                       "help_zh": "分块的最大字符数为 1 至 6000，默认 512",
                       "maximum": "6000",
                       "minimum": "1",
@@ -518,7 +520,7 @@
                     },
                     {
                       "example": "40",
-                      "help_en": "Takes effect only when BY_LENGTH is used. The number of overlapping characters between adjacent chunks. Valid values: greater than or equal to 0 and less than maxChunkSize. Default value: 0",
+                      "help_en": "The number of overlapping characters between adjacent chunks. This parameter takes effect only when the strategy is BY_LENGTH. The value must be greater than or equal to 0 and less than maxChunkSize. Default value: 0",
                       "help_zh": "仅 BY_LENGTH 生效。相邻分块的重叠字符数，取值大于等于 0 且小于 maxChunkSize，默认为 0",
                       "name": "overlap_size",
                       "options": [
@@ -555,7 +557,7 @@
                           "type": "bool"
                         }
                       ],
-                      "help_en": "The text preprocessing rules before chunking",
+                      "help_en": "The text preprocessing rules applied before chunking",
                       "help_zh": "切分前的文本预处理规则",
                       "name": "preprocess_rules",
                       "options": [
@@ -567,7 +569,7 @@
                     },
                     {
                       "example": "\\n\\n",
-                      "help_en": "Required and non-empty when the strategy is BY_SEPARATOR. Matches the literal string as a whole without using regular expressions. Ignored for other strategies",
+                      "help_en": "The separator. This parameter is required and cannot be empty when the strategy is BY_SEPARATOR. It matches the literal string as a whole without using regular expressions. This parameter is ignored for other strategies",
                       "help_zh": "BY_SEPARATOR 下必填且非空，按字面字符串整体匹配，不使用正则；其他策略忽略",
                       "max_length": "32",
                       "name": "separator",
@@ -586,7 +588,7 @@
                         "BY_HEADING"
                       ],
                       "example": "AUTO",
-                      "help_en": "Default value: AUTO, which chunks text automatically based on content. BY_SEPARATOR chunks text by separator",
+                      "help_en": "The chunking strategy. If omitted, the default value is AUTO, which chunks content automatically. BY_SEPARATOR indicates chunking by separator",
                       "help_zh": "省略时默认 AUTO，按内容自动分块。BY_SEPARATOR 表示按分隔符分块",
                       "name": "strategy",
                       "options": [
@@ -597,7 +599,7 @@
                       "type": "string"
                     }
                   ],
-                  "help_en": "Automatic chunking is used by default. Modifications apply to newly uploaded or reprocessed documents",
+                  "help_en": "The text chunking configuration. By default, automatic chunking is used. Modifications apply to newly uploaded or reprocessed documents",
                   "help_zh": "默认使用自动分块。修改后适用于新上传或重新处理的文档",
                   "name": "chunk_configuration",
                   "options": [
@@ -609,7 +611,7 @@
                 },
                 {
                   "example": "1024",
-                  "help_en": "Default value: 1024. text-embedding-v3 supports 64, 128, 256, 512, 768, and 1024. text-embedding-v4 supports 64, 128, 256, 512, 768, 1024, 1536, and 2048. qwen3.7-text-embedding supports 256, 512, 768, 1024, 1536, 2048, and 2560. qwen3.7-text-embedding-flash supports 256, 512, 768, and 1024. This parameter cannot be modified after creation",
+                  "help_en": "The text embedding dimension. Default value: 1024. text-embedding-v3 supports 64, 128, 256, 512, 768, and 1024. text-embedding-v4 supports 64, 128, 256, 512, 768, 1024, 1536, and 2048. qwen3.7-text-embedding supports 256, 512, 768, 1024, 1536, 2048, and 2560. qwen3.7-text-embedding-flash supports 256, 512, 768, and 1024. This parameter cannot be modified after creation",
                   "help_zh": "默认 1024。text-embedding-v3 支持 64、128、256、512、768、1024。text-embedding-v4 支持 64、128、256、512、768、1024、1536、2048。qwen3.7-text-embedding 支持 256、512、768、1024、1536、2048、2560。qwen3.7-text-embedding-flash 支持 256、512、768、1024。创建后不可修改",
                   "name": "embedding_dimension",
                   "options": [
@@ -627,7 +629,7 @@
                     "qwen3.7-text-embedding-flash"
                   ],
                   "example": "text-embedding-v4",
-                  "help_en": "Optional in custom mode. Default value: text-embedding-v4. Omit this parameter in intelligent mode. This parameter cannot be modified after creation",
+                  "help_en": "The text embedding model. This parameter is optional in custom mode. If omitted, the default value is text-embedding-v4. Omit this parameter in intelligent mode. This parameter cannot be modified after creation",
                   "help_zh": "自定义模式下可选，省略时默认 text-embedding-v4。智能模式下请省略。创建后不可修改",
                   "name": "embedding_model",
                   "options": [
@@ -656,7 +658,7 @@
                     "FIXED_DURATION"
                   ],
                   "example": "AUTO",
-                  "help_en": "Default value: AUTO. Slices video automatically based on video content. When explicitly set to FIXED_DURATION, slices video by fixed duration, and the last segment retains the remaining duration",
+                  "help_en": "The video slicing strategy. Default value: AUTO, which slices video content automatically. When explicitly set to FIXED_DURATION, the video is sliced by fixed duration, and the last slice retains the remaining duration",
                   "help_zh": "默认 AUTO，按视频内容自动切片。显式指定 FIXED_DURATION 时按固定时长切片，最后一段保留剩余时长",
                   "name": "chunk_strategy",
                   "options": [
@@ -668,7 +670,7 @@
                 },
                 {
                   "example": "1024",
-                  "help_en": "If omitted, the value is selected by the system. Current default value: 1024. qwen3-vl-embedding supports 256, 512, 768, 1024, 1536, 2048, and 2560. qwen2.5-vl-embedding supports 512, 768, 1024, and 2048. tongyi-embedding-vision-plus supports 64, 128, 256, 512, 1024, and 1152",
+                  "help_en": "The image embedding dimension. If omitted, the value is selected by the system. Current default value: 1024. qwen3-vl-embedding supports 256, 512, 768, 1024, 1536, 2048, and 2560. qwen2.5-vl-embedding supports 512, 768, 1024, and 2048. tongyi-embedding-vision-plus supports 64, 128, 256, 512, 1024, and 1152",
                   "help_zh": "省略时由系统选择，当前默认 1024。qwen3-vl-embedding 支持 256、512、768、1024、1536、2048、2560。qwen2.5-vl-embedding 支持 512、768、1024、2048。tongyi-embedding-vision-plus 支持 64、128、256、512、1024、1152",
                   "name": "embedding_dimension",
                   "options": [
@@ -697,7 +699,7 @@
                 },
                 {
                   "example": "6",
-                  "help_en": "Required only when chunkStrategy is set to FIXED_DURATION. An integer from 1 to 600, in seconds. Do not pass this parameter for automatic slicing",
+                  "help_en": "The duration of each video slice in seconds. This parameter is required only when chunkStrategy is set to FIXED_DURATION. Valid values: integers from 1 to 600. Do not pass this parameter when automatic slicing is used",
                   "help_zh": "仅在 chunkStrategy 为 FIXED_DURATION 时必填，取值为 1 至 600 的整数，单位为秒。自动切片时不能传入此参数",
                   "maximum": "600",
                   "minimum": "1",
@@ -710,7 +712,7 @@
                   "type": "int"
                 }
               ],
-              "help_en": "Settings can be specified only when VIDEO uploads are allowed. Omit the video parameter to use the default configurations",
+              "help_en": "The video processing configuration. Settings can be configured only when VIDEO uploads are allowed. Omit the video parameter to use the default configurations",
               "help_zh": "仅当允许上传 VIDEO 时可设置。使用默认配置时请省略 video",
               "name": "video",
               "options": [
@@ -721,7 +723,7 @@
               "type": "object"
             }
           ],
-          "help_en": "If multimodal is omitted or enabled is false, only document uploads and text queries are supported, and images in documents are ignored. Images, audio, and video can be configured only when enabled is explicitly set to true. When enabled, images in documents are extracted by default, and you can upload documents, images, audio, and video. All four types are also supported if assetTypes is omitted or an empty array is passed. TEXT, IMAGE, AUDIO, and VIDEO queries are not restricted by assetTypes. In intelligent mode, only enabled and assetTypes can be set. In custom mode, you can configure each content type separately by using text, image, audio, and video. The switch, upload types, embedding model, and dimensions cannot be modified after creation",
+          "help_en": "The multimodal configuration. If multimodal is omitted or enabled is set to false, only document uploads and text queries are supported, and images in documents are ignored. Images, audio, and video can be configured only when enabled is explicitly set to true. When enabled, images in documents are extracted by default, and you can upload documents, images, audio, and video. If assetTypes is omitted or an empty array is passed, all four types are supported. TEXT, IMAGE, AUDIO, and VIDEO queries are not restricted by assetTypes. In intelligent mode, only enabled and assetTypes can be set. In custom mode, you can configure each content type separately by using text, image, audio, and video. The switch, upload types, embedding model, and dimensions cannot be modified after creation",
           "help_zh": "省略 multimodal 时或 enabled 为 false 时，仅支持上传文档和文本查询，忽略文档中的图片。仅显式设置 enabled=true 时，才允许配置图片、音频和视频。开启后，默认提取文档中的图片，可上传文档、图片、音频和视频。省略 assetTypes 或传空数组时也支持全部四种类型。TEXT、IMAGE、AUDIO、VIDEO 查询不受 assetTypes 限制。智能模式下仅可设置 enabled 和 assetTypes。自定义模式下可通过 text、image、audio、video 分别配置各类内容。开关、上传类型、向量模型和维度创建后不可修改",
           "name": "multimodal",
           "options": [
@@ -733,7 +735,7 @@
         },
         {
           "example": "product-docs",
-          "help_en": "The name of the knowledge base in the workspace",
+          "help_en": "The name of the knowledge base within the workspace",
           "help_zh": "工作空间内的知识库名称",
           "max_length": "127",
           "name": "name",
@@ -754,7 +756,7 @@
                 "HYBRID"
               ],
               "example": "HYBRID",
-              "help_en": "The retrieval mode. KEYWORD indicates keyword retrieval, VECTOR indicates vector retrieval, and HYBRID indicates hybrid retrieval. The value specified in the request takes precedence over the knowledge base configuration. If neither is specified, HYBRID is used",
+              "help_en": "The search mode. KEYWORD indicates keyword retrieval, VECTOR indicates vector retrieval, and HYBRID indicates hybrid retrieval. The value specified in the request takes precedence over the knowledge base configuration. If neither is specified, HYBRID is used",
               "help_zh": "KEYWORD 为关键词检索，VECTOR 为向量检索，HYBRID 为混合检索。请求优先于知识库配置，均未配置时使用 HYBRID",
               "name": "mode",
               "options": [
@@ -770,7 +772,7 @@
                 "WEIGHTED"
               ],
               "example": "RRF",
-              "help_en": "The rank fusion algorithm. RRF indicates reciprocal rank fusion, and WEIGHTED indicates weighted normalization fusion. This parameter takes effect only when the search mode is HYBRID. The default value is RRF",
+              "help_en": "The rank fusion algorithm. RRF indicates reciprocal rank fusion, and WEIGHTED indicates weighted normalized fusion. This parameter takes effect only when the search mode is HYBRID. The default value is RRF",
               "help_zh": "RRF 为倒数排名融合，WEIGHTED 为加权归一融合。仅 HYBRID 生效，系统默认 RRF",
               "name": "rank_algorithm",
               "options": [
@@ -782,7 +784,7 @@
             },
             {
               "example": "false",
-              "help_en": "Specifies whether reranking is enabled by default. This parameter applies to all three search modes. The value explicitly specified in the request overrides this configuration. If neither is specified, the default value is false",
+              "help_en": "Specifies whether to enable reranking by default. This parameter applies to all three search modes. The value explicitly specified in the request overrides this configuration. If neither is specified, the default value is false",
               "help_zh": "适用于三种检索模式；请求显式指定时覆盖本配置，均未配置时为 false",
               "name": "rerank_enabled",
               "options": [
@@ -839,7 +841,7 @@
             },
             {
               "example": "0.7",
-              "help_en": "The vector path weight for WEIGHTED fusion. The default value is 0.7. The keyword path weight is 1 minus this value",
+              "help_en": "The vector weight for the WEIGHTED algorithm. The default value is 0.7. The keyword weight is 1 minus this value",
               "help_zh": "WEIGHTED 的向量路权重，系统默认 0.7，关键词路权重为 1 减去此值",
               "maximum": "1",
               "minimum": "0",
@@ -865,6 +867,7 @@
       ],
       "help_en": "The request parameters for creating a knowledge base",
       "help_zh": "创建知识库的请求参数",
+      "importance_score": 1.0,
       "location": "formData",
       "name": "body",
       "options": [
@@ -895,24 +898,15 @@
             "description_en": "The details of the knowledge base that has entered the creation process, including the tenant ownership, status, and lastError. You can call the GetKnowledgeBase or ListKnowledgeBases operation to query the creation result",
             "description_zh": "进入创建流程的知识库详情，包含租户归属、status 和 lastError；通过 GetKnowledgeBase 或 ListKnowledgeBases 查询创建结果",
             "properties": {
-              "assetTagsEnabled": {
-                "backendName": "assetTagsEnabled",
-                "description_en": "Specifies whether asset tags can be set and filtered by using the tags parameter of SearchKnowledgeBase",
-                "description_zh": "是否支持设置资产标签，并通过 SearchKnowledgeBase 的 tags 参数过滤",
-                "example": "true",
-                "title_en": "资产标签过滤能力",
-                "title_zh": "资产标签过滤能力",
-                "type": "boolean"
-              },
               "chunkConfiguration": {
                 "backendName": "chunkConfiguration",
                 "deprecated": true,
-                "description_en": "The valid configuration with parsed default values. Affects only subsequently newly uploaded or explicitly reprocessed assets",
+                "description_en": "The valid configuration with parsed default values. This configuration affects only subsequently newly uploaded or explicitly reprocessed assets",
                 "description_zh": "已解析默认值的有效配置，仅影响后续新上传或显式重新处理的资产",
                 "properties": {
                   "headingLevel": {
                     "backendName": "headingLevel",
-                    "description_en": "Required for BY_HEADING, ranging from 1 to 6. Headings with a level less than or equal to this value are used as boundaries. Deeper headings are retained in the body text. Overlong sections fall back to paragraphs or sentences. Documents without headings fall back to intelligent chunking. Ignored for other strategies and validated by the backend based on the strategy",
+                    "description_en": "The heading level. This parameter is required when the strategy is BY_HEADING. Valid values: 1 to 6. Headings with a level less than or equal to this value are used as boundaries. Deeper headings are retained in the body text. Overlong sections fall back to paragraph or sentence chunking. Documents without headings fall back to intelligent chunking. This parameter is ignored for other strategies and is validated by the backend based on the strategy",
                     "description_zh": "BY_HEADING 下必填且范围为 1 至 6。小于等于此级数的标题均作为边界；更深标题保留在正文，超长节按段落或句子回退，无标题文档退化为智能切分。其他策略忽略，由后端按策略校验",
                     "example": "2",
                     "format": "int32",
@@ -922,7 +916,7 @@
                   },
                   "maxChunkSize": {
                     "backendName": "maxChunkSize",
-                    "description_en": "Ranges from 1 to 6000 characters. Uses the character length metric of EB, not the token count. If omitted, the server-side default value is used",
+                    "description_en": "The maximum chunk size. Valid values: 1 to 6000 characters. This parameter uses the character length metric of EB, not the token count. If omitted, the server-side default value is used",
                     "description_zh": "1 至 6000 字符，沿用 EB 的字符长度口径，不是 Token 数；省略使用服务端默认值",
                     "example": "512",
                     "format": "int32",
@@ -934,7 +928,7 @@
                   },
                   "overlapSize": {
                     "backendName": "overlapSize",
-                    "description_en": "Takes effect only for BY_LENGTH, in characters. Default value: 0. Valid values must be greater than or equal to 0 and less than the effective maxChunkSize, ensuring the length does not exceed the maximum chunk size after overlapping. Ignored for other strategies and validated by the backend based on the strategy",
+                    "description_en": "The overlap size in characters. This parameter takes effect only when the strategy is BY_LENGTH. Default value: 0. The valid value must be greater than or equal to 0 and less than the valid maxChunkSize, ensuring that the chunk size does not exceed the maximum limit after overlapping. This parameter is ignored for other strategies and is validated by the backend based on the strategy",
                     "description_zh": "仅 BY_LENGTH 生效，单位为字符，缺省为 0；有效值须大于等于 0 且小于有效 maxChunkSize，重叠后仍不超过最大分块长度。其他策略忽略，由后端按策略校验",
                     "example": "40",
                     "format": "int32",
@@ -944,7 +938,7 @@
                   },
                   "preprocessRules": {
                     "backendName": "preprocessRules",
-                    "description_en": "The text preprocessing rules before chunking",
+                    "description_en": "The text preprocessing rules applied before chunking",
                     "description_zh": "切分前的文本预处理规则",
                     "properties": {
                       "removeUrlsAndEmails": {
@@ -972,7 +966,7 @@
                   },
                   "separator": {
                     "backendName": "separator",
-                    "description_en": "Required and non-empty when the strategy is BY_SEPARATOR. Matches the literal string as a whole without using regular expressions. Ignored for other strategies",
+                    "description_en": "The separator. This parameter is required and cannot be empty when the strategy is BY_SEPARATOR. It matches the literal string as a whole without using regular expressions. This parameter is ignored for other strategies",
                     "description_zh": "BY_SEPARATOR 下必填且非空，按字面字符串整体匹配，不使用正则；其他策略忽略",
                     "example": "\\n\\n",
                     "maxLength": 32,
@@ -982,7 +976,7 @@
                   },
                   "strategy": {
                     "backendName": "strategy",
-                    "description_en": "Returns the saved chunking strategy. AUTO indicates automatic chunking, and BY_SEPARATOR indicates chunking by separator. BY_LENGTH and BY_HEADING are returned only for compatibility with historical configurations. Only AUTO and BY_SEPARATOR are accepted when creating or updating configurations in the initial phase",
+                    "description_en": "The saved chunking strategy. AUTO indicates automatic chunking, and BY_SEPARATOR indicates chunking by separator. BY_LENGTH and BY_HEADING are returned only for backward compatibility with historical configurations. Only AUTO and BY_SEPARATOR are accepted when creating or updating configurations in the current phase",
                     "description_zh": "返回已保存的分块策略。AUTO 为自动分块，BY_SEPARATOR 为分隔符分块；BY_LENGTH 和 BY_HEADING 仅为历史配置兼容返回，新建或更新配置时一期仅接受 AUTO 和 BY_SEPARATOR",
                     "enum": [
                       "AUTO",
@@ -1009,7 +1003,7 @@
               },
               "configurationMode": {
                 "backendName": "configurationMode",
-                "description_en": "The configuration mode selected during creation. AUTO indicates intelligent configuration, and CUSTOM indicates custom configuration. This mode cannot be changed after creation",
+                "description_en": "The configuration mode selected during creation. AUTO indicates intelligent configuration, and CUSTOM indicates custom configuration. You cannot change the configuration mode after creation",
                 "description_zh": "创建时选择的配置模式。AUTO 表示智能配置，CUSTOM 表示自定义配置。创建后不可切换",
                 "enum": [
                   "AUTO",
@@ -1042,7 +1036,7 @@
               "embeddingDimension": {
                 "backendName": "embeddingDimension",
                 "deprecated": true,
-                "description_en": "The vector dimensions that actually take effect. Default value: 1024. It cannot be modified after creation",
+                "description_en": "The vector dimensions that actually take effect. Default value: 1024. This parameter cannot be modified after creation",
                 "description_zh": "实际生效的向量维度，默认 1024，创建后不可修改",
                 "example": "1024",
                 "format": "int32",
@@ -1074,12 +1068,12 @@
               },
               "encryption": {
                 "backendName": "encryption",
-                "description_en": "The encryption configuration of the knowledge base. To query the real-time key status, call GetKnowledgeBase",
+                "description_en": "The encryption configuration of the knowledge base. To check the real-time key status, call GetKnowledgeBase",
                 "description_zh": "知识库的加密配置。实时用钥状态请通过 GetKnowledgeBase 查询",
                 "properties": {
                   "coverageVersion": {
                     "backendName": "coverageVersion",
-                    "description_en": "The version of the verified coverage list",
+                    "description_en": "The version of the verified coverage manifest",
                     "description_zh": "已核验覆盖清单的版本",
                     "example": "kb-customer-envelope-index-v1",
                     "title_en": "加密覆盖版本",
@@ -1088,7 +1082,7 @@
                   },
                   "keyStatus": {
                     "backendName": "keyStatus",
-                    "description_en": "The status of the key based on the current key probe. Valid values: AVAILABLE, ACCESS_DENIED, KEY_DISABLED, KEY_PENDING_DELETION, KEY_NOT_FOUND, and DEPENDENCY_UNAVAILABLE. If real-time probing is not performed, the value is PENDING_VERIFICATION",
+                    "description_en": "Returns AVAILABLE, ACCESS_DENIED, KEY_DISABLED, KEY_PENDING_DELETION, KEY_NOT_FOUND, or DEPENDENCY_UNAVAILABLE based on the current key usage probe. Returns PENDING_VERIFICATION if no real-time probe is performed",
                     "description_zh": "详情按当前用钥探针返回 AVAILABLE、ACCESS_DENIED、KEY_DISABLED、KEY_PENDING_DELETION、KEY_NOT_FOUND 或 DEPENDENCY_UNAVAILABLE；未实时探测时为 PENDING_VERIFICATION",
                     "example": "AVAILABLE",
                     "title_en": "密钥状态",
@@ -1106,7 +1100,7 @@
                   },
                   "mode": {
                     "backendName": "mode",
-                    "description_en": "NONE indicates that resource-level KMS encryption is not enabled, PLATFORM_MANAGED indicates platform-managed encryption, and CUSTOMER_MANAGED indicates customer-managed keys",
+                    "description_en": "NONE indicates that resource-level KMS encryption is disabled. PLATFORM_MANAGED indicates platform-managed encryption. CUSTOMER_MANAGED indicates customer-managed keys",
                     "description_zh": "NONE 表示不启用资源级 KMS 加密，PLATFORM_MANAGED 表示平台管理加密，CUSTOMER_MANAGED 表示客户密钥",
                     "example": "CUSTOMER_MANAGED",
                     "title_en": "加密模式",
@@ -1115,7 +1109,7 @@
                   },
                   "protectedProcessingEnabled": {
                     "backendName": "protectedProcessingEnabled",
-                    "description_en": "Specifies whether protected processing is enabled for the resource. The key is still verified before processing",
+                    "description_en": "Indicates whether protected processing is enabled for the resource. The key is still verified before processing",
                     "description_zh": "受保护加工是否已为资源开放，处理前仍校验密钥",
                     "title_en": "受保护加工能力",
                     "title_zh": "受保护加工能力",
@@ -1123,7 +1117,7 @@
                   },
                   "protectedSearchEnabled": {
                     "backendName": "protectedSearchEnabled",
-                    "description_en": "Specifies whether the published version of the knowledge base can be queried through existing search endpoints. This is independent of the verification status for the physical encryption of index replicas",
+                    "description_en": "Specifies whether published versions of the knowledge base can be queried through existing search endpoints. This is independent of the verification status of physical encryption for index replicas",
                     "description_zh": "是否允许通过现有检索入口查询该知识库的已发布版本。与索引副本物理加密的核验状态独立",
                     "title_en": "受保护检索能力",
                     "title_zh": "受保护检索能力",
@@ -1131,7 +1125,7 @@
                   },
                   "scope": {
                     "backendName": "scope",
-                    "description_en": "This field is omitted in NONE mode. UNVERIFIED indicates that the coverage is pending verification. ORIGINALS_ONLY indicates original files. ORIGINALS_AND_PROCESSING indicates original files and processed artifacts. OTS_BASE_TABLES_AND_OSS_BUCKET indicates the default encryption configuration for OTS base tables and OSS buckets",
+                    "description_en": "Omitted in NONE mode. UNVERIFIED indicates that the coverage is pending verification. ORIGINALS_ONLY indicates original files. ORIGINALS_AND_PROCESSING indicates original files and processed artifacts. OTS_BASE_TABLES_AND_OSS_BUCKET indicates the default encryption configuration for OTS base tables and OSS buckets",
                     "description_zh": "NONE 模式省略此字段。UNVERIFIED 表示覆盖待核验。ORIGINALS_ONLY 表示原件，ORIGINALS_AND_PROCESSING 表示原件及加工产物，OTS_BASE_TABLES_AND_OSS_BUCKET 表示 OTS 基表和 OSS 桶默认加密配置",
                     "example": "ORIGINALS_ONLY",
                     "title_en": "可用覆盖范围",
@@ -1160,7 +1154,7 @@
                 "properties": {
                   "code": {
                     "backendName": "code",
-                    "description_en": "The stable product error code. Internal task identifiers, stacks, or storage addresses are not returned",
+                    "description_en": "The stable product error code. Internal task identifiers, stack traces, or storage addresses are not returned",
                     "description_zh": "稳定的产品错误码；不返回内部任务标识、堆栈或存储地址",
                     "example": "ProcessingFailed",
                     "title_en": "错误码",
@@ -1183,14 +1177,14 @@
               },
               "metadataSchema": {
                 "backendName": "metadataSchema",
-                "description_en": "The metadata field definition determined during creation. It cannot be modified after creation and includes constant or system variable configurations",
+                "description_en": "The metadata schema. It is determined during creation and cannot be modified afterward. It includes configurations for constants or system variables",
                 "description_zh": "创建时确定，创建后不可修改；包含常量或系统变量配置",
                 "itemName": "metadataSchema",
                 "items": {
                   "properties": {
                     "name": {
                       "backendName": "name",
-                      "description_en": "The name of the metadata field for the knowledge base in the workspace. It must be unique within the same schema and cannot occupy system-controlled fields",
+                      "description_en": "The name of the metadata field for the knowledge base within the workspace. It must be unique within the same schema and cannot occupy system-controlled fields",
                       "description_zh": "工作空间内知识库的元数据字段名；同一 schema 中唯一，不得占用系统控制字段",
                       "example": "department",
                       "maxLength": 64,
@@ -1201,7 +1195,7 @@
                     },
                     "type": {
                       "backendName": "type",
-                      "description_en": "The type of the field. Valid values: STRING, LONG, DOUBLE, BOOLEAN, and DATETIME. Uploaded and updated string values are parsed by the backend according to this type. Nested objects are not accepted",
+                      "description_en": "The type of the field. Valid values: STRING, LONG, DOUBLE, BOOLEAN, or DATETIME. Uploaded and updated string values are parsed by the backend according to this type. Nested objects are not accepted",
                       "description_zh": "STRING、LONG、DOUBLE、BOOLEAN 或 DATETIME。上传和更新的字符串 value 由后端按此类型解析；不接受嵌套对象",
                       "enum": [
                         "STRING",
@@ -1236,7 +1230,7 @@
                     },
                     "valueMode": {
                       "backendName": "valueMode",
-                      "description_en": "CONSTANT indicates a constant. If the value is not empty, a fixed value is used. If no value is configured, the value is assigned during upload. SYSTEM_VARIABLE indicates that the value is generated by the system and cannot be overwritten by the customer. The value mode cannot be modified after the schema is created",
+                      "description_en": "Specifies the value mode. Valid values:\nCONSTANT: Indicates a constant. If the value is not empty, a fixed value is used. If no value is configured, the value is assigned during upload.\nSYSTEM_VARIABLE: Indicates that the value is generated by the system and cannot be overwritten by the customer.\nThe mode cannot be modified after the schema is created",
                       "description_zh": "CONSTANT 表示常量：value 非空时使用固定值，未配置值时由上传赋值；SYSTEM_VARIABLE 表示由系统生成，客户不得覆盖。schema 创建后不可修改",
                       "enum": [
                         "CONSTANT",
@@ -1261,17 +1255,17 @@
               },
               "multimodal": {
                 "backendName": "multimodal",
-                "description_en": "In intelligent mode, only the multimodal switch enabled and the actually allowed file types assetTypes are returned. In custom mode, the text configuration is returned through multimodal.text, and the enabled image, audio, and video configurations are also returned. When creating a knowledge base, if any of embeddingModel, embeddingDimension, or chunkConfiguration is passed at the top level, the response also returns these three items at the top level. Updates do not change the return positions",
+                "description_en": "In intelligent mode, only the multimodal switch enabled and the allowed file types assetTypes are returned. In custom mode, the text configuration is returned through multimodal.text, and the enabled image, audio, and video configurations are returned. When you create a knowledge base, if you pass embeddingModel, embeddingDimension, or chunkConfiguration at the top level, the response also returns these three parameters at the top level. Updates do not change the return location",
                 "description_zh": "智能模式仅返回多模态开关 enabled 和实际允许上传的文件类型 assetTypes。自定义模式通过 multimodal.text 返回文本配置，并返回已启用的图片、音频和视频配置。新建知识库时，如果在顶层传入 embeddingModel、embeddingDimension 或 chunkConfiguration 中的任一项，响应还会在顶层返回这三项。更新不会改变返回位置",
                 "properties": {
                   "assetTypes": {
                     "backendName": "assetTypes",
-                    "description_en": "When multimodal is not enabled, only DOCUMENT is allowed. When enabled, if this parameter is omitted or an empty array is passed, all four types (DOCUMENT, IMAGE, AUDIO, and VIDEO) are supported by default. If a non-empty array is passed, only the listed types can be uploaded, and duplicates are not allowed. Pass [\"DOCUMENT\"] to allow only documents, or [\"IMAGE\"] to allow only standalone images. When multimodal is enabled and document uploads are allowed, omitting IMAGE does not affect the extraction and retrieval of embedded images in documents. This setting does not restrict query inputs. The response returns the actual allowed upload types",
+                    "description_en": "The allowed file types for upload. When multimodal is disabled, only DOCUMENT is allowed. When multimodal is enabled and this parameter is omitted or an empty array is passed, all four types (DOCUMENT, IMAGE, AUDIO, and VIDEO) are supported by default. If a non-empty array is passed, only the listed types can be uploaded, and duplicates are not allowed. Pass [\"DOCUMENT\"] to allow only documents, or [\"IMAGE\"] to allow only standalone images. When multimodal is enabled and document uploads are allowed, omitting IMAGE does not affect the extraction and retrieval of embedded images in documents. This setting does not restrict query inputs. The response returns the actual allowed upload types",
                     "description_zh": "未开启多模态时仅允许 DOCUMENT。开启后省略或传空数组，默认支持 DOCUMENT、IMAGE、AUDIO、VIDEO 全部四种类型。传入非空数组时仅允许上传列出的类型，不得重复。仅允许文档时传 [\"DOCUMENT\"]，仅允许独立图片时传 [\"IMAGE\"]。开启多模态且允许上传文档时，未选择 IMAGE 不影响文档内嵌图片的提取和检索。此设置不限制查询输入。响应返回实际允许上传的类型",
                     "example": "[\"IMAGE\",\"VIDEO\"]",
                     "itemName": "assetTypes",
                     "items": {
-                      "description_en": "DOCUMENT represents a document, IMAGE represents a standalone image, AUDIO represents audio, and VIDEO represents a video",
+                      "description_en": "The file type. DOCUMENT indicates a document, IMAGE indicates a standalone image, AUDIO indicates audio, and VIDEO indicates video",
                       "description_zh": "DOCUMENT 表示文档，IMAGE 表示独立图片，AUDIO 表示音频，VIDEO 表示视频",
                       "example": "IMAGE",
                       "title_en": "文件类型",
@@ -1284,12 +1278,12 @@
                   },
                   "audio": {
                     "backendName": "audio",
-                    "description_en": "Settings are available only when AUDIO uploads are allowed. After audio transcription, the text embedding model is used. Omit audio when using the default configurations",
+                    "description_en": "Settings can be configured only when AUDIO upload is allowed. After audio transcription, the text embedding model is used. Omit audio when using the default configurations",
                     "description_zh": "仅当允许上传 AUDIO 时可设置。音频转写后使用文本向量模型。使用默认配置时请省略 audio",
                     "properties": {
                       "chunkStrategy": {
                         "backendName": "chunkStrategy",
-                        "description_en": "AUTO slices audio automatically based on speech content. FIXED_DURATION slices audio by fixed duration. Default value: AUTO",
+                        "description_en": "The audio slicing strategy. AUTO indicates automatic slicing based on speech content. FIXED_DURATION indicates slicing by fixed duration. Default value: AUTO",
                         "description_zh": "AUTO 按语音内容自动切片，FIXED_DURATION 按固定时长切片。默认 AUTO",
                         "enum": [
                           "AUTO",
@@ -1302,7 +1296,7 @@
                       },
                       "segmentSeconds": {
                         "backendName": "segmentSeconds",
-                        "description_en": "An integer from 1 to 600, in seconds. Required only when chunkStrategy is set to FIXED_DURATION. Do not pass this parameter for automatic slicing",
+                        "description_en": "The duration of each audio slice in seconds. Valid values: integers from 1 to 600. This parameter is required only when chunkStrategy is set to FIXED_DURATION. Do not pass this parameter when automatic slicing is used",
                         "description_zh": "取值为 1 至 600 的整数，单位为秒。仅在 chunkStrategy 为 FIXED_DURATION 时必填。自动切片时不能传入此参数",
                         "example": "6",
                         "format": "int32",
@@ -1319,7 +1313,7 @@
                   },
                   "enabled": {
                     "backendName": "enabled",
-                    "description_en": "Default value: false. Only the document body is parsed, and images in the document are not extracted separately. If set to true, the processing and retrieval of document illustrations and standalone media are supported. This parameter cannot be modified after creation",
+                    "description_en": "Specifies whether multimodal is enabled. Default value: false. If set to false, only the document body is parsed, and images in the document are not extracted separately. If set to true, the processing and retrieval of document illustrations and standalone media are supported. This parameter cannot be modified after creation",
                     "description_zh": "默认为 false，仅解析文档正文，不单独提取文档中的图片。设为 true 时支持文档插图及独立媒体的处理和检索。创建后不可修改",
                     "example": "false",
                     "title_en": "启用多模态",
@@ -1333,7 +1327,7 @@
                     "properties": {
                       "chunkStrategy": {
                         "backendName": "chunkStrategy",
-                        "description_en": "AUTO allows the system to slice images automatically. SINGLE_IMAGE creates one slice per image. Default value in intelligent mode: AUTO. Default value in custom mode: SINGLE_IMAGE",
+                        "description_en": "The image slicing strategy. AUTO indicates automatic slicing by the system. SINGLE_IMAGE indicates one slice per image. Default value in intelligent mode: AUTO. Default value in custom mode: SINGLE_IMAGE",
                         "description_zh": "AUTO 由系统自动切片，SINGLE_IMAGE 每张图片一个切片。智能模式默认 AUTO，自定义模式默认 SINGLE_IMAGE",
                         "enum": [
                           "AUTO",
@@ -1346,7 +1340,7 @@
                       },
                       "embeddingDimension": {
                         "backendName": "embeddingDimension",
-                        "description_en": "If omitted, the value is selected by the system. Current default value: 1024. qwen3-vl-embedding supports 256, 512, 768, 1024, 1536, 2048, and 2560. qwen2.5-vl-embedding supports 512, 768, 1024, and 2048. tongyi-embedding-vision-plus supports 64, 128, 256, 512, 1024, and 1152",
+                        "description_en": "The image embedding dimension. If omitted, the value is selected by the system. Current default value: 1024. qwen3-vl-embedding supports 256, 512, 768, 1024, 1536, 2048, and 2560. qwen2.5-vl-embedding supports 512, 768, 1024, and 2048. tongyi-embedding-vision-plus supports 64, 128, 256, 512, 1024, and 1152",
                         "description_zh": "省略时由系统选择，当前默认 1024。qwen3-vl-embedding 支持 256、512、768、1024、1536、2048、2560。qwen2.5-vl-embedding 支持 512、768、1024、2048。tongyi-embedding-vision-plus 支持 64、128、256、512、1024、1152",
                         "example": "1024",
                         "format": "int32",
@@ -1380,12 +1374,12 @@
                     "properties": {
                       "chunkConfiguration": {
                         "backendName": "chunkConfiguration",
-                        "description_en": "Automatic chunking is used by default. Modifications apply to newly uploaded or reprocessed documents",
+                        "description_en": "The text chunking configuration. By default, automatic chunking is used. Modifications apply to newly uploaded or reprocessed documents",
                         "description_zh": "默认使用自动分块。修改后适用于新上传或重新处理的文档",
                         "properties": {
                           "headingLevel": {
                             "backendName": "headingLevel",
-                            "description_en": "Takes effect only when BY_HEADING is used. The heading level ranges from 1 to 6. Headings with a level number less than or equal to this value are used as chunk boundaries",
+                            "description_en": "The heading level for chunking. This parameter takes effect only when the strategy is BY_HEADING. Valid values: 1 to 6. Headings with a level less than or equal to this value are used as chunk boundaries",
                             "description_zh": "仅 BY_HEADING 生效。标题层级为 1 至 6，层级数字小于或等于该值的标题作为分块边界",
                             "example": "2",
                             "format": "int32",
@@ -1395,7 +1389,7 @@
                           },
                           "maxChunkSize": {
                             "backendName": "maxChunkSize",
-                            "description_en": "The maximum number of characters per chunk ranges from 1 to 6000. Default value: 512",
+                            "description_en": "The maximum number of characters per chunk. Valid values: 1 to 6000. Default value: 512",
                             "description_zh": "分块的最大字符数为 1 至 6000，默认 512",
                             "example": "1024",
                             "format": "int32",
@@ -1407,7 +1401,7 @@
                           },
                           "overlapSize": {
                             "backendName": "overlapSize",
-                            "description_en": "Takes effect only when BY_LENGTH is used. The number of overlapping characters between adjacent chunks. Valid values: greater than or equal to 0 and less than maxChunkSize. Default value: 0",
+                            "description_en": "The number of overlapping characters between adjacent chunks. This parameter takes effect only when the strategy is BY_LENGTH. The value must be greater than or equal to 0 and less than maxChunkSize. Default value: 0",
                             "description_zh": "仅 BY_LENGTH 生效。相邻分块的重叠字符数，取值大于等于 0 且小于 maxChunkSize，默认为 0",
                             "example": "40",
                             "format": "int32",
@@ -1417,7 +1411,7 @@
                           },
                           "preprocessRules": {
                             "backendName": "preprocessRules",
-                            "description_en": "The text preprocessing rules before chunking",
+                            "description_en": "The text preprocessing rules applied before chunking",
                             "description_zh": "切分前的文本预处理规则",
                             "properties": {
                               "removeUrlsAndEmails": {
@@ -1445,7 +1439,7 @@
                           },
                           "separator": {
                             "backendName": "separator",
-                            "description_en": "Required and non-empty when the strategy is BY_SEPARATOR. Matches the literal string as a whole without using regular expressions. Ignored for other strategies",
+                            "description_en": "The separator. This parameter is required and cannot be empty when the strategy is BY_SEPARATOR. It matches the literal string as a whole without using regular expressions. This parameter is ignored for other strategies",
                             "description_zh": "BY_SEPARATOR 下必填且非空，按字面字符串整体匹配，不使用正则；其他策略忽略",
                             "example": "\\n\\n",
                             "maxLength": 32,
@@ -1455,7 +1449,7 @@
                           },
                           "strategy": {
                             "backendName": "strategy",
-                            "description_en": "Default value: AUTO, which chunks text automatically based on content. BY_SEPARATOR chunks text by separator",
+                            "description_en": "The chunking strategy. If omitted, the default value is AUTO, which chunks content automatically. BY_SEPARATOR indicates chunking by separator",
                             "description_zh": "省略时默认 AUTO，按内容自动分块。BY_SEPARATOR 表示按分隔符分块",
                             "enum": [
                               "AUTO",
@@ -1475,7 +1469,7 @@
                       },
                       "embeddingDimension": {
                         "backendName": "embeddingDimension",
-                        "description_en": "Default value: 1024. text-embedding-v3 supports 64, 128, 256, 512, 768, and 1024. text-embedding-v4 supports 64, 128, 256, 512, 768, 1024, 1536, and 2048. qwen3.7-text-embedding supports 256, 512, 768, 1024, 1536, 2048, and 2560. qwen3.7-text-embedding-flash supports 256, 512, 768, and 1024. This parameter cannot be modified after creation",
+                        "description_en": "The text embedding dimension. Default value: 1024. text-embedding-v3 supports 64, 128, 256, 512, 768, and 1024. text-embedding-v4 supports 64, 128, 256, 512, 768, 1024, 1536, and 2048. qwen3.7-text-embedding supports 256, 512, 768, 1024, 1536, 2048, and 2560. qwen3.7-text-embedding-flash supports 256, 512, 768, and 1024. This parameter cannot be modified after creation",
                         "description_zh": "默认 1024。text-embedding-v3 支持 64、128、256、512、768、1024。text-embedding-v4 支持 64、128、256、512、768、1024、1536、2048。qwen3.7-text-embedding 支持 256、512、768、1024、1536、2048、2560。qwen3.7-text-embedding-flash 支持 256、512、768、1024。创建后不可修改",
                         "example": "1024",
                         "format": "int32",
@@ -1485,7 +1479,7 @@
                       },
                       "embeddingModel": {
                         "backendName": "embeddingModel",
-                        "description_en": "Optional in custom mode. Default value: text-embedding-v4. Omit this parameter in intelligent mode. This parameter cannot be modified after creation",
+                        "description_en": "The text embedding model. This parameter is optional in custom mode. If omitted, the default value is text-embedding-v4. Omit this parameter in intelligent mode. This parameter cannot be modified after creation",
                         "description_zh": "自定义模式下可选，省略时默认 text-embedding-v4。智能模式下请省略。创建后不可修改",
                         "enum": [
                           "text-embedding-v3",
@@ -1510,7 +1504,7 @@
                     "properties": {
                       "chunkStrategy": {
                         "backendName": "chunkStrategy",
-                        "description_en": "Default value: AUTO. Slices video automatically based on video content. When explicitly set to FIXED_DURATION, slices video by fixed duration, and the last segment retains the remaining duration",
+                        "description_en": "The video slicing strategy. Default value: AUTO, which slices video content automatically. When explicitly set to FIXED_DURATION, the video is sliced by fixed duration, and the last slice retains the remaining duration",
                         "description_zh": "默认 AUTO，按视频内容自动切片。显式指定 FIXED_DURATION 时按固定时长切片，最后一段保留剩余时长",
                         "enum": [
                           "AUTO",
@@ -1523,7 +1517,7 @@
                       },
                       "embeddingDimension": {
                         "backendName": "embeddingDimension",
-                        "description_en": "If omitted, the value is selected by the system. Current default value: 1024. qwen3-vl-embedding supports 256, 512, 768, 1024, 1536, 2048, and 2560. qwen2.5-vl-embedding supports 512, 768, 1024, and 2048. tongyi-embedding-vision-plus supports 64, 128, 256, 512, 1024, and 1152",
+                        "description_en": "The image embedding dimension. If omitted, the value is selected by the system. Current default value: 1024. qwen3-vl-embedding supports 256, 512, 768, 1024, 1536, 2048, and 2560. qwen2.5-vl-embedding supports 512, 768, 1024, and 2048. tongyi-embedding-vision-plus supports 64, 128, 256, 512, 1024, and 1152",
                         "description_zh": "省略时由系统选择，当前默认 1024。qwen3-vl-embedding 支持 256、512、768、1024、1536、2048、2560。qwen2.5-vl-embedding 支持 512、768、1024、2048。tongyi-embedding-vision-plus 支持 64、128、256、512、1024、1152",
                         "example": "1024",
                         "format": "int32",
@@ -1547,7 +1541,7 @@
                       },
                       "segmentSeconds": {
                         "backendName": "segmentSeconds",
-                        "description_en": "Required only when chunkStrategy is set to FIXED_DURATION. An integer from 1 to 600, in seconds. Do not pass this parameter for automatic slicing",
+                        "description_en": "The duration of each video slice in seconds. This parameter is required only when chunkStrategy is set to FIXED_DURATION. Valid values: integers from 1 to 600. Do not pass this parameter when automatic slicing is used",
                         "description_zh": "仅在 chunkStrategy 为 FIXED_DURATION 时必填，取值为 1 至 600 的整数，单位为秒。自动切片时不能传入此参数",
                         "example": "6",
                         "format": "int32",
@@ -1578,7 +1572,7 @@
               },
               "regionId": {
                 "backendName": "regionId",
-                "description_en": "The region where the knowledge base is located. This is consistent with the workspace to which it belongs and is maintained by the server",
+                "description_en": "The region where the knowledge base is located. This region is the same as that of the associated workspace and is maintained by the server",
                 "description_zh": "知识库所在地域，与所属工作空间一致，由服务端维护",
                 "example": "cn-hangzhou",
                 "title_en": "地域 ID",
@@ -1587,12 +1581,12 @@
               },
               "searchConfiguration": {
                 "backendName": "searchConfiguration",
-                "description_en": "The effective search configuration with resolved platform default values. This configuration can be overridden by a single search request",
+                "description_en": "The effective search configuration with resolved platform defaults, which can be overridden by a single search request",
                 "description_zh": "已解析平台默认值的有效检索配置，可由单次检索请求覆盖",
                 "properties": {
                   "mode": {
                     "backendName": "mode",
-                    "description_en": "KEYWORD indicates keyword retrieve, VECTOR indicates AISearch, and HYBRID indicates hybrid retrieve. The request configuration takes precedence over the knowledge base configuration. If neither is configured, HYBRID is used",
+                    "description_en": "KEYWORD indicates keyword retrieve, VECTOR indicates AISearch retrieve, and HYBRID indicates hybrid retrieve. The request configuration takes precedence over the knowledge base configuration. If neither is configured, HYBRID is used",
                     "description_zh": "KEYWORD 为关键词检索，VECTOR 为向量检索，HYBRID 为混合检索。请求优先于知识库配置，均未配置时使用 HYBRID",
                     "enum": [
                       "AUTO",
@@ -1612,7 +1606,7 @@
                   },
                   "rankAlgorithm": {
                     "backendName": "rankAlgorithm",
-                    "description_en": "The rank fusion algorithm. RRF indicates reciprocal rank fusion, and WEIGHTED indicates weighted normalization fusion. This parameter takes effect only when the search mode is HYBRID. The default value is RRF",
+                    "description_en": "The rank fusion algorithm. RRF indicates reciprocal rank fusion, and WEIGHTED indicates weighted normalized fusion. This parameter takes effect only when the search mode is HYBRID. The default value is RRF",
                     "description_zh": "RRF 为倒数排名融合，WEIGHTED 为加权归一融合。仅 HYBRID 生效，系统默认 RRF",
                     "enum": [
                       "RRF",
@@ -1629,7 +1623,7 @@
                   },
                   "rerankEnabled": {
                     "backendName": "rerankEnabled",
-                    "description_en": "Specifies whether reranking is enabled by default. This parameter applies to all three search modes. The value explicitly specified in the request overrides this configuration. If neither is specified, the default value is false",
+                    "description_en": "Specifies whether to enable reranking by default. This parameter applies to all three search modes. The value explicitly specified in the request overrides this configuration. If neither is specified, the default value is false",
                     "description_zh": "适用于三种检索模式；请求显式指定时覆盖本配置，均未配置时为 false",
                     "example": "false",
                     "title_en": "默认启用重排",
@@ -1682,7 +1676,7 @@
                   },
                   "vectorWeight": {
                     "backendName": "vectorWeight",
-                    "description_en": "The vector path weight for WEIGHTED fusion. The default value is 0.7. The keyword path weight is 1 minus this value",
+                    "description_en": "The vector weight for the WEIGHTED algorithm. The default value is 0.7. The keyword weight is 1 minus this value",
                     "description_zh": "WEIGHTED 的向量路权重，系统默认 0.7，关键词路权重为 1 减去此值",
                     "example": "0.7",
                     "format": "double",
@@ -1699,7 +1693,7 @@
               },
               "status": {
                 "backendName": "status",
-                "description_en": "You can call the GetKnowledgeBase and ListKnowledgeBases operations to query the creation progress. Creating indicates that the knowledge base is being created. Active indicates that the creation is successful. CreateFailed indicates that the creation failed. The deletion acceptance response may return Deleting, DeleteFailed, or Deleted. After a deletion is accepted, GetKnowledgeBase returns that the resource does not exist, and ListKnowledgeBases no longer displays the resource while the backend continues the cleanup process. For the cause of a creation failure, see lastError",
+                "description_en": "You can call the GetKnowledgeBase and ListKnowledgeBases operations to query the creation progress. Creating indicates that the knowledge base is being created. Active indicates that the creation is successful. CreateFailed indicates that the creation failed. The response to a deletion request may return Deleting, DeleteFailed, or Deleted. After a deletion request is accepted, GetKnowledgeBase returns that the resource does not exist, ListKnowledgeBases no longer displays the resource, and the system continues to clean up the resource in the background. For the cause of a creation failure, see lastError",
                 "description_zh": "GetKnowledgeBase 和 ListKnowledgeBases 可查询创建进度：Creating 为创建中，Active 为创建成功，CreateFailed 为创建失败。删除受理响应可返回 Deleting、DeleteFailed 或 Deleted；删除受理后 GetKnowledgeBase 返回资源不存在，ListKnowledgeBases 不再显示该资源，后台继续清理。创建失败原因见 lastError",
                 "enum": [
                   "Creating",
@@ -1724,7 +1718,7 @@
               },
               "tenantId": {
                 "backendName": "tenantId",
-                "description_en": "The read-only tenant ownership. It is resolved by Magic based on the trusted gateway call identity and bound during creation. It is consistent with the tenant of the workspace to which the knowledge base belongs. Client-specified values or modifications are not accepted",
+                "description_en": "The read-only tenant ownership. It is resolved by Magic based on the trusted gateway call identity and bound during creation. It is consistent with the tenant of the workspace to which it belongs. It cannot be specified or modified by the client",
                 "description_zh": "只读租户归属，由 Magic 根据可信网关调用身份解析并在创建时绑定，与所属工作空间的租户一致；不接受客户端指定或修改",
                 "example": "1234567890123456",
                 "title_en": "租户 ID",
