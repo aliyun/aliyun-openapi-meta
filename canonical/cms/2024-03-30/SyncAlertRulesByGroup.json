@@ -2,7 +2,7 @@
   "cmd_full_name": "cms sync-alert-rules-by-group",
   "cmd_name": "sync-alert-rules-by-group",
   "deprecated": false,
-  "description_en": "Synchronizes alert rules in batches by group. The system creates or updates the rules in the provided list and deletes existing rules in the group that are not included in the list",
+  "description_en": "Synchronizes alert rules in batches for a specified group. The system creates or updates the rules in the list and deletes existing rules in the group that are not listed",
   "description_zh": "按指定分组批量同步告警规则。系统创建或更新清单中的规则，并删除组内未列入清单的已有规则",
   "kebab_example": "aliyun cms sync-alert-rules-by-group --group demo-cpu --api-version 2024-03-30 --region cn-hangzhou",
   "method": "POST",
@@ -30,7 +30,7 @@
   "parameters": [
     {
       "example": "managed_service_for_prometheus",
-      "help_en": "The business source (monitoring type), which serves as the identifier for the business source of the rule. This value is consistent with the app code in CloudMonitor 2.0. If you do not specify this parameter, the system attempts to obtain the value from labels._cms_app_name",
+      "help_en": "The business source (monitoring type) and the identifier of the rule business source. This value is consistent with the app code in CloudMonitor 2.0. If you do not specify this parameter, the system attempts to obtain the value from labels._cms_app_name",
       "help_zh": "业务来源(监控类型)，规则业务来源标识。  与云监控2.0中的App code一致。 如果不指定，则尝试从labels._cms_app_name中获取",
       "location": "body",
       "name": "biz_source",
@@ -197,7 +197,7 @@
           "type": "string"
         }
       ],
-      "help_en": "The shared datasource config for the rules. Rules in the list often share the same data source. In this case, you can specify the datasource config in the top-level datasource field instead of specifying it in individual rules. This parameter is of the object type. For more information about each field, see the descriptions of the datasource.* fields",
+      "help_en": "Rules in the rules list often share the same data source. In this case, you can specify the datasource config in the top-level datasource field instead of specifying it in each rule. This is an object type. For details about each field, see the datasource.* field descriptions",
       "help_zh": "rules中的规则往往有相同的数据源，这种情况下可以在顶层字段datasource中指定数据源配置，rules中不指定。  对象类型，个字段见datasource.*字段描述",
       "location": "body",
       "name": "datasource",
@@ -211,7 +211,7 @@
     },
     {
       "example": "demo-cpu",
-      "help_en": "The group to which the rules belong. A group is the minimum unit for batch rule synchronization. Within the same group under the same user ID, the display name of an alert rule must be unique. The API uses the combination of the user ID, group, and rule display name to determine whether each rule provided in the rules parameter should be created, updated, or deleted",
+      "help_en": "The group to which the rules belong. A group is the minimum unit for batch rule synchronization. The displayName of an alert rule must be unique within the same group under the same userId. The API uses userId+group+rule.displayName to determine whether each rule provided in the rules parameter should be created, updated, or deleted",
       "help_zh": "规则所属分组。  group是规则同步批量操作的最小单元，同一userId的同一group下，告警规则的displayName必须唯一，API通过userId+group+rule.displayName来判断rules参数中所提供的每条规则应该新建、更新还是删除。  ",
       "location": "body",
       "name": "group",
@@ -228,7 +228,7 @@
         "fields": [
           {
             "example": "{\"description\":\"CPU 使用率持续偏高\"}",
-            "help_en": "The annotations of the rule. The key is the annotation key, and the value is the annotation value",
+            "help_en": "The annotations of the rule. The key is the annotation key and the value is the annotation value",
             "help_zh": "key为注解的key，value为注解的值",
             "name": "annotations",
             "options": [
@@ -1387,7 +1387,7 @@
           },
           {
             "example": "cpu-usage-high",
-            "help_en": "The display name of the alert rule. This name is used to match existing rules in the same group during synchronization",
+            "help_en": "The display name of the alert rule, which is used to match existing rules in the same group during synchronization",
             "help_zh": "告警规则的显示名称，用于同步时匹配同组已有规则",
             "name": "display_name",
             "options": [
@@ -1422,7 +1422,7 @@
           },
           {
             "example": "{\"env\":\"prod\"}",
-            "help_en": "The labels of the rule. The key is the label key, and the value is the label value. You can use labels to filter the rule list when you query rules",
+            "help_en": "The labels of the rule. The key is the label key and the value is the label value. When you query rules, you can use labels to filter the rule list",
             "help_zh": "key为标签的key，value为标签的值。   在查询规则时，可用于过滤规则列表",
             "name": "labels",
             "options": [
@@ -1449,7 +1449,7 @@
           },
           {
             "example": "CPU 使用率持续偏高",
-            "help_en": "The alert message that is sent when the alert rule is triggered",
+            "help_en": "The alert message used when the alert rule is triggered",
             "help_zh": "告警规则触发时使用的告警内容",
             "name": "message",
             "options": [
@@ -2827,7 +2827,7 @@
         ],
         "type": "object"
       },
-      "help_en": "The list of alert rule objects for the batch synchronization operation. These alert rules must belong to the same group. The API compares all existing rules in the group with the rules provided in the list to ensure that the rule configurations in the group under the user ID are synchronized with the provided rules after the API call:\nCreate: If a rule exists in the provided list but not in the database, the rule is created.\nUpdate: If a rule exists in both the provided list and the database, the rule is updated.\nDelete: If a rule does not exist in the provided list but exists in the database, the rule is deleted.\nThe preceding operations use the combination of the user ID, group, and rule display name as the unique identifier of the rule.\nThe rules parameter is a list of objects. For more information about the detailed attributes of the rule objects, see the descriptions of the rule.* fields.\nA single group can contain up to 50 rules",
+      "help_en": "The list of alert rule objects for the batch synchronization operation. These alert rules must belong to the same group. The API compares all rules under the group with the rules list parameter to ensure that after the call, the rule configurations in the group under the userId are synchronized with the rules parameter:\n● Create: If a rule exists in the rules list but not in the database, it is created.\n● Update: If a rule exists in both the rules list and the database, it is updated.\n● Delete: If a rule does not exist in the rules list but exists in the database, it is deleted.\nThe preceding actions use the passed userId+group+rule.displayName as the unique identifier of the rule.\nrules is a list of objects. For detailed properties of the rule objects, see the rule.* field descriptions.\nThe number of rules in a group cannot exceed 50",
       "help_zh": "批量同步操作的告警规则对象列表，这些告警规则必须从属于同一个group。   API将对该group下的所有规则与传入的rules列表参数进行对比，确保调用结束后，userId下group分组中的规则配置与传入的rules参数保持同步：\n● 创建：如果rules中存在的规则在库中不存在，则进行创建\n● 更新：如果rules中存在的规则库中也存在，则进行更新\n● 删除：如果rules中不存在的规则，库中存在，则进行删除\n以上动作以传入的userId+group+rule.displayName作为规则的唯一标识。\nrules为对象列表，规则对象的详细属性见rule.*字段描述\n一个group下的规则数量不要超过50个",
       "location": "body",
       "name": "rules",
@@ -2841,7 +2841,7 @@
     },
     {
       "example": "default-cms-1234567890123456-ap-southeast-1",
-      "help_en": "The ID of the workspace to which the rules belong. If you do not specify this parameter, the default workspace is used. The default workspace is named in the format of default-cms-userId-regionId",
+      "help_en": "The ID of the workspace to which the rules belong. If you do not specify this parameter, the default workspace is used. The naming convention for the default workspace is default-cms-userId-regionId",
       "help_zh": "规则所属的workspace id，如果不指定，则设置为默认workspace： 按default-cms-userId-regionId命名规则",
       "location": "body",
       "name": "workspace",
@@ -2865,7 +2865,7 @@
         "properties": {
           "data": {
             "backendName": "data",
-            "description_en": "The list of alert rules that are created or updated in the current synchronization",
+            "description_en": "The list of alert rules created or updated in this synchronization",
             "description_zh": "本次同步中创建或更新的告警规则列表",
             "itemName": "data",
             "items": {
@@ -2899,7 +2899,7 @@
                 },
                 "level": {
                   "backendName": "level",
-                  "description_en": "The severity level of the alert rule. For example, `WARNING` indicates a warning alert",
+                  "description_en": "The severity level of the alert rule. For example, `WARNING` indicates a warning",
                   "description_zh": "告警规则的严重级别，例如 `WARNING` 表示警告",
                   "example": "WARNING",
                   "type": "string"
