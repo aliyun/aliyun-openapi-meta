@@ -1577,14 +1577,14 @@
           },
           "AllowUnschedulableNodes": {
             "backendName": "AllowUnschedulableNodes",
-            "description_en": "Specifies whether to allow the job to be scheduled to nodes that are marked as unschedulable or included in the workspace blacklist. If enabled, node status checks are skipped and corresponding bypass configurations are applied",
+            "description_en": "Specifies whether to allow the job to be scheduled to nodes that are marked as unschedulable or included in the workspace blacklist. When enabled, node status checks are skipped and the corresponding bypass configurations are applied",
             "description_zh": "是否允许任务调度到已标记为不可调度或工作空间黑名单中的节点。开启后会跳过节点状态检查并应用相应的绕过配置",
             "example": "false",
             "type": "boolean"
           },
           "BusinessUserId": {
             "backendName": "BusinessUserId",
-            "description_en": "The ID of the user associated with the job",
+            "description_en": "The ID of the business user associated with the job",
             "description_zh": "作业关联用户ID",
             "example": "16****",
             "title": "作业关联用户ID",
@@ -1652,7 +1652,7 @@
           },
           "EnableDSWDev": {
             "backendName": "EnableDSWDev",
-            "description_en": "Specifies whether to enable the DSW development mode for the job. If enabled, a sidecar container is injected into the pod",
+            "description_en": "Specifies whether to enable the DSW development mode for the job. When enabled, a sidecar container is injected into the pod",
             "description_zh": "是否为任务启用 DSW 开发模式；开启时会向 Pod 注入辅助容器",
             "example": "false",
             "type": "boolean"
@@ -1714,7 +1714,7 @@
           },
           "JobReservedMinutes": {
             "backendName": "JobReservedMinutes",
-            "description_en": "The retention duration after the job ends, in minutes",
+            "description_en": "The retention duration after the job is completed, in minutes",
             "description_zh": "作业结束后保留的时长（分钟）",
             "example": "30",
             "format": "int32",
@@ -1723,7 +1723,7 @@
           },
           "JobReservedPolicy": {
             "backendName": "JobReservedPolicy",
-            "description_en": "The retention policy after the job ends",
+            "description_en": "The retention policy after the job is completed",
             "description_zh": "作业结束后保留的策略",
             "enum": [
               "Always",
@@ -1743,11 +1743,54 @@
           },
           "OversoldType": {
             "backendName": "OversoldType",
-            "description_en": "The oversold resource usage mode for the job, such as not accepted, accepted, or only accepted",
+            "description_en": "The oversold resource usage mode for the job (not accepted, accepted, or only accepted)",
             "description_zh": "作业的超卖资源使用方式（不接受/可接受/只接受）",
             "example": "AcceptQuotaOverSold",
             "title": "作业的超卖资源使用方式（不接受/可接受/只接受）",
             "type": "string"
+          },
+          "PerfTracker": {
+            "backendName": "PerfTracker",
+            "description_en": "The performance collection configuration for training jobs, which is used to control whether to enable PerfTracker and configure the collection step range and other collection parameters. Only PyTorchJob-type jobs are supported",
+            "description_zh": "训练任务的性能采集配置，用于控制是否启用 PerfTracker 以及配置采集步数范围和其他采集参数。仅支持 PyTorchJob 类型的任务",
+            "properties": {
+              "Enabled": {
+                "backendName": "Enabled",
+                "default": "false",
+                "description_en": "Specifies whether to enable PerfTracker performance collection. A value of true indicates that the collection is enabled, and a value of false indicates that the collection is disabled. Default value: false. If the collection is enabled but no collection policy is configured, you can manually trigger the collection during job execution",
+                "description_zh": "是否启用 PerfTracker 性能采集。取值为 true 时启用，false 时关闭。默认值为 false。仅启用而未配置采集策略时，支持在任务运行过程中手动触发采集",
+                "title": "是否启用 PerfTracker 性能采集。取值为 true 时启用，false 时关闭。默认值为 false。仅启用而未配置采集策略时，支持在任务运行过程中手动触发采集。",
+                "type": "boolean"
+              },
+              "EndStep": {
+                "backendName": "EndStep",
+                "description_en": "The training step at which performance collection ends, excluding this step. The value must be greater than the actual start step of the collection. This parameter is not required in continuous collection mode",
+                "description_zh": "结束性能采集的训练步数，不包含该步。必须大于实际采集起始步数。持续采集模式下无需设置该参数",
+                "example": "13",
+                "format": "int64",
+                "title": "结束性能采集的训练步数，不包含该步。必须大于实际采集起始步数。持续采集模式下无需设置该参数。",
+                "type": "integer"
+              },
+              "Params": {
+                "backendName": "Params",
+                "description_en": "The additional startup parameters for PerfTracker. Separate multiple parameters with spaces. You can use this parameter to specify the rank for collection, continuous collection mode, and more. You cannot use this parameter to repeatedly specify the start and end steps for collection",
+                "description_zh": "PerfTracker 的额外启动参数，多个参数使用空格分隔。可用于指定采集的 Rank、持续采集模式等。不支持通过该参数重复指定采集起始和结束步数",
+                "example": "--rank=0",
+                "title": "PerfTracker 的额外启动参数，多个参数使用空格分隔。可用于指定采集的 Rank、持续采集模式等。不支持通过该参数重复指定采集起始和结束步数",
+                "type": "string"
+              },
+              "StartStep": {
+                "backendName": "StartStep",
+                "description_en": "The training step at which performance collection starts, including this step. The value must be an integer greater than or equal to 1. If this parameter is set to 1, the collection actually starts from step 2",
+                "description_zh": "开始性能采集的训练步数，包含该步。取值为大于或等于 1 的整数。当设置为 1 时，实际从第 2 步开始采集",
+                "example": "8",
+                "format": "int64",
+                "title": "开始性能采集的训练步数，包含该步。取值为大于或等于 1 的整数。当设置为 1 时，实际从第 2 步开始采集。",
+                "type": "integer"
+              }
+            },
+            "title": "训练任务的性能采集配置，用于控制是否启用 PerfTracker 以及配置采集步数范围和其他采集参数。仅支持 PyTorchJob 类型的任务。",
+            "type": "object"
           },
           "PipelineId": {
             "backendName": "PipelineId",
@@ -1767,7 +1810,7 @@
           },
           "Shell": {
             "backendName": "Shell",
-            "description_en": "The shell used to execute job commands. Valid values: /bin/sh and /bin/bash",
+            "description_en": "The shell used to execute job commands, which can be /bin/sh or /bin/bash",
             "description_zh": "执行任务命令所用的 Shell，可选 /bin/sh 或 /bin/bash",
             "enum": [
               "/bin/sh",
@@ -2825,7 +2868,7 @@
       "example": "tf-mnist-test",
       "help_en": "The job name. Supports fuzzy match. The match is case-insensitive and does not support wildcards. For example, if you enter test, it can match test-job1, job-test, job-test2, or job-Test, but cannot match job-t1. Default value: empty, which indicates any job name",
       "help_zh": "任务名称，支持模糊查询，大小写不敏感，不支持通配符。\n例如：输入test，可以匹配test-job1、job-test、job-test2或job-Test；但是不能匹配job-t1。\n默认为空，代表任意任务名称",
-      "importance_score": 0.125398303166,
+      "importance_score": 0.136696913697,
       "location": "query",
       "max_length": "1024",
       "name": "display_name",
@@ -2840,7 +2883,7 @@
       "example": "TFJob",
       "help_en": "The job type. Default value: empty, which indicates all types. Valid values:\nTFJob\nPyTorchJob\nXGBoostJob\nOneFlowJob\nElasticBatchJob",
       "help_zh": "任务类型，默认为空，代表所有类型。支持的任务类型如下：\nTFJob\nPyTorchJob\nXGBoostJob\nOneFlowJob\nElasticBatchJob",
-      "importance_score": 0.030182973555,
+      "importance_score": 0.032531303142,
       "location": "query",
       "max_length": "32",
       "name": "job_type",
@@ -2855,7 +2898,7 @@
       "example": "Running",
       "help_en": "The running status of the job. Valid values:\nCreating\nQueuing\nBidding (currently only applicable to Lingjun spot jobs)\nEnvPreparing\nSanityChecking\nRunning\nRestarting\nStopping\nSucceededReserving\nFailedReserving\nSucceeded\nFailed\nStopped",
       "help_zh": "任务运行状态，可能值：\nCreating\nQueuing\nBidding (当前仅限灵骏Spot作业)\nEnvPreparing\nSanityChecking\nRunning\nRestarting\nStopping\nSucceededReserving\nFailedReserving\nSucceeded\nFailed\nStopped",
-      "importance_score": 0.464831517475,
+      "importance_score": 0.474736279385,
       "location": "query",
       "max_length": "200",
       "name": "status",
@@ -2870,7 +2913,7 @@
       "example": "2025-04-16T07:25:34Z",
       "help_en": "The start time of the query interval. The creation time of the job is used for filtering. Default value: the current time minus 7 days. If neither StartTime nor EndTime is configured, the jobs created in the last 7 days are queried by default",
       "help_zh": "查询区间的起始时间；使用任务的创建时间来过滤。默认值是当前时间减去7天，即：如果StartTime与EndTime都没有配置时，默认查询最近7天的任务列表",
-      "importance_score": 0.68178293421,
+      "importance_score": 0.701162721035,
       "location": "query",
       "name": "start_time",
       "options": [
@@ -2884,7 +2927,7 @@
       "example": "2025-04-16T07:26:41Z",
       "help_en": "The end time of the query interval. The creation time of the job is used for filtering. Default value: the current time",
       "help_zh": "查询区间的截止时间；使用任务的创建时间来过滤。默认值是当前时刻",
-      "importance_score": 0.537179155792,
+      "importance_score": 0.539886446903,
       "location": "query",
       "name": "end_time",
       "options": [
@@ -2898,7 +2941,7 @@
       "example": "1",
       "help_en": "The page number for the paging query. The starting value is 1. Default value: 1",
       "help_zh": "分页查询，指定当前需要返回的页码，起始值为1，默认为1",
-      "importance_score": 0.970789194976,
+      "importance_score": 0.961304846745,
       "location": "query",
       "maximum": "1000",
       "minimum": "1",
@@ -2914,7 +2957,7 @@
       "example": "50",
       "help_en": "The number of jobs to return per page",
       "help_zh": "每页返回的任务数量",
-      "importance_score": 0.990895927643,
+      "importance_score": 0.987368139692,
       "location": "query",
       "maximum": "100",
       "minimum": "1",
@@ -2930,7 +2973,7 @@
       "example": "GmtCreateTime",
       "help_en": "The field used for sorting. Valid values:\nDisplayName\nJobType\nStatus\nGmtCreateTime\nGmtFinishTime",
       "help_zh": "排序字段：\n\nDisplayName\nJobType\nStatus\nGmtCreateTime\nGmtFinishTime",
-      "importance_score": 0.531698412735,
+      "importance_score": 0.49567724007,
       "location": "query",
       "name": "sort_by",
       "options": [
@@ -2948,7 +2991,7 @@
       "example": "desc",
       "help_en": "The sort order. Valid values:\ndesc: descending order. This is the default value.\nasc: ascending order",
       "help_zh": "排列顺序，支持：\n\ndesc：降序，默认值。\nasc：升序",
-      "importance_score": 0.534377022968,
+      "importance_score": 0.497857053979,
       "location": "query",
       "name": "order",
       "options": [
@@ -2962,7 +3005,7 @@
       "example": "true",
       "help_en": "Specifies whether to query only the jobs submitted by the current user",
       "help_zh": "是否只查询当前用户提交的任务列表",
-      "importance_score": 0.826082481066,
+      "importance_score": 0.807614140679,
       "location": "query",
       "name": "show_own",
       "options": [
@@ -2976,7 +3019,7 @@
       "example": "1****",
       "help_en": "The workspace ID. <props=\"china\">For more information about how to obtain the workspace ID, see https://help.aliyun.com/document_detail/449124.html.</props>",
       "help_zh": "工作空间ID。<props=\"china\">如何获取工作空间ID，请参见https://help.aliyun.com/document_detail/449124.html。</props>",
-      "importance_score": 0.91909956607,
+      "importance_score": 0.913231424345,
       "location": "query",
       "name": "workspace_id",
       "options": [
@@ -2990,7 +3033,7 @@
       "example": "r*****",
       "help_en": "The resource group ID. For more information about how to query the ID of a dedicated resource group, see https://help.aliyun.com/document_detail/2651299.html",
       "help_zh": "资源组ID。如何查询专有资源组ID，详情请参见https://help.aliyun.com/document_detail/2651299.html",
-      "importance_score": 0.075257281542,
+      "importance_score": 0.084054177362,
       "location": "query",
       "name": "resource_id",
       "options": [
@@ -3004,6 +3047,7 @@
       "example": "16****",
       "help_en": "The ID of the user associated with the job",
       "help_zh": "任务关联用户ID",
+      "importance_score": 2.304243e-06,
       "location": "query",
       "name": "business_user_id",
       "options": [
@@ -3030,7 +3074,7 @@
       "example": "{\"app\":\"recommandation\"}",
       "help_en": "The tags used for filtering",
       "help_zh": "用于过滤的标签",
-      "importance_score": 0.001461683979,
+      "importance_score": 0.005645395431,
       "location": "query",
       "name": "tags",
       "options": [
@@ -3048,6 +3092,7 @@
       "example": "flow-*******",
       "help_en": "Filters jobs created by the specified pipeline ID",
       "help_zh": "过滤指定工作流ID创建的任务",
+      "importance_score": 6.912729e-06,
       "location": "query",
       "name": "pipeline_id",
       "options": [
@@ -3061,7 +3106,7 @@
       "example": "false",
       "help_en": "Specifies whether to retrieve the job list across workspaces. This parameter must be used together with the `ShowOwn=true` parameter to query the jobs recently submitted by the current user",
       "help_zh": "是否跨工作空间获取任务列表，需要配合`ShowOwn=true`参数使用，可以查询当前用户最近提交的任务列表",
-      "importance_score": 0.021643902673,
+      "importance_score": 0.024291330055,
       "location": "query",
       "name": "from_all_workspaces",
       "options": [
@@ -3075,7 +3120,7 @@
       "example": "dlc********",
       "help_en": "The job ID. Fuzzy match is not supported. The match is case-insensitive and does not support wildcards. Default value: empty, which indicates any job ID",
       "help_zh": "任务ID，不支持模糊查询，对大小写不敏感。不支持通配符。\n默认为空，代表任意任务ID",
-      "importance_score": 0.024599295006,
+      "importance_score": 0.021823485767,
       "location": "query",
       "name": "job_id",
       "options": [
@@ -3089,7 +3134,7 @@
       "example": "20**************",
       "help_en": "Filters the job list by the user ID of the job submitter",
       "help_zh": "按任务提交者的用户ID，过滤查询任务列表",
-      "importance_score": 0.003474644701,
+      "importance_score": 0.002795046799,
       "location": "query",
       "name": "user_id_for_filter",
       "options": [
@@ -3103,7 +3148,7 @@
       "example": "test***",
       "help_en": "Filters the job list by the username of the job submitter. Fuzzy match is supported, but wildcards are not supported. Default value: empty, which indicates that the username is not filtered",
       "help_zh": "按任务提交者的用户名，过滤查询任务列表。支持模糊查询，不支持通配符。默认为空，表示不过滤用户名",
-      "importance_score": 0.000180708974,
+      "importance_score": 0.000306464323,
       "location": "query",
       "name": "username",
       "options": [
@@ -3117,6 +3162,7 @@
       "example": "quota***",
       "help_en": "Filters the job list by the resource quota name. Fuzzy match is supported, but wildcards are not supported. Default value: empty, which indicates that the resource quota is not filtered",
       "help_zh": "按资源配额的名字，过滤查询任务列表。支持模糊匹配，不支持通配符。默认为空，表示不过滤资源配额",
+      "importance_score": 1.1521215e-05,
       "location": "query",
       "name": "resource_quota_name",
       "options": [
@@ -3134,7 +3180,7 @@
       "example": "PRIVATE",
       "help_en": "The visibility of the job. Valid values:\nPUBLIC: visible to all users in the workspace.\nPRIVATE: visible only to you and administrators in the workspace. This is the default value",
       "help_zh": "作业的可见性，取值如下：\nPUBLIC：在此工作空间中，对所有人可见。\nPRIVATE（默认值）：在此工作空间中，仅对您和管理员可见",
-      "importance_score": 0.007948907397,
+      "importance_score": 0.0114106115,
       "location": "query",
       "name": "accessibility",
       "options": [
@@ -3148,7 +3194,7 @@
       "example": "ForbiddenQuotaOverSold",
       "help_en": "The off-peak resource information. Valid values:\nForbiddenQuotaOverSold\nForceQuotaOverSold\nAcceptQuotaOverSold-true (true indicates that the job actually used off-peak resources)\nAcceptQuotaOverSold-false (false indicates that the job actually used guaranteed resources)",
       "help_zh": "闲时资源信息，可能的取值\nForbiddenQuotaOverSold\nForceQuotaOverSold\nAcceptQuotaOverSold-true （true表示作业实际使用了闲时资源）\nAcceptQuotaOverSold-false （false表示作业实际使用了保障资源）",
-      "importance_score": 2.973692e-05,
+      "importance_score": 5.9910319e-05,
       "location": "query",
       "name": "oversold_info",
       "options": [
@@ -3162,6 +3208,7 @@
       "example": "PostPaid",
       "help_en": "The resource type. Valid values:\nPrePaid: resource quota.\nSpot: preemptible resources.\nPostPaid: public resources",
       "help_zh": "资源类型，取值如下：\nPrePaid：资源配额\nSpot：竞价资源\nPostPaid：公共资源",
+      "importance_score": 2.304243e-06,
       "location": "query",
       "name": "payment_type",
       "options": [
@@ -3175,7 +3222,7 @@
       "example": "dlc123abc",
       "help_en": "The list of job IDs. Separate multiple IDs with commas (,). If both JobIds and JobId are specified, JobId takes precedence",
       "help_zh": "任务ID列表，多个ID用英文逗号分隔。与JobId同时设置时，以JobId为准",
-      "importance_score": 0.011199381472,
+      "importance_score": 0.022915696964,
       "location": "query",
       "name": "job_ids",
       "options": [
@@ -3195,7 +3242,7 @@
       "example": "wildcard",
       "help_en": "The search mode for DisplayName. Default value: wildcard match",
       "help_zh": "DisplayName搜索模式。默认为通配符匹配",
-      "importance_score": 0.008706055123,
+      "importance_score": 0.01130461632,
       "location": "query",
       "name": "display_name_search_mode",
       "options": [
@@ -3209,6 +3256,7 @@
       "example": "OOM",
       "help_en": "Performs a full-text search in the job failure reason (reason) field. Chinese and English tokenization is supported",
       "help_zh": "在任务失败原因(reason)字段中进行全文检索，支持中英文分词",
+      "importance_score": 2.304243e-06,
       "location": "query",
       "name": "reason_search",
       "options": [
@@ -3222,7 +3270,7 @@
       "example": "python train.py",
       "help_en": "Performs a full-text search in the user command (user_command) field. Chinese and English tokenization is supported",
       "help_zh": "在用户命令(user_command)字段中进行全文检索，支持中英文分词",
-      "importance_score": 4.1174197e-05,
+      "importance_score": 4.1476375e-05,
       "location": "query",
       "name": "user_command_search",
       "options": [
@@ -3236,6 +3284,7 @@
       "example": "pytorch",
       "help_en": "Performs a full-text search in the image (images) field. Chinese and English tokenization is supported",
       "help_zh": "在镜像(images)字段中进行全文检索，支持中英文分词",
+      "importance_score": 2.304243e-06,
       "location": "query",
       "name": "image_search",
       "options": [
@@ -3249,7 +3298,7 @@
       "example": "GmtFinishTime",
       "help_en": "Specifies the time field used for StartTime and EndTime filtering. Default value: creation time",
       "help_zh": "指定StartTime/EndTime筛选使用的时间字段。不填默认为创建时间",
-      "importance_score": 0.197158065453,
+      "importance_score": 0.195577235922,
       "location": "query",
       "name": "time_range_field",
       "options": [
@@ -3263,7 +3312,7 @@
       "example": "RequestGPU",
       "help_en": "The field name for numeric range filtering. This parameter must be used together with NumericRangeMin and NumericRangeMax",
       "help_zh": "数值范围筛选的字段名。需配合NumericRangeMin/NumericRangeMax使用",
-      "importance_score": 0.000249332635,
+      "importance_score": 0.000221207331,
       "location": "query",
       "name": "numeric_range_field",
       "options": [
@@ -3277,7 +3326,7 @@
       "example": "4\t",
       "help_en": "The minimum value (inclusive) for numeric range filtering. This parameter must be used together with NumericRangeField",
       "help_zh": "数值范围筛选的最小值（包含）。需配合NumericRangeField使用",
-      "importance_score": 0.000249332635,
+      "importance_score": 0.000218903088,
       "location": "query",
       "name": "numeric_range_min",
       "options": [
@@ -3291,6 +3340,7 @@
       "example": "8",
       "help_en": "The maximum value (inclusive) for numeric range filtering. This parameter must be used together with NumericRangeField",
       "help_zh": "数值范围筛选的最大值（包含）。需配合NumericRangeField使用",
+      "importance_score": 1.1521215e-05,
       "location": "query",
       "name": "numeric_range_max",
       "options": [
@@ -3334,7 +3384,7 @@
       "example": "This is a training job",
       "help_en": "The keyword used for full-text search in the job description",
       "help_zh": "用于全文搜索任务描述的关键词",
-      "importance_score": 8.6923304e-05,
+      "importance_score": 0.000158992769,
       "location": "query",
       "name": "description",
       "options": [
@@ -3348,7 +3398,7 @@
       "example": "r1,r2",
       "help_en": "Filters jobs by the list of resource IDs",
       "help_zh": "按资源 ID 列表筛选任务",
-      "importance_score": 0.000338543394,
+      "importance_score": 0.0003802001,
       "location": "query",
       "name": "resource_ids",
       "options": [

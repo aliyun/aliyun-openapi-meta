@@ -9,6 +9,15 @@
         "description_en": "The RL trajectory overview entry",
         "description_zh": "RL 轨迹概览条目",
         "properties": {
+          "GlobalStep": {
+            "backendName": "GlobalStep",
+            "descriptionEn": "Global step of the latest matching evaluation reward event, as a decimal string. Returned for GlobalStep or Task filters when the event has a recorded step.",
+            "description_en": "The global step to which the latest matched evaluation reward event belongs when GlobalStep or Task is specified. The value is returned as a decimal string. This field is omitted if the global step is not recorded for the event",
+            "description_zh": "指定 GlobalStep 或 Task 后，最新匹配的评估奖励事件所属全局步数，以十进制字符串返回。该事件未记录全局步数时省略此字段",
+            "example": "12",
+            "title": "评估奖励事件所属全局步数",
+            "type": "string"
+          },
           "LatestDetail": {
             "backendName": "LatestDetail",
             "descriptionEn": "Detail field of the latest event.",
@@ -58,7 +67,7 @@
           "SampleIndex": {
             "backendName": "SampleIndex",
             "descriptionEn": "Trajectory index within the sample, as a numeric string.",
-            "description_en": "The trajectory index (numeric string)",
+            "description_en": "The trajectory index represented as a numeric string",
             "description_zh": "轨迹序号（数字串）",
             "example": "2",
             "title": "轨迹序号（数字串）",
@@ -67,7 +76,7 @@
           "TerminalState": {
             "backendName": "TerminalState",
             "descriptionEn": "trained indicates completed training, eval indicates an evaluation trajectory, discarded indicates a discarded trajectory, and cancelled indicates a cancelled trajectory. An empty string indicates that no terminal state has been recorded.",
-            "description_en": "A value of trained indicates that training is complete, eval indicates an evaluation trajectory, discarded indicates that the trajectory is discarded, and cancelled indicates that the trajectory is canceled. An empty string indicates that the terminal state has not been recorded",
+            "description_en": "Valid values:\ntrained: Training is completed.\neval: Evaluation trajectory.\ndiscarded: Discarded.\ncancelled: Cancelled.\nAn empty string indicates that the terminal state is not yet recorded",
             "description_zh": "trained 表示已完成训练，eval 表示评估轨迹，discarded 表示已丢弃，cancelled 表示已取消。空字符串表示尚未记录终态",
             "example": "trained",
             "title": "轨迹终态",
@@ -75,9 +84,9 @@
           },
           "TraceCount": {
             "backendName": "TraceCount",
-            "descriptionEn": "Number of event records associated with this trajectory.",
-            "description_en": "The number of event records associated with the trajectory",
-            "description_zh": "该轨迹关联的事件记录数量",
+            "descriptionEn": "Number of events for this trajectory in the query window. With GlobalStep or Task, counts only matching evaluation reward events.",
+            "description_en": "The number of event records for the trajectory within the query window. When GlobalStep or Task is specified, only matched evaluation reward events are counted",
+            "description_zh": "该轨迹在查询窗口内的事件记录数。指定 GlobalStep 或 Task 时，仅统计匹配的评估奖励事件",
             "example": "10",
             "format": "int64",
             "title": "轨迹事件数",
@@ -90,7 +99,7 @@
     }
   },
   "deprecated": false,
-  "description_en": "Retrieves a paginated list of RL trajectory samples for a DLC job",
+  "description_en": "Retrieves a paginated list of reinforcement learning (RL) trajectory samples for a Deep Learning Containers (DLC) job",
   "description_zh": "分页获取DLC作业的RL轨迹样本列表",
   "kebab_example": "aliyun pai-dlc list-rl-samples --job-id dlc5yfk7eyg95lac --region cn-hangzhou",
   "method": "GET",
@@ -111,6 +120,7 @@
       "example": "dlc5yfk7eyg95lac",
       "help_en": "The job ID",
       "help_zh": "作业 ID",
+      "importance_score": 1.0,
       "location": "path",
       "name": "job_id",
       "options": [
@@ -124,6 +134,7 @@
       "example": "2026-08-04T00:00:00Z",
       "help_en": "The start time of the query window in UTC RFC 3339 format. Default value: EndTime-7d",
       "help_zh": "查询窗口起始（UTC RFC3339），缺省 EndTime-7d",
+      "importance_score": 0.166666666667,
       "location": "query",
       "name": "start_time",
       "options": [
@@ -137,6 +148,7 @@
       "example": "2026-08-07T00:00:00Z",
       "help_en": "The end time of the query window in UTC RFC 3339 format. Default value: now",
       "help_zh": "查询窗口截止（UTC RFC3339），缺省 now",
+      "importance_score": 0.166666666667,
       "location": "query",
       "name": "end_time",
       "options": [
@@ -148,8 +160,9 @@
     },
     {
       "example": "train",
-      "help_en": "取值区分大小写。train 选择训练采样轨迹，eval 选择评估轨迹。省略或留空时返回两类轨迹",
+      "help_en": "The trajectory type. The value is case-sensitive. Set the value to train to select training sampling trajectories, or eval to select evaluation trajectories. If this parameter is omitted or left empty, both types of trajectories are returned",
       "help_zh": "取值区分大小写。train 选择训练采样轨迹，eval 选择评估轨迹。省略或留空时返回两类轨迹",
+      "importance_score": 0.166666666667,
       "location": "query",
       "name": "trajectory_kind",
       "options": [
@@ -160,9 +173,37 @@
       "type": "string"
     },
     {
+      "example": "12",
+      "help_en": "Filters evaluation reward events by global step. The value must be a non-negative integer. 0 is a valid value. This parameter can be specified together with Task. If this parameter is specified and TrajectoryKind is set to train, an empty list is returned",
+      "help_zh": "按全局步数筛选评估奖励事件。必须为非负整数，0 为有效值。可与 Task 一起指定。设置该参数且 TrajectoryKind 为 train 时返回空列表",
+      "location": "query",
+      "minimum": "0",
+      "name": "global_step",
+      "options": [
+        "--global-step"
+      ],
+      "raw_name": "GlobalStep",
+      "required": false,
+      "type": "int"
+    },
+    {
+      "example": "math_opensource/train/cot/aime25",
+      "help_en": "Filters evaluation reward events by exact match of the full task path. The value can be up to 512 characters in length and cannot contain vertical lines or control characters. This parameter can be specified together with GlobalStep. If this parameter is specified and TrajectoryKind is set to train, an empty list is returned",
+      "help_zh": "按完整任务路径精确匹配评估奖励事件。最多 512 个字符，不允许竖线或控制字符。可与 GlobalStep 一起指定。设置该参数且 TrajectoryKind 为 train 时返回空列表",
+      "location": "query",
+      "name": "task",
+      "options": [
+        "--task"
+      ],
+      "raw_name": "Task",
+      "required": false,
+      "type": "string"
+    },
+    {
       "example": "1",
-      "help_en": "The page number. Pages start from 1. This parameter must be specified together with PageSize. If neither is specified, the default values PageNumber=1 and PageSize=10 are used",
+      "help_en": "The page number. Pages start from 1. This parameter must be provided together with PageSize. If neither is provided, the default values PageNumber=1 and PageSize=10 are used",
       "help_zh": "页码（从 1 开始）；与 PageSize 必须同时提供，均不传则按默认分页 PageNumber=1、PageSize=10 返回",
+      "importance_score": 0.833333333333,
       "location": "query",
       "maximum": "1000000",
       "minimum": "1",
@@ -176,8 +217,9 @@
     },
     {
       "example": "50",
-      "help_en": "The number of entries per page. Maximum value: 1000. This parameter must be specified together with PageNumber. If neither is specified, the default value 10 is used",
+      "help_en": "The number of entries per page. Maximum value: 1000. This parameter must be provided together with PageNumber. If neither is provided, the default value 10 is used",
       "help_zh": "每页条数（最大 1000）；与 PageNumber 必须同时提供，均不传则默认 10",
+      "importance_score": 1.0,
       "location": "query",
       "maximum": "1000",
       "minimum": "1",
@@ -210,7 +252,7 @@
           },
           "PageNumber": {
             "backendName": "PageNumber",
-            "description_en": "The actual page number returned. If pagination parameters are not specified, the default value 1 is used",
+            "description_en": "The actual page number. If pagination parameters are not provided, the default value 1 is used",
             "description_zh": "生效的页码；未传分页参数时为默认值 1",
             "example": "1",
             "format": "int32",
@@ -220,7 +262,7 @@
           },
           "PageSize": {
             "backendName": "PageSize",
-            "description_en": "The actual number of entries per page returned. If pagination parameters are not specified, the default value 10 is used",
+            "description_en": "The actual number of entries per page. If pagination parameters are not provided, the default value 10 is used",
             "description_zh": "生效的每页条数；未传分页参数时为默认值 10",
             "example": "50",
             "format": "int32",
@@ -256,7 +298,7 @@
           },
           "TotalCount": {
             "backendName": "TotalCount",
-            "description_en": "The total number of trajectories within the query window before pagination. If Truncated is true, this value represents a lower bound rather than the exact total",
+            "description_en": "The total number of trajectories in the window before pagination. If Truncated is true, this value is a lower bound rather than the exact total count",
             "description_zh": "窗口内轨迹总数（分页前全量）；Truncated 为 true 时该值为下限而非精确总数",
             "example": "21596",
             "format": "int32",
