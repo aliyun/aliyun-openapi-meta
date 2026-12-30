@@ -3,7 +3,7 @@
   "cmd_full_name": "apig preview-logical-model-update",
   "cmd_name": "preview-logical-model-update",
   "deprecated": false,
-  "description_en": "Previews the impact of modifying a logical model",
+  "description_en": "Simulates the impact of modifying a logical model",
   "description_zh": "预演逻辑模型修改影响",
   "kebab_example": "aliyun apig preview-logical-model-update --logical-model-id vm-d00000000000000000000 --name beta-chat --routing-policy Weighted --targets modelCardId=msc-d00000000000000000000 weight=1 --fallback-targets modelCardId=msc-d00000000000000000000 --response-model Actual --region cn-hangzhou",
   "method": "POST",
@@ -14,7 +14,9 @@
     "api_style": "ROA",
     "api_version": "2024-03-27",
     "body_mapping": {
+      "billing_mode": "billingMode",
       "call_strategy": "callStrategy",
+      "credit": "credit",
       "fallback_targets": "fallbackTargets",
       "name": "name",
       "response_model": "responseModel",
@@ -33,7 +35,7 @@
   "parameters": [
     {
       "example": "vm-d00000000000000000000",
-      "help_en": "The logical model ID. Use the identifier starting with vm- returned by the API operation",
+      "help_en": "The logical model ID. Use the vm- identifier returned by the API",
       "help_zh": "逻辑模型 ID，使用接口返回的 vm- 标识",
       "location": "path",
       "name": "logical_model_id",
@@ -45,8 +47,22 @@
       "type": "string"
     },
     {
+      "example": "Logical",
+      "help_en": "The billing basis for FinOps credits. If Logical is specified, unified pricing is applied based on the entry. If Actual is specified, pricing is applied based on the actual executed model. The default value for creation is Actual. If omitted during an update, the original configuration is retained",
+      "help_zh": "FinOps Credit 计费依据。Logical 按入口统一定价，Actual 按实际执行模型定价。创建缺省按实际模型，更新省略时保留原配置",
+      "location": "body",
+      "name": "billing_mode",
+      "options": [
+        "--billing-mode"
+      ],
+      "param_style": "json",
+      "raw_name": "billingMode",
+      "required": false,
+      "type": "string"
+    },
+    {
       "example": "balanced",
-      "help_en": "The call strategy. This parameter is required for new Auto write requests. Valid values: balanced, cheap, fast, and quality. The new version uses only the basic call name. Do not submit this parameter for Mapping or Weighted. The server performs conditional validation",
+      "help_en": "The call strategy. Required for new Auto requests. Valid values: balanced, cheap, fast, and quality. The new version uses only the basic call name. Do not submit this parameter for Mapping or Weighted. The server performs conditional validation",
       "help_zh": "Auto新写请求必填：balanced、cheap、fast或quality；新版仅使用基础调用名；Mapping/Weighted不得提交；服务端执行条件校验",
       "location": "body",
       "name": "call_strategy",
@@ -57,6 +73,69 @@
       "raw_name": "callStrategy",
       "required": false,
       "type": "string"
+    },
+    {
+      "fields": [
+        {
+          "example": "3",
+          "help_en": "The unit price per million cache hit tokens, in credits. The value cannot be less than 0",
+          "help_zh": "每百万缓存命中 Token 的单价，单位为 Credits。取值不能小于 0",
+          "name": "cache_cost",
+          "options": [
+            "--cache-cost"
+          ],
+          "raw_name": "cacheCost",
+          "required": false,
+          "type": "float"
+        },
+        {
+          "example": "17",
+          "help_en": "The unit price per million input tokens, in credits. The cached portion is billed based on cacheCost. The value cannot be less than 0",
+          "help_zh": "每百万输入 Token 的单价，单位为 Credits。缓存命中的部分按 cacheCost 计费。取值不能小于 0",
+          "name": "input_cost",
+          "options": [
+            "--input-cost"
+          ],
+          "raw_name": "inputCost",
+          "required": false,
+          "type": "float"
+        },
+        {
+          "example": "23",
+          "help_en": "The unit price per million output tokens, in credits. The value cannot be less than 0",
+          "help_zh": "每百万输出 Token 的单价，单位为 Credits。取值不能小于 0",
+          "name": "output_cost",
+          "options": [
+            "--output-cost"
+          ],
+          "raw_name": "outputCost",
+          "required": false,
+          "type": "float"
+        },
+        {
+          "example": "fixed",
+          "help_en": "The pricing type. Valid values: fixed, which indicates that credits are deducted based on a fixed unit price",
+          "help_zh": "计价类型。取值为 fixed，表示按固定单价扣减 Credits",
+          "name": "type",
+          "options": [
+            "--type"
+          ],
+          "raw_name": "type",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "help_en": "The credit configuration. Provided only when Logical is specified. Specifies the credits per million tokens for input, output, and cache hits. All three fields are required and can be zero",
+      "help_zh": "仅 Logical 时提供。输入、输出、缓存命中每百万 Token 的 Credits，三项必填，允许零",
+      "location": "body",
+      "name": "credit",
+      "options": [
+        "--credit"
+      ],
+      "param_style": "json",
+      "raw_name": "credit",
+      "required": false,
+      "type": "object"
     },
     {
       "element": {
@@ -76,7 +155,7 @@
         ],
         "type": "object"
       },
-      "help_en": "The ordered fallback targets. A maximum of five targets are allowed. They are deduplicated by the actual card ID and can be an empty array",
+      "help_en": "The ordered fallback targets. Specify up to 5 targets. Targets are deduplicated by actual card ID. An empty array is allowed",
       "help_zh": "有序备用最多5个；按实际卡ID去重，可为空数组",
       "location": "body",
       "name": "fallback_targets",
@@ -90,7 +169,7 @@
     },
     {
       "example": "beta-chat",
-      "help_en": "The client logical call name. It must be encoded in UTF-8 and up to 256 bytes in length. It cannot contain spaces or slashes, or start with auto",
+      "help_en": "The client logical call name. It must be encoded in UTF-8, up to 256 bytes in length, contain no whitespace or slashes, and not start with auto",
       "help_zh": "客户端逻辑调用名，UTF-8最多256字节，不含空白或斜杠，不以auto开头",
       "location": "body",
       "name": "name",
@@ -104,7 +183,7 @@
     },
     {
       "example": "Actual",
-      "help_en": "The response model. If this parameter is set to Actual, the public name of the actual model is returned. If this parameter is set to Logical, the entry name is returned, including Server-Sent Events (SSE)",
+      "help_en": "The response model. If Actual is specified, the public name of the actual model is returned. If Logical is specified, the entry name is returned, including SSE",
       "help_zh": "Actual返回实际模型公开名，Logical返回入口名，含SSE",
       "location": "body",
       "name": "response_model",
@@ -118,7 +197,7 @@
     },
     {
       "example": "Weighted",
-      "help_en": "The routing policy. Valid values: Mapping, Weighted, and Auto. If this parameter is set to Auto, targets must be an empty array and slots is required",
+      "help_en": "The routing policy. Valid values: Mapping, Weighted, and Auto. If Auto is specified, targets must be an empty array and slots is required",
       "help_zh": "Mapping、Weighted或Auto；Auto时targets必须为空数组且slots必填",
       "location": "body",
       "name": "routing_policy",
@@ -137,7 +216,7 @@
             "fields": [
               {
                 "example": "msc-d00000000000000000000",
-                "help_en": "The actual source card ID within the same instance. The ID starts with msc-. VMs or service overrides are not supported",
+                "help_en": "The actual source card ID within the same instance, which uses the msc- prefix. VM or service overrides are not supported",
                 "help_zh": "同实例实际源卡ID，msc-；不支持VM或服务覆盖",
                 "name": "model_card_id",
                 "options": [
@@ -150,7 +229,7 @@
             ],
             "type": "object"
           },
-          "help_en": "The complex slot. It requires 1 to 3 source cards. The three slots are globally deduplicated by modelCardId",
+          "help_en": "The complex slot. Specify 1 to 3 source cards. Cards are globally deduplicated across the three slots by modelCardId",
           "help_zh": "complex槽1至3张源卡；三槽按modelCardId全局去重",
           "name": "complex",
           "options": [
@@ -165,7 +244,7 @@
             "fields": [
               {
                 "example": "msc-d00000000000000000000",
-                "help_en": "The actual source card ID within the same instance. The ID starts with msc-. VMs or service overrides are not supported",
+                "help_en": "The actual source card ID within the same instance, which uses the msc- prefix. VM or service overrides are not supported",
                 "help_zh": "同实例实际源卡ID，msc-；不支持VM或服务覆盖",
                 "name": "model_card_id",
                 "options": [
@@ -178,7 +257,7 @@
             ],
             "type": "object"
           },
-          "help_en": "The simple slot. It requires 1 to 3 source cards. The three slots are globally deduplicated by modelCardId",
+          "help_en": "The simple slot. Specify 1 to 3 source cards. Cards are globally deduplicated across the three slots by modelCardId",
           "help_zh": "simple槽1至3张源卡；三槽按modelCardId全局去重",
           "name": "simple",
           "options": [
@@ -193,7 +272,7 @@
             "fields": [
               {
                 "example": "msc-d00000000000000000000",
-                "help_en": "The actual source card ID within the same instance. The ID starts with msc-. VMs or service overrides are not supported",
+                "help_en": "The actual source card ID within the same instance, which uses the msc- prefix. VM or service overrides are not supported",
                 "help_zh": "同实例实际源卡ID，msc-；不支持VM或服务覆盖",
                 "name": "model_card_id",
                 "options": [
@@ -206,7 +285,7 @@
             ],
             "type": "object"
           },
-          "help_en": "The standard slot. It requires 1 to 3 source cards. The three slots are globally deduplicated by modelCardId",
+          "help_en": "The standard slot. Specify 1 to 3 source cards. Cards are globally deduplicated across the three slots by modelCardId",
           "help_zh": "standard槽1至3张源卡；三槽按modelCardId全局去重",
           "name": "standard",
           "options": [
@@ -217,7 +296,7 @@
           "type": "array"
         }
       ],
-      "help_en": "The slots. This parameter is submitted only for Auto. Each of the simple, standard, and complex slots requires 1 to 3 source cards. The three slots are globally deduplicated by modelCardId. Omit this parameter for Mapping and Weighted",
+      "help_en": "The slots. Required only for Auto. Specify 1 to 3 source cards for each of the simple, standard, and complex slots. Cards are globally deduplicated across the three slots by modelCardId. Omit this parameter for Mapping and Weighted",
       "help_zh": "仅Auto提交；simple/standard/complex各1至3张源卡，三槽按modelCardId全局去重；Mapping/Weighted省略",
       "location": "body",
       "name": "slots",
@@ -234,7 +313,7 @@
         "fields": [
           {
             "example": "msc-d00000000000000000000",
-            "help_en": "The actual source model card ID within the same instance. The ID starts with msc-. VMs or service overrides are not supported",
+            "help_en": "The actual source model card ID within the same instance, which uses the msc- prefix. VM or service overrides are not supported",
             "help_zh": "同实例实际源模型卡ID，msc-；不支持VM或服务覆盖",
             "name": "model_card_id",
             "options": [
@@ -246,7 +325,7 @@
           },
           {
             "example": "1",
-            "help_en": "The weight. It must be an integer from 0 to 10000 and is saved as the original value. A value of 0 is allowed for Mapping",
+            "help_en": "The weight. Valid values: integers from 0 to 10000. The original value is saved. For Mapping, 0 is allowed",
             "help_zh": "0到10000整数，原值保存；Mapping允许0",
             "name": "weight",
             "options": [
@@ -259,7 +338,7 @@
         ],
         "type": "object"
       },
-      "help_en": "The primary targets. For Mapping, exactly one target is allowed. For Weighted, the sum of the original relative weights must be greater than 0. For Auto, this parameter must be an empty array",
+      "help_en": "The primary targets. For Mapping, exactly one item is allowed. For Weighted, the sum of original relative weights must be greater than 0. For Auto, this must be an empty array",
       "help_zh": "主目标；Mapping恰好一项，Weighted原始相对权重总值大于0，Auto必须为空数组",
       "location": "body",
       "name": "targets",
@@ -295,13 +374,13 @@
             "properties": {
               "apis": {
                 "backendName": "apis",
-                "description_en": "The impact list, which is not the delivery result",
+                "description_en": "The list of impacted APIs. This is not the delivery result",
                 "description_zh": "影响列表，非下发结果",
                 "items": {
                   "properties": {
                     "configuration": {
                       "backendName": "configuration",
-                      "description_en": "The configuration. Valid values: Draft and Published",
+                      "description_en": "The configuration status. Valid values: Draft and Published",
                       "description_zh": "Draft或Published",
                       "example": "Draft",
                       "title_en": "Draft或Published",
@@ -310,7 +389,7 @@
                     },
                     "environmentId": {
                       "backendName": "environmentId",
-                      "description_en": "The referenced environment",
+                      "description_en": "The ID of the referenced environment",
                       "description_zh": "引用环境",
                       "example": "env-d00000000000000000000",
                       "title_en": "引用环境",
@@ -319,10 +398,10 @@
                     },
                     "errors": {
                       "backendName": "errors",
-                      "description_en": "The blocking reasons, excluding the API publishing result",
+                      "description_en": "The blocking reasons. This does not include the API publishing result",
                       "description_zh": "阻断原因，不含API发布结果",
                       "items": {
-                        "description_en": "The description of a configuration preview issue",
+                        "description_en": "The description of a configuration simulation issue",
                         "description_zh": "一项配置预演问题的说明",
                         "example": "目标模型配置不可用。",
                         "type": "string"
@@ -333,7 +412,7 @@
                     },
                     "httpApiId": {
                       "backendName": "httpApiId",
-                      "description_en": "The referenced API",
+                      "description_en": "The ID of the referenced API",
                       "description_zh": "引用API",
                       "example": "api-d00000000000000000000",
                       "title_en": "引用API",
@@ -342,7 +421,7 @@
                     },
                     "name": {
                       "backendName": "name",
-                      "description_en": "The API name",
+                      "description_en": "The name of the API",
                       "description_zh": "API名称",
                       "example": "beta-chat",
                       "title_en": "API名称",
@@ -351,7 +430,7 @@
                     },
                     "revision": {
                       "backendName": "revision",
-                      "description_en": "The successfully published referenced revision",
+                      "description_en": "The revision of the successfully published reference",
                       "description_zh": "成功发布引用版本",
                       "example": "1",
                       "title_en": "成功发布引用版本",
@@ -367,7 +446,7 @@
               },
               "confirmationToken": {
                 "backendName": "confirmationToken",
-                "description_en": "The one-time confirmation token, which is bound to the configuration and dependencies or references. If changes occur, a new preview is required",
+                "description_en": "The one-time confirmation token, which is bound to the configuration and its dependencies or references. If any changes occur, a new simulation is required",
                 "description_zh": "单次确认令牌，绑定配置及依赖/引用；变化重新预演",
                 "example": "6b8e7d61b3a94c7285cf0d9ee1a72c836b8e7d61b3a94c7285cf0d9ee1a72c83",
                 "sensitive": true,
@@ -397,7 +476,7 @@
           },
           "requestId": {
             "backendName": "requestId",
-            "description_en": "The request ID, which is generated by the system to locate the current call",
+            "description_en": "The request ID, which is generated by the system to trace the current call",
             "description_zh": "请求 ID，由系统生成，用于定位本次调用",
             "example": "473469C7-AA6F-4DC5-B3DB-A3DC0DE3C83E",
             "type": "string"

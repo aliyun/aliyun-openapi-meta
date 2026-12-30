@@ -65,7 +65,7 @@
     },
     {
       "example": "eyJvZmZzZXQiOjIwfQ==",
-      "help_en": "The pagination token returned from the previous page. Omit this parameter for the first page. The value is empty or omitted for the last page",
+      "help_en": "The query position returned from the previous page. Omit this parameter for the first page. For the last page, this parameter is empty or omitted",
       "help_zh": "上一页返回的查询位置；首页省略，末页为空或省略",
       "location": "query",
       "name": "next_token",
@@ -80,6 +80,7 @@
       "example": "ms-d00000000000000000000",
       "help_en": "The ID of the model source. Use the modelSourceId returned by CreateAiModelSource",
       "help_zh": "模型源 ID，使用 CreateAiModelSource 返回的 modelSourceId",
+      "importance_score": 0.008849557522,
       "location": "query",
       "name": "model_source_id",
       "options": [
@@ -101,14 +102,14 @@
         "properties": {
           "code": {
             "backendName": "code",
-            "description_en": "The response status code. The value is Ok for a successful request, or a specific business error code for a failed request",
+            "description_en": "The response status code. A value of Ok indicates success, and a specific business error code indicates failure",
             "description_zh": "响应状态码。成功时返回 Ok，失败时返回具体业务错误码",
             "example": "Ok",
             "type": "string"
           },
           "data": {
             "backendName": "data",
-            "description_en": "The business result returned by the operation on models in the source",
+            "description_en": "The business result returned for operations on models in a source",
             "description_zh": "源内模型操作返回的业务结果",
             "properties": {
               "items": {
@@ -125,7 +126,7 @@
                         "properties": {
                           "convertTo": {
                             "backendName": "convertTo",
-                            "description_en": "The conversion path. Set this value to /v1/chat/completions only when converting new Messages",
+                            "description_en": "Specify /v1/chat/completions only when converting to the new Messages format",
                             "description_zh": "仅新版 Messages 转换时填写 /v1/chat/completions",
                             "example": "/v1/chat/completions",
                             "title_en": "仅新版 Messages 转换时填写 /v1/chat/completions。",
@@ -153,7 +154,7 @@
                     },
                     "callName": {
                       "backendName": "callName",
-                      "description_en": "The full name used to call the model, in the format of Valid call name prefix of the model source/Model name. If the model source uses the default prefix, the prefix is the provider identifier",
+                      "description_en": "The full name used when calling this model, in the format of Valid call name prefix of the model source/Model name. When the model source uses the default prefix, the prefix is the provider identifier",
                       "description_zh": "调用此模型时使用的完整名称，格式为「模型源的有效调用名前缀/模型名」。模型源使用默认前缀时，前缀为供应商标识",
                       "example": "qwen-prod/qwen-plus",
                       "type": "string"
@@ -199,7 +200,7 @@
                     },
                     "endpointSchemaVersion": {
                       "backendName": "endpointSchemaVersion",
-                      "description_en": "The endpoint schema version. A default value or 1 indicates that the original rules are used. A value of 2 indicates that the confirmed call method is used",
+                      "description_en": "The endpoint declaration version. A default value or 1 follows the original rules, and 2 uses the confirmed call method",
                       "description_zh": "端点声明版本。缺省或 1 沿用原有规则，2 使用已确认的调用方式",
                       "example": "2",
                       "format": "int32",
@@ -250,6 +251,91 @@
                           "format": "int64",
                           "type": "integer"
                         },
+                        "mediaMetering": {
+                          "backendName": "mediaMetering",
+                          "descriptionEn": "Custom metering rules for a model outside the catalog. Requires mediaTemplate and usageWeights.",
+                          "description_en": "The custom metering rules for out-of-catalog models. Both mediaTemplate and usageWeights must be configured",
+                          "description_zh": "目录外模型的自定义计量规则，需同时配置 mediaTemplate 和 usageWeights",
+                          "properties": {
+                            "labels": {
+                              "additionalProperties": {
+                                "descriptionEn": "Display name of the metric.",
+                                "description_en": "The display name of the metering metric",
+                                "description_zh": "计量指标的显示名称",
+                                "example": "输出图片数",
+                                "title_en": "计量指标的显示名称。",
+                                "title_zh": "计量指标的显示名称。",
+                                "type": "string"
+                              },
+                              "backendName": "labels",
+                              "description_en": "The display name of each metering metric. The key must be consistent with the metric name in dimensions",
+                              "description_zh": "每个计量指标的显示名称，键与 dimensions 的指标名一致",
+                              "example": "{\"pages\":\"页数\"}",
+                              "title_en": "每个计量指标的显示名称，键与 dimensions 的指标名一致。",
+                              "title_zh": "每个计量指标的显示名称，键与 dimensions 的指标名一致。",
+                              "type": "object"
+                            },
+                            "program": {
+                              "backendName": "program",
+                              "description_en": "Submit a JSON object and retain the original field names and nested structure of the rule. strategy specifies the pre-occupation method. dimensions defines the actual usage actual and the on-demand estimated usage estimate by metric. Fixed pre-occupation uses fixed_micros, in microcredits",
+                              "description_zh": "提交 JSON 对象，保留规则原始字段名和嵌套结构。strategy 指定预占方式，dimensions 按指标定义实际用量 actual 和按需提供的预估量 estimate。固定预占使用 fixed_micros，单位为百万分之一 Credit",
+                              "example": "{\"strategy\":\"fixed\",\"fixed_micros\":1000000,\"dimensions\":{\"pages\":{\"actual\":{\"op\":\"count\",\"path\":\"output.pages\"}}}}",
+                              "title_en": "自定义用量提取规则",
+                              "title_zh": "自定义用量提取规则",
+                              "type": "object"
+                            },
+                            "tiers": {
+                              "backendName": "tiers",
+                              "description_en": "The custom pricing tiers. Omit this parameter if no tiers are defined",
+                              "description_zh": "自定义计价档位，无分档时省略",
+                              "itemName": "tier",
+                              "items": {
+                                "descriptionEn": "Case-sensitive pricing tier.",
+                                "description_en": "The name of the pricing tier. The original case is preserved",
+                                "description_zh": "计价档位名称，保留原始大小写",
+                                "example": "2k",
+                                "title_en": "计价档位名称，保留原始大小写。",
+                                "title_zh": "计价档位名称，保留原始大小写。",
+                                "type": "string"
+                              },
+                              "title_en": "自定义计价档位，无分档时省略。",
+                              "title_zh": "自定义计价档位，无分档时省略。",
+                              "type": "array"
+                            },
+                            "units": {
+                              "additionalProperties": {
+                                "descriptionEn": "Billing unit of the metric.",
+                                "description_en": "The pricing unit of the metering metric",
+                                "description_zh": "计量指标的计价单位",
+                                "example": "张",
+                                "title_en": "计量指标的计价单位。",
+                                "title_zh": "计量指标的计价单位。",
+                                "type": "string"
+                              },
+                              "backendName": "units",
+                              "description_en": "The pricing unit of each metering metric. The key must be consistent with the metric name in dimensions",
+                              "description_zh": "每个计量指标的计价单位，键与 dimensions 的指标名一致",
+                              "example": "{\"pages\":\"页\"}",
+                              "title_en": "每个计量指标的计价单位，键与 dimensions 的指标名一致。",
+                              "title_zh": "每个计量指标的计价单位，键与 dimensions 的指标名一致。",
+                              "type": "object"
+                            }
+                          },
+                          "required": false,
+                          "title_en": "目录外模型的自定义计量规则，需同时配置 mediaTemplate 和 usageWeights。",
+                          "title_zh": "目录外模型的自定义计量规则，需同时配置 mediaTemplate 和 usageWeights。",
+                          "type": "object"
+                        },
+                        "mediaTemplate": {
+                          "backendName": "mediaTemplate",
+                          "description_en": "The standard model name of the same provider reused by out-of-catalog models. Use this parameter together with usageWeights. Omit this parameter for standard models",
+                          "description_zh": "目录外模型复用的同供应商标准模型名。与 usageWeights 一起使用，标准模型请省略",
+                          "example": "wan2.7-image-pro",
+                          "required": false,
+                          "title_en": "目录外模型复用的同供应商标准模型名。与 usageWeights 一起使用，标准模型请省略。",
+                          "title_zh": "目录外模型复用的同供应商标准模型名。与 usageWeights 一起使用，标准模型请省略。",
+                          "type": "string"
+                        },
                         "supportedInputModalities": {
                           "backendName": "supportedInputModalities",
                           "description_en": "The input modalities supported by the model",
@@ -273,13 +359,33 @@
                             "type": "string"
                           },
                           "type": "array"
+                        },
+                        "usageWeights": {
+                          "additionalProperties": {
+                            "descriptionEn": "Rate in millionths of a Credit.",
+                            "description_en": "The itemized unit price, in microcredits",
+                            "description_zh": "分项单价，单位为百万分之一 Credit",
+                            "example": "500000",
+                            "format": "int64",
+                            "title_en": "分项单价，单位为百万分之一 Credit。",
+                            "title_zh": "分项单价，单位为百万分之一 Credit。",
+                            "type": "integer"
+                          },
+                          "backendName": "usageWeights",
+                          "description_en": "The itemized unit prices. The key is the metric name or Metric name:Tier, and the value is an integer from 0 to 1000000000000, in microcredits",
+                          "description_zh": "分项单价。键为指标名或“指标名:档位”，值为 0 至 1000000000000 的整数，单位为百万分之一 Credit",
+                          "example": "{\"output_images\":500000}",
+                          "required": false,
+                          "title_en": "分项单价。键为指标名或“指标名:档位”，值为 0 至 1000000000000 的整数，单位为百万分之一 Credit。",
+                          "title_zh": "分项单价。键为指标名或“指标名:档位”，值为 0 至 1000000000000 的整数，单位为百万分之一 Credit。",
+                          "type": "object"
                         }
                       },
                       "type": "object"
                     },
                     "modelCardId": {
                       "backendName": "modelCardId",
-                      "description_en": "The model identifier. Common models use the source model card ID, and logical model entries use the vm- identifier",
+                      "description_en": "The model identifier. For standard models, the source model card ID is used. For logical model entries, the vm- prefix is used",
                       "description_zh": "模型标识；普通模型使用源模型卡 ID，逻辑模型入口使用 vm- 标识",
                       "example": "msc-d00000000000000000000",
                       "type": "string"
@@ -314,7 +420,7 @@
                     },
                     "modelSourceVersion": {
                       "backendName": "modelSourceVersion",
-                      "description_en": "The current version of the model source to which the model belongs",
+                      "description_en": "The current version of the associated model source",
                       "description_zh": "所属模型源的当前版本",
                       "example": "1",
                       "format": "int64",
@@ -322,7 +428,7 @@
                     },
                     "pricingStatus": {
                       "backendName": "pricingStatus",
-                      "description_en": "The synchronization status of the model pricing configuration. A value of Pending indicates that the current version is not synchronized. A value of Ready indicates that the current version is synchronized",
+                      "description_en": "The synchronization status of the model pricing configuration. Pending indicates that the current version is not yet synchronized, and Ready indicates that it is synchronized",
                       "description_zh": "模型计价配置的同步状态，Pending 表示尚未同步当前版本，Ready 表示已经同步",
                       "example": "Ready",
                       "type": "string"
@@ -336,7 +442,7 @@
                     },
                     "source": {
                       "backendName": "source",
-                      "description_en": "The source of the model asset. A value of user indicates a user model, and a value of builtin indicates a system built-in model",
+                      "description_en": "The source of the model asset. user indicates a user model, and builtin indicates a system built-in model",
                       "description_zh": "模型资产来源；user 表示用户模型，builtin 表示系统内置模型",
                       "example": "user",
                       "type": "string"
@@ -369,7 +475,7 @@
                 "type": "integer"
               },
               "nextToken": {
-                "description_en": "The pagination token returned from the previous page. Do not specify this parameter when you query the first page",
+                "description_en": "The pagination token returned from the previous page. Do not specify this parameter when querying the first page",
                 "description_zh": "上一页返回的分页标识；查询首页时不传入",
                 "example": "eyJvZmZzZXQiOjIwfQ==",
                 "type": "string"

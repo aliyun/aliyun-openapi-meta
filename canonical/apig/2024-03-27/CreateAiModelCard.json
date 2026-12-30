@@ -36,7 +36,7 @@
         "fields": [
           {
             "example": "/v1/chat/completions",
-            "help_en": "The path. The model call path, which is up to 2,048 characters in length",
+            "help_en": "The path. The model invocation path, which is up to 2,048 characters in length",
             "help_zh": "路径。模型调用路径，长度不超过2048个字符",
             "name": "path",
             "options": [
@@ -62,7 +62,7 @@
         "type": "object"
       },
       "example": "[{\"path\":\"/v1/chat/completions\",\"type\":\"OpenAICompatible\"}]",
-      "help_en": "The list of API call paths supported by the model. Each item must include both path and type",
+      "help_en": "The list of API paths supported by the model. Each item must include both path and type",
       "help_zh": "API路径模型支持的调用路径列表。每一项必须同时包含path和type",
       "location": "body",
       "name": "available_paths",
@@ -128,7 +128,7 @@
       ],
       "help_en": "The credit billing information of the model. Currently, only the fixed type is supported, and the billing unit is Credits per million tokens. If this parameter is not specified, all costs default to 0",
       "help_zh": "模型的Credit计费信息。当前仅支持fixed类型，费用单位为Credits/百万Token；不传时各项费用默认为0",
-      "importance_score": 0.666666666667,
+      "importance_score": 0.25,
       "location": "body",
       "name": "credit",
       "options": [
@@ -141,7 +141,7 @@
     },
     {
       "example": "{\"functionCalling\":true,\"toolChoice\":true,\"promptCaching\":false}",
-      "help_en": "The model capability switches. The key must be the name of a model capability supported by API Gateway, and the value must be a Boolean value",
+      "help_en": "The model capability switches. The key must be the name of a model capability supported by API Gateway, and the value is a Boolean value",
       "help_zh": "模型能力开关。键必须是API网关支持的模型能力名称，值为布尔值",
       "location": "body",
       "name": "features",
@@ -211,6 +211,90 @@
           "type": "int"
         },
         {
+          "fields": [
+            {
+              "example": "{\"pages\":\"页数\"}",
+              "help_en": "The display name of each metering metric. The key must be consistent with the metric name in dimensions",
+              "help_zh": "每个计量指标的显示名称，键与 dimensions 的指标名一致",
+              "name": "labels",
+              "options": [
+                "--labels"
+              ],
+              "raw_name": "labels",
+              "required": false,
+              "type": "map",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "example": "{\"strategy\":\"fixed\",\"fixed_micros\":1000000,\"dimensions\":{\"pages\":{\"actual\":{\"op\":\"count\",\"path\":\"output.pages\"}}}}",
+              "help_en": "The custom usage extraction rules. Submit a JSON object and retain the original field names and nested structure of the rules. The strategy field specifies the reservation method. The dimensions field defines the actual usage as actual and the on-demand estimated usage as estimate based on metrics. For fixed reservation, use fixed_micros, in millionths of a Credit",
+              "help_zh": "提交 JSON 对象，保留规则原始字段名和嵌套结构。strategy 指定预占方式，dimensions 按指标定义实际用量 actual 和按需提供的预估量 estimate。固定预占使用 fixed_micros，单位为百万分之一 Credit",
+              "name": "program",
+              "options": [
+                "--program"
+              ],
+              "raw_name": "program",
+              "required": false,
+              "type": "map",
+              "value": {
+                "type": "any"
+              }
+            },
+            {
+              "element": {
+                "type": "string"
+              },
+              "help_en": "The custom pricing tiers. Omit this parameter if no tiers are defined",
+              "help_zh": "自定义计价档位，无分档时省略",
+              "name": "tiers",
+              "options": [
+                "--tiers"
+              ],
+              "raw_name": "tiers",
+              "required": false,
+              "type": "array"
+            },
+            {
+              "example": "{\"pages\":\"页\"}",
+              "help_en": "The pricing unit of each metering metric. The key must be consistent with the metric name in dimensions",
+              "help_zh": "每个计量指标的计价单位，键与 dimensions 的指标名一致",
+              "name": "units",
+              "options": [
+                "--units"
+              ],
+              "raw_name": "units",
+              "required": false,
+              "type": "map",
+              "value": {
+                "type": "string"
+              }
+            }
+          ],
+          "help_en": "The custom metering rules for out-of-catalog models. Both mediaTemplate and usageWeights must be configured",
+          "help_zh": "目录外模型的自定义计量规则，需同时配置 mediaTemplate 和 usageWeights",
+          "name": "media_metering",
+          "options": [
+            "--media-metering"
+          ],
+          "raw_name": "mediaMetering",
+          "required": false,
+          "type": "object"
+        },
+        {
+          "example": "wan2.7-image-pro",
+          "help_en": "The standard model name of the same provider reused for out-of-catalog models. Use this parameter together with usageWeights. Omit this parameter for standard models",
+          "help_zh": "目录外模型复用的同供应商标准模型名。与 usageWeights 一起使用，标准模型请省略",
+          "name": "media_template",
+          "options": [
+            "--media-template"
+          ],
+          "raw_name": "mediaTemplate",
+          "required": false,
+          "type": "string"
+        },
+        {
           "element": {
             "type": "string"
           },
@@ -239,11 +323,26 @@
           "raw_name": "supportedOutputModalities",
           "required": false,
           "type": "array"
+        },
+        {
+          "example": "{\"output_images\":500000}",
+          "help_en": "The itemized unit prices. The key is the metric name or \"metric name:tier\", and the value is an integer from 0 to 1,000,000,000,000, in millionths of a Credit",
+          "help_zh": "分项单价。键为指标名或“指标名:档位”，值为 0 至 1000000000000 的整数，单位为百万分之一 Credit",
+          "name": "usage_weights",
+          "options": [
+            "--usage-weights"
+          ],
+          "raw_name": "usageWeights",
+          "required": false,
+          "type": "map",
+          "value": {
+            "type": "int"
+          }
         }
       ],
       "help_en": "The token limits and input and output modality information of the model",
       "help_zh": "模型的Token上限和输入、输出模态信息",
-      "importance_score": 0.333333333333,
+      "importance_score": 0.75,
       "location": "body",
       "name": "meta",
       "options": [
@@ -256,7 +355,7 @@
     },
     {
       "example": "qwen-plus",
-      "help_en": "The name of the model. The model name must be unique within the same AI gateway instance and the same model provider, and be up to 256 characters in length",
+      "help_en": "The model name. The model name must be unique within the same AI gateway instance and model provider, and be up to 256 characters in length",
       "help_zh": "模型名称。同一AI网关实例、同一模型供应商下模型名称必须唯一，长度不超过256个字符",
       "importance_score": 1.0,
       "location": "body",
@@ -303,24 +402,24 @@
           },
           "data": {
             "backendName": "data",
-            "description_en": "The model card information returned after the model card is created",
+            "description_en": "The model card information returned upon successful creation",
             "description_zh": "创建成功后的模型卡片信息",
             "example": "{\"modelCardId\":\"mc-8c13d2b4f8a1\",\"gatewayId\":\"gw-8c13d2b4f8a1\",\"modelProvider\":\"qwen\",\"modelName\":\"qwen-plus\",\"source\":\"user\",\"credit\":{\"type\":\"fixed\",\"inputCost\":1.5,\"outputCost\":3,\"cacheCost\":0.5},\"features\":{\"functionCalling\":true,\"toolChoice\":true},\"meta\":{\"maxInputTokens\":131072,\"maxOutputTokens\":8192,\"maxTokens\":131072,\"supportedInputModalities\":[\"text\",\"image\"],\"supportedOutputModalities\":[\"text\"]},\"availablePaths\":[{\"path\":\"/v1/chat/completions\",\"type\":\"OpenAICompatible\"}],\"updateTime\":\"2026-07-14 18:30:00\"}",
             "properties": {
               "availablePaths": {
                 "backendName": "availablePaths",
-                "description_en": "The list of call paths supported by the model",
+                "description_en": "The list of invocation paths supported by the model",
                 "description_zh": "模型支持的调用路径列表",
                 "example": "[{\"path\":\"/v1/chat/completions\",\"type\":\"OpenAICompatible\"}]",
                 "itemName": "availablePath",
                 "items": {
-                  "description_en": "The configuration of a single model call path",
+                  "description_en": "The configuration of a single model invocation path",
                   "description_zh": "单个模型调用路径配置",
                   "example": "{\"path\":\"/v1/chat/completions\",\"type\":\"OpenAICompatible\"}",
                   "properties": {
                     "path": {
                       "backendName": "path",
-                      "description_en": "The model call path",
+                      "description_en": "The model invocation path",
                       "description_zh": "模型调用路径",
                       "example": "/v1/chat/completions",
                       "type": "string"
@@ -345,7 +444,7 @@
                 "properties": {
                   "cacheCost": {
                     "backendName": "cacheCost",
-                    "description_en": "The cost of cache hit tokens, in Credits per million tokens",
+                    "description_en": "The cache hit token cost, in Credits per million tokens",
                     "description_zh": "缓存命中Token费用，单位为Credits/百万Token",
                     "example": "0.5",
                     "format": "float",
@@ -353,7 +452,7 @@
                   },
                   "inputCost": {
                     "backendName": "inputCost",
-                    "description_en": "The cost of input tokens, in Credits per million tokens",
+                    "description_en": "The input token cost, in Credits per million tokens",
                     "description_zh": "输入Token的Credits消耗系数输入Token费用，单位为Credits/百万Token",
                     "example": "1.5",
                     "format": "float",
@@ -361,7 +460,7 @@
                   },
                   "outputCost": {
                     "backendName": "outputCost",
-                    "description_en": "The cost of output tokens, in Credits per million tokens",
+                    "description_en": "The output token cost, in Credits per million tokens",
                     "description_zh": "输出Token的Credits消耗系数输出Token费用，单位为Credits/百万Token",
                     "example": "3",
                     "format": "float",
@@ -369,7 +468,7 @@
                   },
                   "type": {
                     "backendName": "type",
-                    "description_en": "The billing type. Currently, fixed is returned",
+                    "description_en": "The billing type. The current value is fixed",
                     "description_zh": "计费类型。当前返回fixed",
                     "example": "fixed",
                     "type": "string"
@@ -379,14 +478,14 @@
               },
               "features": {
                 "backendName": "features",
-                "description_en": "The model capability switches",
+                "description_en": "The model feature switches",
                 "description_zh": "模型能力开关",
                 "example": "{\"functionCalling\":true,\"toolChoice\":true}",
                 "type": "object"
               },
               "gatewayId": {
                 "backendName": "gatewayId",
-                "description_en": "The AI gateway instance ID to which the model card belongs",
+                "description_en": "The instance ID of the AI gateway to which the model card belongs",
                 "description_zh": "模型卡片所属的AI网关实例ID",
                 "example": "gw-8c13d2b4f8a1",
                 "type": "string"
@@ -421,6 +520,89 @@
                     "format": "int64",
                     "type": "integer"
                   },
+                  "mediaMetering": {
+                    "backendName": "mediaMetering",
+                    "description_en": "The custom metering rules for out-of-catalog models. Both mediaTemplate and usageWeights must be configured",
+                    "description_zh": "目录外模型的自定义计量规则，需同时配置 mediaTemplate 和 usageWeights",
+                    "properties": {
+                      "labels": {
+                        "additionalProperties": {
+                          "descriptionEn": "Display name of the metric.",
+                          "description_en": "The display name of the metering metric",
+                          "description_zh": "计量指标的显示名称",
+                          "example": "输出图片数",
+                          "title_en": "计量指标的显示名称。",
+                          "title_zh": "计量指标的显示名称。",
+                          "type": "string"
+                        },
+                        "backendName": "labels",
+                        "description_en": "The display name of each metering metric. The key must be consistent with the metric name in dimensions",
+                        "description_zh": "每个计量指标的显示名称，键与 dimensions 的指标名一致",
+                        "example": "{\"pages\":\"页数\"}",
+                        "title_en": "每个计量指标的显示名称，键与 dimensions 的指标名一致。",
+                        "title_zh": "每个计量指标的显示名称，键与 dimensions 的指标名一致。",
+                        "type": "object"
+                      },
+                      "program": {
+                        "backendName": "program",
+                        "description_en": "The custom usage extraction rules. Submit a JSON object and retain the original field names and nested structure of the rules. The strategy field specifies the reservation method. The dimensions field defines the actual usage as actual and the on-demand estimated usage as estimate based on metrics. For fixed reservation, use fixed_micros, in millionths of a Credit",
+                        "description_zh": "提交 JSON 对象，保留规则原始字段名和嵌套结构。strategy 指定预占方式，dimensions 按指标定义实际用量 actual 和按需提供的预估量 estimate。固定预占使用 fixed_micros，单位为百万分之一 Credit",
+                        "example": "{\"strategy\":\"fixed\",\"fixed_micros\":1000000,\"dimensions\":{\"pages\":{\"actual\":{\"op\":\"count\",\"path\":\"output.pages\"}}}}",
+                        "title_en": "自定义用量提取规则",
+                        "title_zh": "自定义用量提取规则",
+                        "type": "object"
+                      },
+                      "tiers": {
+                        "backendName": "tiers",
+                        "description_en": "The custom pricing tiers. Omit this parameter if no tiers are defined",
+                        "description_zh": "自定义计价档位，无分档时省略",
+                        "itemName": "tier",
+                        "items": {
+                          "description_en": "The name of the pricing tier. Retain the original case",
+                          "description_zh": "计价档位名称，保留原始大小写",
+                          "example": "2k",
+                          "title_en": "计价档位名称，保留原始大小写。",
+                          "title_zh": "计价档位名称，保留原始大小写。",
+                          "type": "string"
+                        },
+                        "title_en": "自定义计价档位，无分档时省略。",
+                        "title_zh": "自定义计价档位，无分档时省略。",
+                        "type": "array"
+                      },
+                      "units": {
+                        "additionalProperties": {
+                          "descriptionEn": "Billing unit of the metric.",
+                          "description_en": "The pricing unit of the metering metric",
+                          "description_zh": "计量指标的计价单位",
+                          "example": "张",
+                          "title_en": "计量指标的计价单位。",
+                          "title_zh": "计量指标的计价单位。",
+                          "type": "string"
+                        },
+                        "backendName": "units",
+                        "description_en": "The pricing unit of each metering metric. The key must be consistent with the metric name in dimensions",
+                        "description_zh": "每个计量指标的计价单位，键与 dimensions 的指标名一致",
+                        "example": "{\"pages\":\"页\"}",
+                        "title_en": "每个计量指标的计价单位，键与 dimensions 的指标名一致。",
+                        "title_zh": "每个计量指标的计价单位，键与 dimensions 的指标名一致。",
+                        "type": "object"
+                      }
+                    },
+                    "required": false,
+                    "title_en": "目录外模型的自定义计量规则，需同时配置 mediaTemplate 和 usageWeights。",
+                    "title_zh": "目录外模型的自定义计量规则，需同时配置 mediaTemplate 和 usageWeights。",
+                    "type": "object"
+                  },
+                  "mediaTemplate": {
+                    "backendName": "mediaTemplate",
+                    "description_en": "The standard model name of the same provider reused for out-of-catalog models. Use this parameter together with usageWeights. Omit this parameter for standard models",
+                    "description_zh": "目录外模型复用的同供应商标准模型名。与 usageWeights 一起使用，标准模型请省略",
+                    "example": "wan2.7-image-pro",
+                    "required": false,
+                    "title_en": "目录外模型复用的同供应商标准模型名。与 usageWeights 一起使用，标准模型请省略。",
+                    "title_zh": "目录外模型复用的同供应商标准模型名。与 usageWeights 一起使用，标准模型请省略。",
+                    "type": "string"
+                  },
                   "supportedInputModalities": {
                     "backendName": "supportedInputModalities",
                     "description_en": "The list of input modalities supported by the model",
@@ -448,20 +630,40 @@
                       "type": "string"
                     },
                     "type": "array"
+                  },
+                  "usageWeights": {
+                    "additionalProperties": {
+                      "descriptionEn": "Rate in millionths of a Credit.",
+                      "description_en": "The itemized unit price, in millionths of a Credit",
+                      "description_zh": "分项单价，单位为百万分之一 Credit",
+                      "example": "500000",
+                      "format": "int64",
+                      "title_en": "分项单价，单位为百万分之一 Credit。",
+                      "title_zh": "分项单价，单位为百万分之一 Credit。",
+                      "type": "integer"
+                    },
+                    "backendName": "usageWeights",
+                    "description_en": "The itemized unit prices. The key is the metric name or \"metric name:tier\", and the value is an integer from 0 to 1,000,000,000,000, in millionths of a Credit",
+                    "description_zh": "分项单价。键为指标名或“指标名:档位”，值为 0 至 1000000000000 的整数，单位为百万分之一 Credit",
+                    "example": "{\"output_images\":500000}",
+                    "required": false,
+                    "title_en": "分项单价。键为指标名或“指标名:档位”，值为 0 至 1000000000000 的整数，单位为百万分之一 Credit。",
+                    "title_zh": "分项单价。键为指标名或“指标名:档位”，值为 0 至 1000000000000 的整数，单位为百万分之一 Credit。",
+                    "type": "object"
                   }
                 },
                 "type": "object"
               },
               "modelCardId": {
                 "backendName": "modelCardId",
-                "description_en": "The ID of the model card",
+                "description_en": "The model card ID",
                 "description_zh": "模型卡片ID",
                 "example": "mc-8c13d2b4f8a1",
                 "type": "string"
               },
               "modelName": {
                 "backendName": "modelName",
-                "description_en": "The name of the model",
+                "description_en": "The model name",
                 "description_zh": "模型名称",
                 "example": "qwen-plus",
                 "type": "string"
@@ -475,7 +677,7 @@
               },
               "source": {
                 "backendName": "source",
-                "description_en": "The source of the model card. Currently, user is returned",
+                "description_en": "The source of the model card. The current value is user",
                 "description_zh": "供应商来源类型模型卡片来源。当前返回user",
                 "example": "user",
                 "type": "string"
