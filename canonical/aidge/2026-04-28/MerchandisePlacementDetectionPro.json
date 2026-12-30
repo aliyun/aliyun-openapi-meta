@@ -3,7 +3,7 @@
   "cmd_full_name": "aidge merchandise-placement-detection-pro",
   "cmd_name": "merchandise-placement-detection-pro",
   "deprecated": false,
-  "description_en": "Detects the positions and names of visible products in an image. This product display detection product is based on model building of dedicated visual models, supports default recognition rules for the Genki Forest business type, and allows the invoker to provide custom rules. It outputs the position and name of each product, and is suitable for beverage display inspection and product positioning",
+  "description_en": "Detects the positions and names of visible products in an image by using dedicated visual model building for product display detection. This API supports default recognition rules for the Genki Forest business type and allows you to invoke custom rules, and outputs the position and name of each product. It is suitable for beverage display inspection and product positioning",
   "description_zh": "基于专用视觉模型构建的商品陈列检测产品，直接识别图片中可见商品的位置和名称。产品支持元气森林业务类型的默认识别规则，也支持调用方提供自定义规则，输出逐商品位置与名称，适用于饮料陈列巡检和商品定位展示",
   "kebab_example": "aliyun aidge merchandise-placement-detection-pro --image-url https://example.com/image.jpg --region cn-hangzhou",
   "method": "POST",
@@ -24,6 +24,7 @@
       "example": "https://example.com/image.jpg",
       "help_en": "The HTTPS URL of the display image to be detected",
       "help_zh": "待检测陈列图片的 HTTPS URL",
+      "importance_score": 1.0,
       "location": "query",
       "name": "image_url",
       "options": [
@@ -35,8 +36,9 @@
     },
     {
       "example": "识别货架上所有元气森林饮料并框出位置",
-      "help_en": "The detection rule. If this parameter is not empty, it takes precedence as the model prompt",
+      "help_en": "The detection rule. When not empty, it is prioritized as a model prompt",
       "help_zh": "检测规则，非空时优先作为模型提示词",
+      "importance_score": 0.333333333333,
       "location": "query",
       "name": "rule",
       "options": [
@@ -48,8 +50,9 @@
     },
     {
       "example": "元气森林",
-      "help_en": "The product type. If the Rule parameter is empty, you must set this parameter to Genki Forest",
+      "help_en": "The product type. Must be set to Genki Forest when Rule is empty",
       "help_zh": "商品类型，Rule 为空时须传「元气森林」",
+      "importance_score": 0.666666666667,
       "location": "query",
       "name": "type",
       "options": [
@@ -61,7 +64,7 @@
     },
     {
       "example": "kb-202609120001",
-      "help_en": "召回库 ID，Rule 为空且 Type 为「潭酒」时必填",
+      "help_en": "The ID of the recall library. Required when Rule is empty and Type is set to Tanjiu",
       "help_zh": "召回库 ID，Rule 为空且 Type 为「潭酒」时必填",
       "location": "query",
       "name": "rag_id",
@@ -74,7 +77,7 @@
     },
     {
       "example": "5",
-      "help_en": "召回候选数量，需大于 0，Rule 为空且 Type 为「潭酒」时必填",
+      "help_en": "The number of recall candidates. Must be greater than 0. Required when Rule is empty and Type is set to Tanjiu",
       "help_zh": "召回候选数量，需大于 0，Rule 为空且 Type 为「潭酒」时必填",
       "location": "query",
       "name": "topk",
@@ -106,12 +109,12 @@
           },
           "Data": {
             "backendName": "data",
-            "description_en": "The detection results of the Pro edition",
+            "description_en": "The results of the product display detection Pro",
             "description_zh": "陈列检测Pro版检测结果",
             "properties": {
               "BoxCount": {
                 "backendName": "boxCount",
-                "description_en": "The number of valid bounding boxes",
+                "description_en": "The number of valid detection boxes",
                 "description_zh": "有效检测框数量",
                 "example": "3",
                 "format": "int32",
@@ -121,13 +124,14 @@
               },
               "Data": {
                 "backendName": "data",
-                "description_en": "The list of detection details for each bounding box",
+                "description_en": "The list of single-box detection details",
                 "description_zh": "单框检测明细列表",
                 "itemName": "明细",
                 "items": {
                   "properties": {
                     "Bbox": {
                       "backendName": "bbox",
+                      "description_en": "The coordinates of the detection box [x1,y1,x2,y2] returned by the workflow, with decimals retained",
                       "description_zh": "工作流返回的检测框坐标 [x1,y1,x2,y2]，保留小数",
                       "example": "[]",
                       "itemName": "坐标",
@@ -142,7 +146,7 @@
                     },
                     "Idx": {
                       "backendName": "idx",
-                      "description_en": "The index of the bounding box, starting from 1",
+                      "description_en": "The index of the detection box, starting from 1",
                       "description_zh": "检测框序号，从 1 开始",
                       "example": "1",
                       "format": "int32",
@@ -152,11 +156,13 @@
                     },
                     "Top1": {
                       "backendName": "top1",
+                      "description_en": "The top recalled product",
                       "description_zh": "最优召回商品",
                       "nullable": true,
                       "properties": {
                         "Score": {
                           "backendName": "score",
+                          "description_en": "The match score",
                           "description_zh": "匹配分数",
                           "example": "0.89",
                           "format": "double",
@@ -166,6 +172,7 @@
                         },
                         "SkuId": {
                           "backendName": "skuId",
+                          "description_en": "The product ID",
                           "description_zh": "商品 ID",
                           "example": "176079",
                           "title_en": "商品 ID",
@@ -174,6 +181,7 @@
                         },
                         "SkuName": {
                           "backendName": "skuName",
+                          "description_en": "The product name",
                           "description_zh": "商品名称",
                           "example": "光明牛奶500ml",
                           "title_en": "商品名称",
@@ -187,15 +195,18 @@
                     },
                     "Topk": {
                       "backendName": "topk",
+                      "description_en": "The list of recall candidates returned in workflow order",
                       "description_zh": "按工作流顺序返回的召回候选列表",
                       "example": "[]",
                       "itemName": "候选商品",
                       "items": {
+                        "description_en": "The list of top K recalled products for the detection box",
                         "description_zh": "该检测框的 TopK 召回商品列表",
                         "example": "{}",
                         "properties": {
                           "Rank": {
                             "backendName": "rank",
+                            "description_en": "The rank of the candidate",
                             "description_zh": "候选排名",
                             "example": "2",
                             "format": "int32",
@@ -205,6 +216,7 @@
                           },
                           "Score": {
                             "backendName": "score",
+                            "description_en": "The match score",
                             "description_zh": "匹配分数",
                             "example": "0.82",
                             "format": "double",
@@ -214,6 +226,7 @@
                           },
                           "SkuId": {
                             "backendName": "skuId",
+                            "description_en": "The product ID",
                             "description_zh": "商品 ID",
                             "example": "50032804",
                             "title_en": "商品 ID",
@@ -222,6 +235,7 @@
                           },
                           "SkuName": {
                             "backendName": "skuName",
+                            "description_en": "The product name",
                             "description_zh": "商品名称",
                             "example": "王饺子",
                             "title_en": "商品名称",
@@ -244,7 +258,7 @@
               },
               "UsageMap": {
                 "additionalProperties": {
-                  "description_en": "The count of successfully processed items is 1. This field is not returned when the call fails",
+                  "description_en": "The count of successful processing is 1. This field is not returned upon failure",
                   "description_zh": "成功处理计数为 1；失败时该字段不返回",
                   "example": "1",
                   "format": "int64",
