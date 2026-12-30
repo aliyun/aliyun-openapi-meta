@@ -24,7 +24,7 @@
   "parameters": [
     {
       "example": "dash_0123456789abcdef0123456789abcdef",
-      "help_en": "The dashboard ID",
+      "help_en": "The ID of the dashboard",
       "help_zh": "仪表盘 ID",
       "importance_score": 1.0,
       "location": "formData",
@@ -53,7 +53,7 @@
     },
     {
       "example": "营收总览看板（季度）",
-      "help_en": "The new display title of the dashboard. The length is 1 to 128 characters. It cannot contain only whitespace characters",
+      "help_en": "The new display title of the dashboard. The title must be 1 to 128 characters in length and cannot contain only whitespace characters",
       "help_zh": "新的仪表盘显示标题，长度 1–128 字符，不允许仅包含空白字符",
       "location": "formData",
       "max_length": "128",
@@ -68,7 +68,7 @@
     },
     {
       "example": "展示各区域季度营收与同比变化。",
-      "help_en": "The new description of the dashboard. The length cannot exceed 2,000 characters. Pass an empty string to clear the description",
+      "help_en": "The new description of the dashboard. The description can be up to 2,000 characters in length. Pass an empty string to clear the description",
       "help_zh": "新的仪表盘描述说明，长度不超过 2000 字符；传空字符串可清空描述",
       "location": "formData",
       "max_length": "2000",
@@ -82,7 +82,7 @@
     },
     {
       "example": "dash_0123456789abcdef0123456789abcdef.2",
-      "help_en": "Pass the current `Revision` of the dashboard as is for optimistic lock validation. If it does not match, a `409 Conflict.ResourceVersion` error is returned",
+      "help_en": "The current `Revision` of the dashboard, passed as-is for optimistic lock validation. Returns `409 Conflict.ResourceVersion` if the version does not match",
       "help_zh": "原样传入当前仪表盘的 `Revision` 用于乐观锁校验。不匹配时返回 `409 Conflict.ResourceVersion`",
       "importance_score": 1.0,
       "location": "formData",
@@ -109,7 +109,7 @@
     },
     {
       "example": "dsu_exampleUploadTicketPayload.0123456789abcdef0123456789abcdef0123456789a",
-      "help_en": "The `dsu_` prefixed upload ticket ID returned by `CreateDashboardSourceUpload`. It is used to create a new version for large source code. It is mutually exclusive with `Source` and `Patch` (choose one of the three)",
+      "help_en": "The `dsu_`-prefixed upload ticket ID returned by `CreateDashboardSourceUpload`. Used to create a new version for large source code. Mutually exclusive with `Source` and `Patch` (choose one of the three)",
       "help_zh": "由 `CreateDashboardSourceUpload` 返回的 `dsu_` 前缀上传票据 ID，用于大源码创建新版本；与 `Source`、`Patch` 互斥（三选一）",
       "importance_score": 1.0,
       "location": "formData",
@@ -149,7 +149,7 @@
     },
     {
       "example": "调整自动刷新间隔为 30 秒",
-      "help_en": "The version commit message",
+      "help_en": "The commit message for the version",
       "help_zh": "版本提交说明",
       "location": "formData",
       "max_length": "1024",
@@ -158,6 +158,32 @@
         "--commit-message"
       ],
       "raw_name": "CommitMessage",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "example": "dsu_exampleThumbnailUploadTicket.0123456789abcdef0123456789abcdef0123456789a",
+      "help_en": "The `dsu_`-prefixed upload ticket ID returned by `CreateDashboardSourceUpload` (with `Purpose=THUMBNAIL`). Used to persistently bind a WebP thumbnail to the dashboard. Mutually exclusive with `Source`, `SourceUploadId`, and `Patch`. When passed alone, it requires `EDIT` or `OWNER` permissions and a matching `ExpectedRevision`. It does not increment the `Revision` or create a new version (`ExpectedRevision` only prevents changes to the dashboard body; concurrent double-writes within the same version follow a last-write-wins rule, and cross-version writes do not overwrite each other. If the result is unknown, read back the target version first by calling `GetDashboard(IncludeContent=true, DashboardVersion=...)`). It can be combined with `Name`, `Title`, or `Description` (passing `Name` only increments the `Revision`, while passing `Title` or `Description` creates a new version and increments the `Revision`. If `ThumbnailVersion` is omitted, the former binds to the current latest version, and the latter binds to the newly created version). During the binding phase, the actual object size (≤ 512 KiB) and RIFF/WEBP file header are validated, and the response directly signs the thumbnail bound in this request",
+      "help_zh": "由 `CreateDashboardSourceUpload`（`Purpose=THUMBNAIL`）返回的 `dsu_` 前缀上传票据 ID，用于持久化绑定仪表盘 WebP 缩略图。与 `Source`/`SourceUploadId`/`Patch` 互斥；单独传入时需满足 `EDIT`/`OWNER` 权限及 `ExpectedRevision` 匹配，不递增 `Revision` 也不创建新版本（`ExpectedRevision` 仅防仪表盘主体变更；同版本并发双写按后写覆盖，跨版本互不覆盖；结果未知时应先按目标版本通过 `GetDashboard(IncludeContent=true, DashboardVersion=...)` 回读）；可与 `Name`/`Title`/`Description` 组合（合传 `Name` 仅递增 `Revision`，含 `Title`/`Description` 则创建新版本并递增 `Revision`；省略 `ThumbnailVersion` 时前者绑当前最新、后者绑本次新建版）。绑定阶段校验实际对象大小（≤ 512 KiB）与 RIFF/WEBP 文件头，响应直接签发本次绑定缩略图",
+      "location": "formData",
+      "name": "thumbnail_upload_id",
+      "options": [
+        "--thumbnail-upload-id"
+      ],
+      "raw_name": "ThumbnailUploadId",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "example": "2",
+      "help_en": "The dashboard version number to which the thumbnail is bound. Valid only when `ThumbnailUploadId` is also passed. If omitted: binding alone or combined with `Name` binds to the current latest version, while combined with `Title` or `Description` binds to the newly created version. If explicitly specified, it must be an existing version of the same tenant and dashboard prior to this update",
+      "help_zh": "缩略图绑定的仪表盘版本号；仅在同时传入 `ThumbnailUploadId` 时有效。省略时：单绑或合传 `Name` 绑定当前最新版本，合传 `Title`/`Description` 建版时绑定本次新建版本；显式指定时须为本次更新前已存在的同租户同仪表盘版本",
+      "location": "formData",
+      "name": "thumbnail_version",
+      "options": [
+        "--thumbnail-version"
+      ],
+      "raw_name": "ThumbnailVersion",
       "required": false,
       "type": "string"
     }
@@ -177,7 +203,7 @@
             "properties": {
               "DashboardId": {
                 "backendName": "dashboardId",
-                "description_en": "The dashboard ID",
+                "description_en": "The ID of the dashboard",
                 "description_zh": "仪表盘 ID",
                 "example": "dash_0123456789abcdef0123456789abcdef",
                 "title_en": "仪表盘 ID",
@@ -261,6 +287,16 @@
                 "example": "dash_0123456789abcdef0123456789abcdef.2",
                 "title_en": "并发控制版本号",
                 "title_zh": "并发控制版本号",
+                "type": "string"
+              },
+              "ThumbnailUrl": {
+                "backendName": "thumbnailUrl",
+                "description_en": "The temporary signed access URL for the dashboard thumbnail (WebP image, recommended size 1200×630, no pixel size limit enforced by the server). Not returned if no thumbnail has been generated. In common metadata and list queries: `READ` only reads the published version; `OWNER` and `EDIT` prioritize reading the latest version and fall back to the published version if the image is missing. In `GetDashboard(IncludeContent=true)` with a specified `DashboardVersion`, only the target snapshot is signed (no fallback if the image is missing, and `READ` can only read the published version). In `UpdateDashboard`, the response for binding a thumbnail directly signs the thumbnail bound in this request",
+                "description_zh": "仪表盘缩略图临时签名访问地址（WebP 图像，推荐尺寸 1200×630，服务端不限制像素尺寸）；尚未生成缩略图时不返回。普通元数据与列表查询中：`READ` 仅读取已发布版本，`OWNER`/`EDIT` 优先读取最新版本且缺图时回退已发布版本；`GetDashboard(IncludeContent=true)` 指定 `DashboardVersion` 时仅签发目标快照（无图不回退，`READ` 仅可读已发布版本）；`UpdateDashboard` 绑定缩略图响应直接签发本次绑定的缩略图",
+                "example": "https://example-bucket.oss-cn-hangzhou.aliyuncs.com/snapshot-thumbnail/demo.webp",
+                "sensitive": true,
+                "title_en": "缩略图预览地址",
+                "title_zh": "缩略图预览地址",
                 "type": "string"
               },
               "Title": {
