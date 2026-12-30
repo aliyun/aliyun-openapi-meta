@@ -3,7 +3,7 @@
   "cmd_full_name": "rdsai list-context-database-sync-jobs",
   "cmd_name": "list-context-database-sync-jobs",
   "deprecated": false,
-  "description_en": "Lists import tasks",
+  "description_en": "Lists import jobs",
   "description_zh": "列出导入任务",
   "kebab_example": "aliyun rdsai list-context-database-sync-jobs --workspace-id 'ws-as1llqmkol****' --region cn-hangzhou",
   "method": "GET|POST",
@@ -36,8 +36,9 @@
     },
     {
       "example": "kb-as1llqmkol****",
-      "help_en": "The ID of the destination knowledge base",
+      "help_en": "The target knowledge base ID",
       "help_zh": "目标知识库 ID",
+      "importance_score": 0.133333333333,
       "location": "query",
       "name": "knowledge_base_id",
       "options": [
@@ -84,7 +85,7 @@
       "description_en": "调用成功",
       "description_zh": "调用成功",
       "schema": {
-        "description_en": "The call succeeded",
+        "description_en": "The operation succeeded",
         "description_zh": "调用成功",
         "properties": {
           "Code": {
@@ -101,7 +102,7 @@
             "properties": {
               "Jobs": {
                 "backendName": "jobs",
-                "description_en": "The list of import tasks",
+                "description_en": "The list of import jobs",
                 "description_zh": "导入任务列表",
                 "example": "[{\"Id\":\"job-as1llqmkol****\", \"SourceId\":\"src-as1llqmkol****\", \"TargetId\":\"tg-as1llqmkol****\", \"KnowledgeBaseId\":\"kb-as1llqmkol****\"}]",
                 "itemName": "jobs",
@@ -116,7 +117,7 @@
                     },
                     "AutoPaused": {
                       "backendName": "autoPaused",
-                      "description_en": "Indicates whether the task is automatically paused",
+                      "description_en": "Indicates whether the job is automatically paused",
                       "description_zh": "是否自动暂停",
                       "example": "true",
                       "type": "boolean"
@@ -129,9 +130,16 @@
                       "format": "int32",
                       "type": "integer"
                     },
+                    "CustomMetadataMapping": {
+                      "backendName": "customMetadataMapping",
+                      "description_en": "The custom metadata mapping part of the job. It is a JSON string where keys are metadata field names. This field is not returned if it is not configured",
+                      "description_zh": "任务的自定义元数据映射部分，JSON 字符串，键为元数据字段名；未配置时不返回",
+                      "example": "{\"文档标题\":{\"from\":\"source.title\"}}",
+                      "type": "string"
+                    },
                     "Enabled": {
                       "backendName": "enabled",
-                      "description_en": "Indicates whether the task is enabled",
+                      "description_en": "Indicates whether the job is enabled",
                       "description_zh": "是否启用",
                       "example": "true",
                       "type": "boolean"
@@ -149,7 +157,7 @@
                           "example": "[\"/归档文档\"]",
                           "itemName": "exclude",
                           "items": {
-                            "description_en": "The Exclude field",
+                            "description_en": "The exclusion rule",
                             "description_zh": "用于表示Exclude 字段",
                             "example": "示例值",
                             "type": "string"
@@ -163,7 +171,7 @@
                           "example": "[\"doc-as1llqmkol****\"]",
                           "itemName": "excludedDocumentIds",
                           "items": {
-                            "description_en": "The ExcludedDocumentIds field",
+                            "description_en": "The excluded document ID",
                             "description_zh": "用于表示Excluded Document Ids 字段",
                             "example": "示例值",
                             "type": "string"
@@ -177,7 +185,7 @@
                           "example": "[\"/研发文档\"]",
                           "itemName": "include",
                           "items": {
-                            "description_en": "The Include field",
+                            "description_en": "The inclusion rule",
                             "description_zh": "用于表示Include 字段",
                             "example": "示例值",
                             "type": "string"
@@ -199,7 +207,7 @@
                           "example": "[\"docx\", \"pdf\"]",
                           "itemName": "typeAllowlist",
                           "items": {
-                            "description_en": "The TypeAllowlist field",
+                            "description_en": "The allowed document type",
                             "description_zh": "用于表示Type Allowlist 字段",
                             "example": "示例值",
                             "type": "string"
@@ -211,16 +219,60 @@
                     },
                     "Id": {
                       "backendName": "id",
-                      "description_en": "The task ID, which is a UUID generated by the system",
+                      "description_en": "The job ID, which is a system-generated UUID",
                       "description_zh": "任务 ID，由系统生成的 UUID",
                       "example": "550e8400-e29b-41d4-a716-446655440000",
                       "type": "string"
                     },
+                    "JobConfig": {
+                      "backendName": "jobConfig",
+                      "description_en": "The currently effective configuration of the job. Currently, only nodeSync is included",
+                      "description_zh": "任务当前生效的配置，当前仅包含 nodeSync",
+                      "properties": {
+                        "NodeSync": {
+                          "backendName": "nodeSync",
+                          "description_en": "The source directory node synchronization configuration",
+                          "description_zh": "来源目录节点同步配置",
+                          "properties": {
+                            "SourceDeletion": {
+                              "backendName": "sourceDeletion",
+                              "description_en": "The source deletion policy. Valid values:\nkeep: Retains the content on the target side after the source node is deleted.\ndelete-confirmed: Synchronously deletes the corresponding content on the target side after confirming that the source is deleted",
+                              "description_zh": "来源删除策略：keep 来源节点删除后保留目标侧内容；delete-confirmed 确认来源已删除后同步删除目标侧对应内容",
+                              "example": "keep",
+                              "type": "string"
+                            },
+                            "StructureConflict": {
+                              "backendName": "structureConflict",
+                              "description_en": "The structure conflict policy on the target side. Valid values:\npreserve-user: Retains the node names or locations modified by users on the target side and does not overwrite them with source values.\nsource-wins: Overwrites target values with source values",
+                              "description_zh": "目标侧结构冲突策略：preserve-user 保留用户在目标侧修改过的节点名称或位置，不用来源值覆盖；source-wins 以来源为准覆盖",
+                              "example": "preserve-user",
+                              "type": "string"
+                            },
+                            "StructureMode": {
+                              "backendName": "structureMode",
+                              "description_en": "The directory structure mode. Valid values:\nflat: Does not retain the source directory hierarchy. Documents are directly written to the target knowledge base.\nsource-tree: Creates a folder hierarchy in the target knowledge base based on the source directory structure",
+                              "description_zh": "目录结构模式：flat 不保留来源目录层级，文档直接写入目标知识库；source-tree 按来源目录结构在目标知识库中创建文件夹层级",
+                              "example": "source-tree",
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        }
+                      },
+                      "type": "object"
+                    },
                     "KnowledgeBaseId": {
                       "backendName": "knowledgeBaseId",
-                      "description_en": "The ID of the destination knowledge base",
+                      "description_en": "The target knowledge base ID",
                       "description_zh": "目标知识库 ID",
                       "example": "kb-as1llqmkol****",
+                      "type": "string"
+                    },
+                    "MetadataMapping": {
+                      "backendName": "metadataMapping",
+                      "description_en": "The complete metadata mapping that finally takes effect for the job, which is the result of merging the source default mapping and the custom mapping. It is a JSON string where keys are metadata field names",
+                      "description_zh": "任务最终生效的完整元数据映射（来源默认映射与自定义映射合并后的结果），JSON 字符串，键为元数据字段名",
+                      "example": "{\"来源平台\":\"飞书\",\"create_timestamp\":{\"from\":\"source.sourceCreatedAt\"}}",
                       "type": "string"
                     },
                     "Name": {
@@ -246,14 +298,14 @@
                     },
                     "SourceId": {
                       "backendName": "sourceId",
-                      "description_en": "The data source ID, which is a UUID generated by the system",
+                      "description_en": "The data source ID, which is a system-generated UUID",
                       "description_zh": "数据源 ID，由系统生成的 UUID",
                       "example": "550e8400-e29b-41d4-a716-446655440000",
                       "type": "string"
                     },
                     "TargetId": {
                       "backendName": "targetId",
-                      "description_en": "The destination ID, which is a UUID generated by the system",
+                      "description_en": "The target ID, which is a system-generated UUID",
                       "description_zh": "目标 ID，由系统生成的 UUID",
                       "example": "550e8400-e29b-41d4-a716-446655440000",
                       "type": "string"

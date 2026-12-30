@@ -3,7 +3,7 @@
   "cmd_full_name": "rdsai list-context-database-sync-run-items",
   "cmd_name": "list-context-database-sync-run-items",
   "deprecated": false,
-  "description_en": "Lists the run records",
+  "description_en": "Lists run records",
   "description_zh": "列出运行记录",
   "kebab_example": "aliyun rdsai list-context-database-sync-run-items --workspace-id 'ws-as1llqmkol****' --run-id 550e8400-e29b-41d4-a716-446655440000 --region cn-hangzhou",
   "method": "GET|POST",
@@ -24,6 +24,7 @@
       "example": "ws-as1llqmkol****",
       "help_en": "The workspace ID",
       "help_zh": "工作空间 ID",
+      "importance_score": 1.0,
       "location": "query",
       "name": "workspace_id",
       "options": [
@@ -37,6 +38,7 @@
       "example": "550e8400-e29b-41d4-a716-446655440000",
       "help_en": "The run ID, which is a system-generated UUID",
       "help_zh": "运行 ID，由系统生成的 UUID",
+      "importance_score": 1.0,
       "location": "query",
       "name": "run_id",
       "options": [
@@ -50,6 +52,7 @@
       "example": "1",
       "help_en": "The page number, starting from 1",
       "help_zh": "页码，从 1 开始",
+      "importance_score": 1.0,
       "location": "query",
       "name": "page",
       "options": [
@@ -63,6 +66,7 @@
       "example": "20",
       "help_en": "The number of entries per page",
       "help_zh": "每页条数",
+      "importance_score": 1.0,
       "location": "query",
       "name": "page_size",
       "options": [
@@ -81,7 +85,7 @@
       "description_en": "调用成功",
       "description_zh": "调用成功",
       "schema": {
-        "description_en": "The call succeeded",
+        "description_en": "The request is successful",
         "description_zh": "调用成功",
         "properties": {
           "Code": {
@@ -135,9 +139,16 @@
                       "example": "success",
                       "type": "string"
                     },
+                    "ItemKind": {
+                      "backendName": "itemKind",
+                      "description_en": "The item type. This field is returned only for source directory node items and is fixed to node. This field is not returned for document items",
+                      "description_zh": "条目类型，仅来源目录节点条目返回，固定为 node；文档条目不返回该字段",
+                      "example": "node",
+                      "type": "string"
+                    },
                     "LinkHop": {
                       "backendName": "linkHop",
-                      "description_en": "The number of link hops, which indicates how many levels of intra-document links the document has passed through from the user's selected scope to be brought into the current synchronization. Valid values start from 1, and the upper limit is determined by the linkDepth parameter in the datasource config. If the same document is linked by multiple paths, the minimum number of hops is used. Documents within the user's selected scope, including subdocuments expanded along the folder, are not brought in by links, and null is returned",
+                      "description_en": "The number of link hops, which indicates how many levels of intra-document links the document has passed through from the user-selected scope to be brought into the current synchronization. The value starts from 1, and the upper limit is determined by the linkDepth parameter in the datasource config. If the same document is linked by multiple paths, the minimum number of hops is used. Documents within the user-selected scope, including child documents expanded along the folder, are not brought in by links, and null is returned",
                       "description_zh": "链接跳数，表示该文档从用户勾选范围出发、经过几层文档内链接被带入本次同步。取值从 1 开始，上限由数据源配置中的链接跟进深度 linkDepth 决定；同一篇文档被多条路径链接到时取最小跳数。用户勾选范围内的文档（含沿目录展开的子文档）不由链接带入，返回 null",
                       "example": "1",
                       "format": "int32",
@@ -145,10 +156,53 @@
                     },
                     "LinkParentProviderDocumentId": {
                       "backendName": "linkParentProviderDocumentId",
-                      "description_en": "The document ID of the source parent document on the source side, which is the previous-hop document that contains the link in its body and brings this document into the current synchronization. This field is returned together with LinkHop. For documents within the user's selected scope, null is returned",
+                      "description_en": "The document ID of the source parent document on the source side, which is the previous-hop document that contains the link in its body and brings this document into the current synchronization. This field is returned together with LinkHop. For documents within the user-selected scope, null is returned",
                       "description_zh": "来源父文档在源侧的文档 ID，即正文中包含该链接、把本文档带入本次同步的上一跳文档，与 LinkHop 同时返回。用户勾选范围内的文档返回 null",
                       "example": "doc-1234567890",
                       "type": "string"
+                    },
+                    "NodeItemKey": {
+                      "backendName": "nodeItemKey",
+                      "description_en": "The stable identifier of the source node, which is the SHA-256 digest of the source node key. The identifier remains the same for the same source directory node across multiple runs",
+                      "description_zh": "来源节点的稳定标识（来源节点键的 SHA-256 摘要），同一来源目录节点在多次运行间保持不变",
+                      "example": "bd2d3443092793b588b5f9bb5919e787939de4306cc0839cdd04d0cad579e08d",
+                      "type": "string"
+                    },
+                    "NodeResult": {
+                      "backendName": "nodeResult",
+                      "description_en": "The synchronization result of the source node. This field is returned only when result fields are available. It is not returned in the pending state",
+                      "description_zh": "来源节点的同步结果，仅在有可返回的结果字段时返回；pending 状态下不返回",
+                      "properties": {
+                        "DisplayNameConflict": {
+                          "backendName": "displayNameConflict",
+                          "description_en": "Indicates whether the destination node name is inconsistent with the source and is retained. A value of true indicates that the user has modified the name and this run does not overwrite it",
+                          "description_zh": "目标侧节点名称与来源不一致且被保留时为 true，表示用户修改过名称、本次运行未覆盖",
+                          "example": "true",
+                          "type": "boolean"
+                        },
+                        "ParentConflict": {
+                          "backendName": "parentConflict",
+                          "description_en": "Indicates whether the destination node location is inconsistent with the source and is retained. A value of true indicates that the user has moved the parent directory of the node and this run does not overwrite it",
+                          "description_zh": "目标侧节点所在位置与来源不一致且被保留时为 true，表示用户移动过节点的父目录、本次运行未覆盖",
+                          "example": "false",
+                          "type": "boolean"
+                        },
+                        "TargetNodeId": {
+                          "backendName": "targetNodeId",
+                          "description_en": "The ID of the corresponding node, such as a folder or document, in the destination knowledge base",
+                          "description_zh": "目标知识库中对应节点（文件夹或文档）的 ID",
+                          "example": "ad8c944a-d286-48f1-a6c1-f1693371c0bb",
+                          "type": "string"
+                        },
+                        "TargetNodeType": {
+                          "backendName": "targetNodeType",
+                          "description_en": "The destination node type. A value of FOLDER indicates a folder, and FILE indicates a document. This field is returned only when the write operation on the destination side is confirmed",
+                          "description_zh": "目标节点类型：FOLDER 表示文件夹，FILE 表示文档；仅在目标侧写入已确认时返回",
+                          "example": "FOLDER",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
                     },
                     "ProviderDocumentId": {
                       "backendName": "providerDocumentId",
@@ -159,7 +213,7 @@
                     },
                     "Reason": {
                       "backendName": "reason",
-                      "description_en": "The processing reason or failure cause",
+                      "description_en": "The processing reason or failure reason",
                       "description_zh": "处理原因或失败原因",
                       "example": "数据源授权已过期",
                       "type": "string"
@@ -198,6 +252,13 @@
                       "description_en": "The update time",
                       "description_zh": "更新时间",
                       "example": "2026-09-23T10:00:00+08:00",
+                      "type": "string"
+                    },
+                    "WriteState": {
+                      "backendName": "writeState",
+                      "description_en": "The node write status. A value of pending indicates that the write operation on the destination side is not yet confirmed. A value of settled indicates that a conclusion has been reached in this run",
+                      "description_zh": "节点写入状态：pending 表示目标侧写入尚未确认；settled 表示本次运行已得出结论",
+                      "example": "settled",
                       "type": "string"
                     }
                   },
@@ -256,7 +317,7 @@
           },
           "Success": {
             "backendName": "success",
-            "description_en": "Indicates whether the request succeeded",
+            "description_en": "Indicates whether the request is successful",
             "description_zh": "用于表示请求是否成功",
             "type": "boolean"
           }
