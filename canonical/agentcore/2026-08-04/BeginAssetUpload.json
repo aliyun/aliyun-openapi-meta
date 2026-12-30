@@ -3,8 +3,8 @@
   "cmd_full_name": "agentcore begin-asset-upload",
   "cmd_name": "begin-asset-upload",
   "deprecated": false,
-  "description_en": "申请知识库资产上传地址",
-  "description_zh": "登记资产上传会话，返回 assetId、uploadId 和实际状态；仅有效的 UPLOADING 会话返回限定其 original 对象的限时 PUT 地址。使用 PUT 上传文件二进制，不使用 JSON 或 multipart 包装，本期文件大小为 1 字节至 50 MiB。clientToken 可选；提供时，省略 assetId 将依据租户、工作空间、知识库和 clientToken 稳定派生资产 ID，便于首次响应丢失后的定位。同时省略 assetId 和 clientToken 时，每次请求创建新资产。未提供 clientToken 时按新的上传意图处理，不保证跨请求重试幂等。覆盖已有资产必须设置 overwrite=true；该参数仅授权覆盖，不强制重新导入。提供 clientToken 时，仅对该资产最近一次 Begin 保存的 token 幂等；后续 Begin（包括省略 clientToken 的请求）会替换最近请求标识。命中且规范化请求相同则复用上传会话，参数不同返回 409，包括 sourceETag 不同；token 不命中则按新的上传意图校验和受理，即使该 token 曾用于更早的上传。来源版本去重独立于 clientToken：指定稳定 assetId、overwrite=true 且提供 sourceETag 时，若来源身份及版本、导入参数和有效处理配置均未变化，即使未提供 clientToken，也可复用当前 uploadId 和加工代次；显式提供且命中最近 token 时仍要求完整规范化请求相同。复用有效 UPLOADING 会话时刷新同一对象路径的签名；复用 PENDING、PROCESSING 或 COMPLETED 会话时返回实际状态且不返回上传地址，PENDING 按相同 taskKey 补交调度，来源版本相同不表示处理完成。客户端 token 幂等命中后的失败状态只返回当前状态；新的上传意图遇到 FAILED、上传意图过期或来源、导入参数、有效处理配置变化时创建新的 uploadId、内部对象路径及加工代次。未提供 sourceETag 时不启用来源版本去重，可使用不同 clientToken 或不提供 clientToken，按新的上传意图重新导入；覆盖已有资产仍须 overwrite=true。新结果发布前仍使用旧发布版本。每个会话的原件对象仍必须禁止覆盖，签名头通过 headers 返回。完成 PUT 上传后，使用返回的 assetId 和 uploadId 调用 CompleteAssetUpload。携带 sourceETag 的 Begin 命中当前上传目标时，PENDING 会按相同 taskKey 补交调度，返回 PENDING、PROCESSING 或 COMPLETED 后无需再次上传或确认；显式提供相同 clientToken 且未传 sourceETag 的 PENDING 重放仍须重试 CompleteAssetUpload，以恢复受理结果未知的调度",
+  "description_en": "Requests a temporary upload URL for a knowledge base asset. After you upload the file by using a PUT request, call CompleteAssetUpload to confirm the upload",
+  "description_zh": "申请知识库资产的临时上传地址。使用 PUT 上传文件后，调用 CompleteAssetUpload 确认上传",
   "kebab_example": "aliyun agentcore begin-asset-upload --workspace-id ws-2f5f9c5a8d0e4c3b --knowledge-base-id kb-2f5f9c5a8d0e4c3b --biz-body '{\"fileName\":\"guide.pdf\"}' --region cn-hangzhou",
   "method": "POST",
   "multi_version": false,
@@ -24,7 +24,7 @@
   "parameters": [
     {
       "example": "ws-2f5f9c5a8d0e4c3b",
-      "help_en": "目标工作空间的 ID",
+      "help_en": "The workspace ID. Magic resolves the tenantId and verifies workspace ownership through a trusted gateway call. The knowledge base is created or accessed within this tenant and workspace. Cross-tenant queries are not supported by using only the knowledgeBaseId",
       "help_zh": "由 Magic 从可信网关调用身份解析 tenantId 并校验工作空间归属；知识库在该租户及工作空间内创建或访问，不能仅凭 knowledgeBaseId 跨租户查询",
       "importance_score": 1.0,
       "location": "path",
@@ -38,7 +38,7 @@
     },
     {
       "example": "kb-2f5f9c5a8d0e4c3b",
-      "help_en": "接收资产的知识库",
+      "help_en": "The ID of the knowledge base that receives the asset",
       "help_zh": "接收资产的知识库",
       "importance_score": 1.0,
       "location": "path",
@@ -52,9 +52,9 @@
     },
     {
       "example": "asset-upload-001",
-      "help_en": "可选的幂等标识，最长 128 个字符，不能仅包含空白。仅对该资产最近一次上传请求有效。以相同标识重试时，请保持所有参数一致，否则返回 409。再次发起上传会替换前一次标识",
+      "help_en": "Optional. If provided, it must be a non-blank string with a maximum length of 128 characters. It is idempotent only for the token saved by the most recent Begin operation for this asset. Subsequent Begin operations, including requests that omit the clientToken, replace the most recent request token. When a match occurs, the same canonicalized request must be used, including the sourceETag. Otherwise, an idempotency conflict is returned. If not provided, it is processed as a new upload intent, and idempotency across request retries is not guaranteed. If the assetId is also not specified, a new asset is created for each request. This is independent of source version deduplication. When an old token replaced by a subsequent Begin operation arrives again, it is processed as a new intent. To overwrite an existing asset, overwrite must be set to true. The current session can be reused according to the sourceETag rules when a stable assetId is specified",
       "help_zh": "可选。提供时须为非空白字符串，最长 128 个字符；仅对该资产最近一次 Begin 保存的 token 幂等，后续 Begin（包括省略 clientToken 的请求）会替换最近请求标识。命中时必须使用相同规范化请求，包括 sourceETag，否则返回幂等冲突。未提供时按新的上传意图处理，不保证跨请求重试幂等；同时未指定 assetId 时每次请求创建新资产。与来源版本去重独立：被后续 Begin 替换的旧 token 再次到来时按新意图处理；覆盖已有资产仍须 overwrite=true，并可在指定稳定 assetId 时按 sourceETag 规则复用当前会话",
-      "importance_score": 0.8,
+      "importance_score": 1.0,
       "location": "query",
       "name": "client_token",
       "options": [
@@ -68,7 +68,7 @@
       "fields": [
         {
           "example": "asset-001",
-          "help_en": "资产标识。省略时自动生成。如果同时省略 clientToken，每次请求都将创建新资产。覆盖上传时请指定已有资产的 ID",
+          "help_en": "The optional stable asset identifier, restricted to the current tenant, workspace, and knowledge base. If the assetId is not specified but the clientToken is provided, it is stably derived based on the full resource scope and the clientToken. If neither is provided, a new asset is created for each request. When specifying an existing asset and starting a new session, overwrite must be set to true. Source version deduplication also requires a stable assetId and overwrite set to true",
           "help_zh": "可选的稳定资产标识，限定在当前租户、工作空间和知识库内。未指定 assetId 但提供 clientToken 时，按完整资源范围和 clientToken 稳定派生；两者均未提供时，每次请求创建新资产。指定已有资产且开始新会话时必须设置 overwrite=true；来源版本去重也要求指定稳定 assetId 和 overwrite=true",
           "name": "asset_id",
           "options": [
@@ -83,7 +83,7 @@
           "fields": [
             {
               "example": "2",
-              "help_en": "仅 BY_HEADING 生效。标题层级为 1 至 6，层级数字小于或等于该值的标题作为分块边界",
+              "help_en": "Required for BY_HEADING, with a range of 1 to 6. Headings at or below this level are used as boundaries. Deeper headings are kept in the body text. Overlong sections fall back to paragraphs or sentences. Documents without headings fall back to intelligent chunking. Ignored for other strategies and validated by the backend according to the strategy",
               "help_zh": "BY_HEADING 下必填且范围为 1 至 6。小于等于此级数的标题均作为边界；更深标题保留在正文，超长节按段落或句子回退，无标题文档退化为智能切分。其他策略忽略，由后端按策略校验",
               "name": "heading_level",
               "options": [
@@ -95,7 +95,7 @@
             },
             {
               "example": "512",
-              "help_en": "分块的最大字符数，取值为 1 至 6000",
+              "help_en": "Ranges from 1 to 6,000 characters. It follows the character length metric of EB and is not the token count. If omitted, the server default value is used",
               "help_zh": "1 至 6000 字符，沿用 EB 的字符长度口径，不是 Token 数；省略使用服务端默认值",
               "maximum": "6000",
               "minimum": "1",
@@ -109,7 +109,7 @@
             },
             {
               "example": "40",
-              "help_en": "仅 BY_LENGTH 生效。相邻分块的重叠字符数，取值大于等于 0 且小于 maxChunkSize，默认为 0",
+              "help_en": "Takes effect only for BY_LENGTH. The unit is characters, and the default value is 0. The valid value must be greater than or equal to 0 and less than the valid maxChunkSize. The length after overlapping must not exceed the maximum chunk size. Ignored for other strategies and validated by the backend according to the strategy",
               "help_zh": "仅 BY_LENGTH 生效，单位为字符，缺省为 0；有效值须大于等于 0 且小于有效 maxChunkSize，重叠后仍不超过最大分块长度。其他策略忽略，由后端按策略校验",
               "name": "overlap_size",
               "options": [
@@ -123,7 +123,7 @@
               "fields": [
                 {
                   "example": "false",
-                  "help_en": "是否在解析时删除 URL 和邮箱地址",
+                  "help_en": "Specifies whether to remove URLs and email addresses during parsing",
                   "help_zh": "是否在解析时删除 URL 和邮箱地址",
                   "name": "remove_urls_and_emails",
                   "options": [
@@ -135,7 +135,7 @@
                 },
                 {
                   "example": "true",
-                  "help_en": "是否将连续空格、换行、制表符替换为单个空格",
+                  "help_en": "Specifies whether to replace consecutive spaces, line breaks, and tabs with a single space",
                   "help_zh": "是否将连续空格、换行、制表符替换为单个空格",
                   "name": "replace_consecutive_whitespace",
                   "options": [
@@ -146,7 +146,7 @@
                   "type": "bool"
                 }
               ],
-              "help_en": "切分前的文本预处理规则",
+              "help_en": "The text preprocessing rules before chunking",
               "help_zh": "切分前的文本预处理规则",
               "name": "preprocess_rules",
               "options": [
@@ -158,7 +158,7 @@
             },
             {
               "example": "\\n\\n",
-              "help_en": "BY_SEPARATOR 下必填且非空，按字面字符串整体匹配，不使用正则；其他策略忽略",
+              "help_en": "Required and non-empty for BY_SEPARATOR. It matches the literal string as a whole without using regular expressions. Ignored for other strategies",
               "help_zh": "BY_SEPARATOR 下必填且非空，按字面字符串整体匹配，不使用正则；其他策略忽略",
               "max_length": "32",
               "name": "separator",
@@ -177,7 +177,7 @@
                 "BY_HEADING"
               ],
               "example": "AUTO",
-              "help_en": "分块策略。AUTO 表示自动分块，BY_SEPARATOR 表示按分隔符分块",
+              "help_en": "The saved chunking strategy. AUTO indicates automatic chunking, and BY_SEPARATOR indicates chunking by separator. BY_LENGTH and BY_HEADING are returned only for historical configuration compatibility. In the first phase, only AUTO and BY_SEPARATOR are accepted when creating or updating configurations",
               "help_zh": "返回已保存的分块策略。AUTO 为自动分块，BY_SEPARATOR 为分隔符分块；BY_LENGTH 和 BY_HEADING 仅为历史配置兼容返回，新建或更新配置时一期仅接受 AUTO 和 BY_SEPARATOR",
               "name": "strategy",
               "options": [
@@ -188,7 +188,7 @@
               "type": "string"
             }
           ],
-          "help_en": "智能模式下请省略。自定义模式可设置本次上传的文档分块策略。支持 AUTO 和 BY_SEPARATOR。maxChunkSize 为 1 至 6000 个字符。省略时使用知识库默认配置",
+          "help_en": "The chunking policy snapshot that takes effect only for the current asset content. If omitted, the default configurations of the knowledge base are used. The maxChunkSize is measured in characters, ranging from 1 to 6,000. In the first phase, only AUTO and BY_SEPARATOR are supported. For other limits, see KnowledgeBaseChunkConfigurationInput",
           "help_zh": "仅对本次资产内容生效的分块策略快照；省略时使用知识库默认配置。maxChunkSize 以字符计，范围 1 至 6000，一期仅支持 AUTO 和 BY_SEPARATOR，其他限制见 KnowledgeBaseChunkConfigurationInput",
           "name": "chunk_configuration",
           "options": [
@@ -200,7 +200,7 @@
         },
         {
           "example": "application/pdf",
-          "help_en": "原件 MIME 类型，省略时根据 fileName 推断。PUT 请求须原样携带响应 headers 中的 Content-Type",
+          "help_en": "The optional MIME type of the original file. If omitted, the platform infers it based on the fileName. The valid type is returned through the response contentType and signed headers. The Content-Type must be carried as-is during upload. CompleteAssetUpload then verifies it against the OSS object",
           "help_zh": "可选的原件 MIME 类型；省略时平台根据 fileName 推导。有效类型通过响应 contentType 和签名 headers 返回，上传时必须原样携带 Content-Type；CompleteAssetUpload 再与 OSS 对象核验",
           "name": "content_type",
           "options": [
@@ -212,7 +212,7 @@
         },
         {
           "example": "guide.pdf",
-          "help_en": "原件文件名，最长 255 个字符，不得携带路径。新增和覆盖时，文件类型必须在知识库允许的上传范围内。多模态库的允许类型可通过 GetKnowledgeBase 返回的 multimodal.assetTypes 查看。图片支持 png、jpg、jpeg，音频支持 mp3、wav、m4a，视频支持 mp4、mov、webm。文档内嵌图片不受独立图片上传限制",
+          "help_en": "The file name of the original file, with a maximum length of 255 characters. It must not contain OSS paths controlled by the client",
           "help_zh": "原件文件名，最长 255 个字符；不得包含由客户端控制的 OSS 路径",
           "max_length": "255",
           "name": "file_name",
@@ -228,7 +228,7 @@
             "fields": [
               {
                 "example": "department",
-                "help_en": "metadataSchema 中声明的字段名；同一请求中不得重复。固定值及系统变量字段由服务端生成，不接受客户覆盖",
+                "help_en": "The field name declared in the metadataSchema. It must not be duplicated in the same request. Fixed value and system variable fields are generated by the server and do not accept client overrides",
                 "help_zh": "metadataSchema 中声明的字段名；同一请求中不得重复。固定值及系统变量字段由服务端生成，不接受客户覆盖",
                 "max_length": "64",
                 "name": "key",
@@ -241,7 +241,7 @@
               },
               {
                 "example": "engineering",
-                "help_en": "按 schema 类型解析的字符串。上传时省略或空值表示未赋值，由 schema 填充；UpdateAsset 中省略、null 或空串表示删除该 key，未提交的 key 保持不变。DATETIME 接受 ISO 8601 含时区、yyyy-MM-dd HH:mm:ss 或 yyyy-MM-dd",
+                "help_en": "The string parsed according to the schema type. If omitted or empty during upload, it indicates no value is assigned and is populated by the schema. In UpdateAsset, an omitted, null, or empty string indicates the deletion of the key, and unsubmitted keys remain unchanged. DATETIME accepts ISO 8601 with time zone, yyyy-MM-dd HH:mm:ss, or yyyy-MM-dd",
                 "help_zh": "按 schema 类型解析的字符串。上传时省略或空值表示未赋值，由 schema 填充；UpdateAsset 中省略、null 或空串表示删除该 key，未提交的 key 保持不变。DATETIME 接受 ISO 8601 含时区、yyyy-MM-dd HH:mm:ss 或 yyyy-MM-dd",
                 "max_length": "1024",
                 "name": "value",
@@ -256,7 +256,7 @@
             "type": "object"
           },
           "example": "[{\"key\":\"category\",\"value\":\"manual\"}]",
-          "help_en": "资产级元数据键值对，仅允许 metadataSchema 声明的字段，value 使用字符串表示并按字段类型校验。value 省略、为 null 或空字符串时视为未提供，按 schema 中的固定值或系统变量自动填充；客户端显式覆盖固定值或系统变量字段时由后端拒绝",
+          "help_en": "The asset-level metadata key-value pairs. Only fields declared in the metadataSchema are allowed. The value is represented as a string and validated according to the field type. If the value is omitted, null, or an empty string, it is considered not provided and is automatically populated with fixed values or system variables in the schema. Explicit client overrides of fixed value or system variable fields are rejected by the backend",
           "help_zh": "资产级元数据键值对，仅允许 metadataSchema 声明的字段，value 使用字符串表示并按字段类型校验。value 省略、为 null 或空字符串时视为未提供，按 schema 中的固定值或系统变量自动填充；客户端显式覆盖固定值或系统变量字段时由后端拒绝",
           "name": "metadata",
           "options": [
@@ -268,7 +268,7 @@
         },
         {
           "example": "false",
-          "help_en": "是否允许覆盖同一 assetId 的资产，默认为 false。设置为 true 时，若满足 sourceETag 的复用条件，则复用上传会话",
+          "help_en": "Specifies whether to overwrite an existing asset. Default value: false. A value of true authorizes overwriting the same assetId but does not force re-importing. If the sourceETag deduplication conditions are met, the current session is reused. Otherwise, a new upload session and processing generation are created. The old published results remain available until the new results are successfully processed. The OSS objects of the old session are not overwritten in place",
           "help_zh": "默认 false。true 授权覆盖同一 assetId，但不强制重新导入；满足 sourceETag 去重条件时复用当前会话，否则创建新的上传会话和加工代次。旧发布结果在新结果处理成功前保持可用，不会原地覆盖旧会话的 OSS 对象",
           "name": "overwrite",
           "options": [
@@ -280,7 +280,7 @@
         },
         {
           "example": "source-etag-v1",
-          "help_en": "来源文件的版本标识，如源对象的 ETag，最长 1024 个字符，不能为空或仅包含空白。指定 assetId 和 overwrite=true 时，如果来源、版本、导入参数及处理配置均未改变，可复用当前有效会话。省略该字段则不按来源版本去重",
+          "help_en": "The optional opaque version tag of the upstream source, with a maximum length of 1,024 characters. If not null, it must not be an empty string or contain only whitespace, which is validated by the backend. For OSS sources, use the source object ETag. For Lark sources, you can use the millisecond update time string. It is only used for source version equality checks, not compared with the target OSS object ETag, and not used for version sorting. The current session can be reused when a stable assetId is specified, overwrite is set to true, and the source identity, version, import parameters, and valid processing configurations remain unchanged. Providing the clientToken does not affect this rule. If explicitly provided and matching the most recent clientToken, the full canonicalized request must still be identical. Source version deduplication is not enabled when the sourceETag is not provided",
           "help_zh": "可选的上游来源不透明版本标记，最长 1024 个字符；非 null 时不得为空字符串或仅包含空白，由后端校验。OSS 来源使用源对象 ETag，飞书来源可使用毫秒更新时间字符串。仅用于来源版本相等判断，不与目标 OSS 对象 ETag 比较，也不用于版本排序。指定稳定 assetId、overwrite=true 且来源身份及版本、导入参数和有效处理配置均未变化时可复用当前会话，是否提供 clientToken 不影响此规则；显式提供且命中最近 clientToken 时仍要求完整规范化请求相同。未提供 sourceETag 时不启用来源版本去重",
           "max_length": "1024",
           "name": "source_e_tag",
@@ -293,7 +293,7 @@
         },
         {
           "example": "1788000000000",
-          "help_en": "可选的上游源系统最后修改时间，epoch 毫秒，由客户声明、系统不核实；用于 SOURCE_MODIFIED_TIME 系统变量，不传时该变量为空，事件流导入时由系统维护",
+          "help_en": "The optional last modification time of the upstream source system in epoch milliseconds. It is declared by the client and not verified by the system. It is used for the SOURCE_MODIFIED_TIME system variable. If not provided, the variable is empty. It is maintained by the system during event stream import",
           "help_zh": "可选的上游源系统最后修改时间，epoch 毫秒，由客户声明、系统不核实；用于 SOURCE_MODIFIED_TIME 系统变量，不传时该变量为空，事件流导入时由系统维护",
           "name": "source_modified_time",
           "options": [
@@ -305,7 +305,7 @@
         },
         {
           "example": "oss://my-bucket/docs/guide.pdf",
-          "help_en": "可选的上游原件出处，最长 1024 个字符，由客户声明、系统不核实；用于 SOURCE_URI 系统变量，不传时该变量为空，事件流导入时由系统维护",
+          "help_en": "The optional upstream source of the original file, with a maximum length of 1,024 characters. It is declared by the client and not verified by the system. It is used for the SOURCE_URI system variable. If not provided, the variable is empty. It is maintained by the system during event stream import",
           "help_zh": "可选的上游原件出处，最长 1024 个字符，由客户声明、系统不核实；用于 SOURCE_URI 系统变量，不传时该变量为空，事件流导入时由系统维护",
           "max_length": "1024",
           "name": "source_uri",
@@ -317,8 +317,8 @@
           "type": "string"
         }
       ],
-      "help_en": "新建资产或为已有资产申请上传地址",
-      "help_zh": "登记新资产，或为指定资产创建、复用上传会话。覆盖授权、最近 token 幂等检查、来源版本去重与加工代次分配由管控层原子完成",
+      "help_en": "Creates or reuses an asset upload session. The file cannot be empty. In a standard platform library, the maximum size of a document, including embedded images, is 150 MiB. The maximum size of a standalone uploaded image, audio, or video is 1 GiB",
+      "help_zh": "创建或复用资产上传会话。文件不能为空。普通平台库中，文档（含内嵌图片）最大为 150 MiB，单独上传的图片、音频或视频最大为 1 GiB",
       "importance_score": 1.0,
       "location": "formData",
       "name": "body",
@@ -340,18 +340,19 @@
         "properties": {
           "code": {
             "backendName": "code",
+            "description_en": "The stable result code",
             "description_zh": "稳定结果码",
             "example": "SUCCESS",
             "type": "string"
           },
           "data": {
             "backendName": "data",
-            "description_en": "返回 assetId、uploadId 和当前 status。仅有效的 UPLOADING 会话返回上传地址。携带 sourceETag 复用会话且状态为 PENDING、PROCESSING 或 COMPLETED 时，无需再次上传或确认。未携带 sourceETag、使用相同 clientToken 重试并收到 PENDING 时，请重试 CompleteAssetUpload",
+            "description_en": "The upload information. It includes the assetId, uploadId, actual status, and contentType, as well as the uploadUrl, headers, and expiresAt for a valid UPLOADING session. When a Begin operation with a sourceETag reuses the current upload target, it may return PENDING, PROCESSING, or COMPLETED. In this case, the upload URL is not returned, and no further upload or confirmation is required. Determine whether the upload is complete based on the status. An explicit replay with the same clientToken and no sourceETag in the PENDING state still requires submitting the scheduling through CompleteAssetUpload. After the PUT upload is complete, you must pass this uploadId back to CompleteAssetUpload. The uploadUrl uniformly uses the public endpoint of Object Storage Service (OSS). No fixed upload method or fixed size limit is returned. The expiration of the signature does not indicate that the upload intent is invalid",
             "description_zh": "包含 assetId、uploadId、实际 status、contentType，以及有效 UPLOADING 会话的 uploadUrl、headers 和 expiresAt。携带 sourceETag 的 Begin 复用当前上传目标时，可返回 PENDING、PROCESSING 或 COMPLETED，此时不返回上传地址，无需再次上传或确认；应依据 status 判断是否完成。显式提供相同 clientToken 且未传 sourceETag 的 PENDING 重放仍须通过 CompleteAssetUpload 补交调度。完成 PUT 上传后，CompleteAssetUpload 必须传回此 uploadId。uploadUrl 统一使用 OSS 公网地址；不返回固定上传方法或固定大小上限。签名到期不代表上传意图失效",
             "properties": {
               "assetId": {
                 "backendName": "assetId",
-                "description_en": "本次上传所属资产的稳定 ID",
+                "description_en": "The stable ID of the asset to which this upload belongs",
                 "description_zh": "本次上传所属资产的稳定 ID",
                 "example": "asset-001",
                 "title_en": "资产 ID",
@@ -360,7 +361,7 @@
               },
               "contentType": {
                 "backendName": "contentType",
-                "description_en": "平台校验或推导后的原件 MIME 类型；返回上传签名时与 headers 中的 Content-Type 一致，上传必须原样携带",
+                "description_en": "The MIME type of the original file after platform verification or inference. When the upload signature is returned, it is consistent with the Content-Type in the headers and must be carried as-is during the upload",
                 "description_zh": "平台校验或推导后的原件 MIME 类型；返回上传签名时与 headers 中的 Content-Type 一致，上传必须原样携带",
                 "example": "application/pdf",
                 "title_en": "上传内容类型",
@@ -369,7 +370,7 @@
               },
               "expiresAt": {
                 "backendName": "expiresAt",
-                "description_en": "上传地址的过期时间，采用 ISO 8601 格式，时区为 UTC",
+                "description_en": "The ISO 8601 UTC time. It is returned only with the uploadUrl of a valid UPLOADING session. You can obtain the refreshed signature when an idempotent replay of the client token (which must be explicitly provided and match the token saved by the most recent Begin operation) or source version deduplication hits a valid upload session. The expiration of the signature does not mean that the upload intent is expired",
                 "description_zh": "ISO 8601 UTC 时间，仅随有效 UPLOADING 会话的 uploadUrl 返回；客户端 token 幂等重放（须显式提供并命中最近一次 Begin 保存的 token）或来源版本去重命中有效上传会话时可获取刷新后的签名。签名过期不等于上传意图过期",
                 "example": "2026-10-27T02:15:00Z",
                 "title_en": "签名过期时间",
@@ -378,12 +379,13 @@
               },
               "headers": {
                 "additionalProperties": {
+                  "description_en": "The values of the signed request headers that must be carried as-is, including Content-Type",
                   "description_zh": "必须原样带入的签名请求头取值，包括 Content-Type",
                   "example": "application/pdf",
                   "type": "string"
                 },
                 "backendName": "headers",
-                "description_en": "PUT 上传时必须原样携带的请求头，包括 Content-Type。请勿修改或省略参与签名的请求头",
+                "description_en": "The signed request headers that must be carried as-is during the upload. It is returned only with the uploadUrl of a valid UPLOADING session. It includes the Content-Type and the headers required for the non-overwrite constraint. Do not add, modify, or omit the headers that participate in the signature. Old upload URLs must not overwrite existing original file objects",
                 "description_zh": "仅随有效 UPLOADING 会话的 uploadUrl 返回。上传必须原样带入的签名请求头，包括 Content-Type 及不可覆盖写入约束所需的头；不得自行增加、更改或省略参与签名的头。旧上传地址也不得改写已存在的原件对象",
                 "example": "{\"Content-Type\":\"application/pdf\"}",
                 "sensitive": true,
@@ -393,7 +395,7 @@
               },
               "status": {
                 "backendName": "status",
-                "description_en": "当前上传或处理状态。新建会话为 UPLOADING，复用会话时返回实际状态",
+                "description_en": "The status of a newly registered upload is UPLOADING. An idempotent replay of the client token (which must be explicitly provided and match the token saved by the most recent Begin operation) or source version deduplication returns the actual status. A URL is issued only when the status is UPLOADING and the upload intent is valid. When a Begin operation with a sourceETag reuses the current upload target, it may return PENDING, PROCESSING, or COMPLETED, and no further upload or confirmation is required. A PENDING status submits the scheduling with the same taskKey without incrementing the processing generation. An explicit replay with the same clientToken and no sourceETag in the PENDING state still requires submitting the scheduling through CompleteAssetUpload. An identical version does not indicate that the processing is complete. If the idempotent match of the client token hits a FAILED status, the failed status is returned. If a new upload intent encounters a FAILED status or an expired upload intent, a new session is created according to the rules",
                 "description_zh": "新登记上传为 UPLOADING；客户端 token 幂等重放（须显式提供并命中最近一次 Begin 保存的 token）或来源版本去重均返回实际状态，仅 UPLOADING 且上传意图有效时可签发 URL。携带 sourceETag 的 Begin 复用当前上传目标时，可返回 PENDING、PROCESSING 或 COMPLETED，无需再次上传或确认；PENDING 按相同 taskKey 补交调度，不递增加工代次。显式提供相同 clientToken 且未传 sourceETag 的 PENDING 重放仍须通过 CompleteAssetUpload 补交调度。版本相同不表示处理完成。客户端 token 幂等命中 FAILED 时返回失败状态；新的上传意图遇到 FAILED 或上传意图过期时按规则创建新会话",
                 "enum": [
                   "UPLOADING",
@@ -420,7 +422,7 @@
               },
               "uploadId": {
                 "backendName": "uploadId",
-                "description_en": "上传会话标识。PUT 成功后，调用 CompleteAssetUpload 时须原样传入",
+                "description_en": "The stable identifier of this upload session. It is required when you call CompleteAssetUpload after the PUT upload is complete. The current uploadId and processing generation are reused when the clientToken provided by the client matches the token saved by the most recent Begin operation and the canonicalized request is identical, or when a stable assetId and overwrite=true are specified and the sourceETag deduplication condition is met. Source version deduplication does not require a clientToken. Other valid new upload intents generate a new uploadId and internal original file path. If no clientToken is provided, cross-request retry idempotence is not guaranteed",
                 "description_zh": "本次上传会话的稳定标识，完成 PUT 上传后调用 CompleteAssetUpload 时必传。客户端提供的 clientToken 命中最近一次 Begin 保存的 token 且规范化请求相同，或指定稳定 assetId、overwrite=true 并满足 sourceETag 去重条件时复用当前 uploadId 和加工代次；来源版本去重不要求提供 clientToken。其他合法的新上传意图生成新的 uploadId 和内部原件路径，未提供 clientToken 不保证跨请求重试幂等",
                 "example": "upload-001",
                 "title_en": "上传会话 ID",
@@ -429,7 +431,7 @@
               },
               "uploadUrl": {
                 "backendName": "uploadUrl",
-                "description_en": "临时 PUT 上传地址，仅在上传会话有效且状态为 UPLOADING 时返回。请勿记录签名地址",
+                "description_en": "The short-term presigned PUT URL exclusively for the original file object of this asset. It uniformly uses the public endpoint of Object Storage Service (OSS) and is returned only when the status is UPLOADING and the upload intent is valid. An idempotent replay of the client token (which must be explicitly provided and match the token saved by the most recent Begin operation) or source version deduplication that hits a valid upload session refreshes the signature for the same object path. It is not used to overwrite an original file that has been confirmed as uploaded. It is not returned for PENDING, PROCESSING, COMPLETED, or FAILED statuses. Do not record it in common logs",
                 "description_zh": "仅限该资产原件对象的短期预签名 PUT URL，统一使用 OSS 公网地址；仅 UPLOADING 且上传意图有效时返回。客户端 token 幂等重放（须显式提供并命中最近一次 Begin 保存的 token）或来源版本去重命中有效上传会话时刷新同一对象路径的签名，不用于覆盖已确认上传的原件；PENDING、PROCESSING、COMPLETED 或 FAILED 均不返回。不得记录到普通日志",
                 "example": "https://example.com/tenants/1234567890123456/workspaces/ws-001/kb/kb-001/assets/asset-001/original/upload-001/source?signature=REDACTED",
                 "sensitive": true,
@@ -444,6 +446,7 @@
           },
           "httpStatusCode": {
             "backendName": "httpStatusCode",
+            "description_en": "The actual HTTP status code",
             "description_zh": "实际 HTTP 状态码",
             "example": "200",
             "format": "int32",
@@ -451,18 +454,21 @@
           },
           "message": {
             "backendName": "message",
+            "description_en": "The description of the data masking result",
             "description_zh": "脱敏结果说明",
             "example": "success",
             "type": "string"
           },
           "requestId": {
             "backendName": "requestId",
+            "description_en": "The request tracking ID",
             "description_zh": "请求跟踪标识",
             "example": "01A00000-0000-0000-0000-000000000001",
             "type": "string"
           },
           "success": {
             "backendName": "success",
+            "description_en": "Indicates whether the request is successful",
             "description_zh": "请求是否成功",
             "type": "boolean"
           }
